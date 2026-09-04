@@ -80,3 +80,4 @@ uv run python scripts/plot_metrics.py experiments/<日付>_v1_0
 - 2026-09-04:計算予算を Phase 5 の実測(tiny 42K tok/s)からの外挿に更新。v0.2 約 7 時間、v1.0 約 2.3 日。
 - 2026-09-05:データ完了(英 1,080M / 日 332M トークン、48 分)。download は `hf_corpus.download_specs`、tokenize は HF ブリッジのバッチ処理で十分速いので専用の並列化はしない。予算を実測に更新し batch 8 × 累積 8 に変更(base の batch 16 はスワップ)。v0.2 / v1.0 の学習開始はユーザー確認待ち。
 - 2026-09-05:学習前の高速化:mx.compile + mx.fast.rms_norm / rope で small +14%、base +11%(自作版との一致テスト付き)。MLX キャッシュ上限 4GB で他アプリと共存。
+- 2026-09-05:v0.2 完了(6 時間 42 分、16.6K tok/s、val 英 3.662 / 日 3.458)。評価後に v1.0 を開始。

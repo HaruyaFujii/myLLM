@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-05 01:00 JST(v0.2 学習中、step 100 前後)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-05 07:30 JST(v0.2 完了。評価中。次は v1.0 起動)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -28,7 +28,8 @@
 
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
-| **v0.2 学習**(small 40.4M、400M tok、6,103 step) | `pgrep -fl "train.py --config configs/train/v0_2"`、`tail -3 .tmp/train_v0_2.log` | `experiments/20260905_v0_2/`(metrics.jsonl、checkpoints/latest) |
+| v0.2 学習 | **完了**(val 英 3.662 / 日 3.458、6h42m) | `experiments/20260905_v0_2/`(checkpoints/final) |
+| **v0.2 評価**(perplexity + タスク + 27B Judge) | `tail -5 .tmp/eval_v0_2.log`(`EVAL EXIT 0` で完了) | `experiments/20260905_v0_2/eval/<日時>/report.md` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull(0.8b 済、2b / 27b 進行中の可能性) | `ollama list`、`tail -2 .tmp/ollama_pull.log` | 足りなければ `ollama pull qwen3.5:2b` / `ollama pull qwen3.8:27b` |
 
