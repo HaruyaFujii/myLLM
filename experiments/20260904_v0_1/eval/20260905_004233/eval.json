@@ -1,0 +1,5455 @@
+{
+  "run": "/Users/fh/dev/llm/experiments/20260904_v0_1",
+  "checkpoint": "final",
+  "n_params": 12825856,
+  "tasks": [
+    {
+      "model": "myllm/20260904_v0_1",
+      "accuracy": {
+        "arithmetic": 0.05,
+        "code_completion": 0.2,
+        "en_facts": 0.51,
+        "ja_grammar": 0.49
+      },
+      "chance": {
+        "code_completion": 0.25,
+        "en_facts": 0.25,
+        "ja_grammar": 0.25
+      },
+      "n": {
+        "arithmetic": 200,
+        "code_completion": 50,
+        "en_facts": 100,
+        "ja_grammar": 100
+      },
+      "seconds": 16.6220095413737
+    },
+    {
+      "model": "ollama/qwen3.5:0.8b",
+      "accuracy": {
+        "arithmetic": 0.985,
+        "code_completion": 0.9,
+        "en_facts": 0.95,
+        "ja_grammar": 0.81
+      },
+      "chance": {
+        "code_completion": 0.25,
+        "en_facts": 0.25,
+        "ja_grammar": 0.25
+      },
+      "n": {
+        "arithmetic": 200,
+        "code_completion": 50,
+        "en_facts": 100,
+        "ja_grammar": 100
+      },
+      "seconds": 77.67946400027722
+    }
+  ],
+  "task_results": {
+    "myllm/20260904_v0_1": [
+      {
+        "task_id": "arith_0001",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 5 ="
+      },
+      {
+        "task_id": "arith_0002",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "4\n 4 ="
+      },
+      {
+        "task_id": "arith_0003",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0004",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4 ="
+      },
+      {
+        "task_id": "arith_0005",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 4 +"
+      },
+      {
+        "task_id": "arith_0006",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 +"
+      },
+      {
+        "task_id": "arith_0007",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0008",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0009",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0010",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0011",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 +"
+      },
+      {
+        "task_id": "arith_0012",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0013",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0014",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0015",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4 ="
+      },
+      {
+        "task_id": "arith_0016",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0017",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0018",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0019",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0020",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4 ="
+      },
+      {
+        "task_id": "arith_0021",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 ="
+      },
+      {
+        "task_id": "arith_0022",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0023",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0024",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0025",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "1\n 1 ="
+      },
+      {
+        "task_id": "arith_0026",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0027",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0028",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 8 +"
+      },
+      {
+        "task_id": "arith_0029",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4 +"
+      },
+      {
+        "task_id": "arith_0030",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 5 +"
+      },
+      {
+        "task_id": "arith_0031",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0032",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4 ="
+      },
+      {
+        "task_id": "arith_0033",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 ="
+      },
+      {
+        "task_id": "arith_0034",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0035",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0036",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0037",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0038",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 ="
+      },
+      {
+        "task_id": "arith_0039",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 ="
+      },
+      {
+        "task_id": "arith_0040",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0041",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1\n "
+      },
+      {
+        "task_id": "arith_0042",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0043",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1985年"
+      },
+      {
+        "task_id": "arith_0044",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2\n "
+      },
+      {
+        "task_id": "arith_0045",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0046",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0047",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0048",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0049",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月1"
+      },
+      {
+        "task_id": "arith_0050",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0051",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 4 = "
+      },
+      {
+        "task_id": "arith_0052",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0053",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n  2\n"
+      },
+      {
+        "task_id": "arith_0054",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 = "
+      },
+      {
+        "task_id": "arith_0055",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月1"
+      },
+      {
+        "task_id": "arith_0056",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0057",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "1\n 1 = "
+      },
+      {
+        "task_id": "arith_0058",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0059",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 5月1"
+      },
+      {
+        "task_id": "arith_0060",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0061",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "1\n 1 = "
+      },
+      {
+        "task_id": "arith_0062",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 + "
+      },
+      {
+        "task_id": "arith_0063",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1\n "
+      },
+      {
+        "task_id": "arith_0064",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0065",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0066",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 + "
+      },
+      {
+        "task_id": "arith_0067",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 + "
+      },
+      {
+        "task_id": "arith_0068",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0069",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0070",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0071",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1985年"
+      },
+      {
+        "task_id": "arith_0072",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0073",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 5月1"
+      },
+      {
+        "task_id": "arith_0074",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 = "
+      },
+      {
+        "task_id": "arith_0075",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 4 + "
+      },
+      {
+        "task_id": "arith_0076",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0077",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0078",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 4月1"
+      },
+      {
+        "task_id": "arith_0079",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 + "
+      },
+      {
+        "task_id": "arith_0080",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = "
+      },
+      {
+        "task_id": "arith_0081",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "18 - 18:"
+      },
+      {
+        "task_id": "arith_0082",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "30\n 30 -"
+      },
+      {
+        "task_id": "arith_0083",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "40 - 40 -"
+      },
+      {
+        "task_id": "arith_0084",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "11\n 12月"
+      },
+      {
+        "task_id": "arith_0085",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "40 - 40\n"
+      },
+      {
+        "task_id": "arith_0086",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "46 - 46\n"
+      },
+      {
+        "task_id": "arith_0087",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "30\n 30 -"
+      },
+      {
+        "task_id": "arith_0088",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25 - 30\n"
+      },
+      {
+        "task_id": "arith_0089",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "46\n 2005"
+      },
+      {
+        "task_id": "arith_0090",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "21:20:20"
+      },
+      {
+        "task_id": "arith_0091",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "30\n 30 -"
+      },
+      {
+        "task_id": "arith_0092",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "40\n 1995"
+      },
+      {
+        "task_id": "arith_0093",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 -"
+      },
+      {
+        "task_id": "arith_0094",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n  - "
+      },
+      {
+        "task_id": "arith_0095",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 -"
+      },
+      {
+        "task_id": "arith_0096",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0097",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 3 -"
+      },
+      {
+        "task_id": "arith_0098",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25\n 2000"
+      },
+      {
+        "task_id": "arith_0099",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "21:20:20"
+      },
+      {
+        "task_id": "arith_0100",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "11\n 12月"
+      },
+      {
+        "task_id": "arith_0101",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n  1"
+      },
+      {
+        "task_id": "arith_0102",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "10\n 10月"
+      },
+      {
+        "task_id": "arith_0103",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n  200"
+      },
+      {
+        "task_id": "arith_0104",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25\n 1985"
+      },
+      {
+        "task_id": "arith_0105",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25 - 30\n"
+      },
+      {
+        "task_id": "arith_0106",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25 - 30\n"
+      },
+      {
+        "task_id": "arith_0107",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 -"
+      },
+      {
+        "task_id": "arith_0108",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "21:20:20"
+      },
+      {
+        "task_id": "arith_0109",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25 - 25:"
+      },
+      {
+        "task_id": "arith_0110",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25 - 30\n"
+      },
+      {
+        "task_id": "arith_0111",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 3\n"
+      },
+      {
+        "task_id": "arith_0112",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 -"
+      },
+      {
+        "task_id": "arith_0113",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "251\n 1"
+      },
+      {
+        "task_id": "arith_0114",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "40\n 2005"
+      },
+      {
+        "task_id": "arith_0115",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "30\n 2005"
+      },
+      {
+        "task_id": "arith_0116",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "40\n 2005"
+      },
+      {
+        "task_id": "arith_0117",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "25\n 2 -"
+      },
+      {
+        "task_id": "arith_0118",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 2 2"
+      },
+      {
+        "task_id": "arith_0119",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "21\n 21 -"
+      },
+      {
+        "task_id": "arith_0120",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "30\n 30 -"
+      },
+      {
+        "task_id": "arith_0121",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2："
+      },
+      {
+        "task_id": "arith_0122",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0123",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 8月"
+      },
+      {
+        "task_id": "arith_0124",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0125",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 ="
+      },
+      {
+        "task_id": "arith_0126",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 2："
+      },
+      {
+        "task_id": "arith_0127",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2\n"
+      },
+      {
+        "task_id": "arith_0128",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 1\n "
+      },
+      {
+        "task_id": "arith_0129",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0130",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0131",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2: 2:"
+      },
+      {
+        "task_id": "arith_0132",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 ="
+      },
+      {
+        "task_id": "arith_0133",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 7月"
+      },
+      {
+        "task_id": "arith_0134",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 5月"
+      },
+      {
+        "task_id": "arith_0135",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 1："
+      },
+      {
+        "task_id": "arith_0136",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0137",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 6月"
+      },
+      {
+        "task_id": "arith_0138",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 = 2 ="
+      },
+      {
+        "task_id": "arith_0139",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "3\n 2 ="
+      },
+      {
+        "task_id": "arith_0140",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 = 2 ="
+      },
+      {
+        "task_id": "arith_0141",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 8月"
+      },
+      {
+        "task_id": "arith_0142",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月"
+      },
+      {
+        "task_id": "arith_0143",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 9月"
+      },
+      {
+        "task_id": "arith_0144",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4, 3,"
+      },
+      {
+        "task_id": "arith_0145",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 = 2 ="
+      },
+      {
+        "task_id": "arith_0146",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4："
+      },
+      {
+        "task_id": "arith_0147",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 1\n "
+      },
+      {
+        "task_id": "arith_0148",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 3月"
+      },
+      {
+        "task_id": "arith_0149",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2:"
+      },
+      {
+        "task_id": "arith_0150",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 2 ="
+      },
+      {
+        "task_id": "arith_0151",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 8月"
+      },
+      {
+        "task_id": "arith_0152",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2: 2:"
+      },
+      {
+        "task_id": "arith_0153",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 6月"
+      },
+      {
+        "task_id": "arith_0154",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 3月"
+      },
+      {
+        "task_id": "arith_0155",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2 ="
+      },
+      {
+        "task_id": "arith_0156",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 8月"
+      },
+      {
+        "task_id": "arith_0157",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n 2 ="
+      },
+      {
+        "task_id": "arith_0158",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 9月"
+      },
+      {
+        "task_id": "arith_0159",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 6月"
+      },
+      {
+        "task_id": "arith_0160",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 6月"
+      },
+      {
+        "task_id": "arith_0161",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 3年の "
+      },
+      {
+        "task_id": "arith_0162",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 2 2 "
+      },
+      {
+        "task_id": "arith_0163",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0164",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 5月 ="
+      },
+      {
+        "task_id": "arith_0165",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 2\n "
+      },
+      {
+        "task_id": "arith_0166",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2\n "
+      },
+      {
+        "task_id": "arith_0167",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 9月 -"
+      },
+      {
+        "task_id": "arith_0168",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 6 = "
+      },
+      {
+        "task_id": "arith_0169",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月1"
+      },
+      {
+        "task_id": "arith_0170",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2 2\n 2"
+      },
+      {
+        "task_id": "arith_0171",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 9月 ="
+      },
+      {
+        "task_id": "arith_0172",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 = "
+      },
+      {
+        "task_id": "arith_0173",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "3\n 2\n "
+      },
+      {
+        "task_id": "arith_0174",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "4\n 4月 ="
+      },
+      {
+        "task_id": "arith_0175",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 9月 ="
+      },
+      {
+        "task_id": "arith_0176",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2\n "
+      },
+      {
+        "task_id": "arith_0177",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "9\n 7月 ="
+      },
+      {
+        "task_id": "arith_0178",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 = "
+      },
+      {
+        "task_id": "arith_0179",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 9月1"
+      },
+      {
+        "task_id": "arith_0180",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n 1月1"
+      },
+      {
+        "task_id": "arith_0181",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "1920\n 1920年"
+      },
+      {
+        "task_id": "arith_0182",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 = 4"
+      },
+      {
+        "task_id": "arith_0183",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n  1\n "
+      },
+      {
+        "task_id": "arith_0184",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "5\n 6月1日"
+      },
+      {
+        "task_id": "arith_0185",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 8月1日"
+      },
+      {
+        "task_id": "arith_0186",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 8月1日"
+      },
+      {
+        "task_id": "arith_0187",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = 0"
+      },
+      {
+        "task_id": "arith_0188",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 8月1日"
+      },
+      {
+        "task_id": "arith_0189",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 9月1日"
+      },
+      {
+        "task_id": "arith_0190",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2 + 0"
+      },
+      {
+        "task_id": "arith_0191",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2000年3"
+      },
+      {
+        "task_id": "arith_0192",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2000年3"
+      },
+      {
+        "task_id": "arith_0193",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 9月1日"
+      },
+      {
+        "task_id": "arith_0194",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 9月1日"
+      },
+      {
+        "task_id": "arith_0195",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n  1 = "
+      },
+      {
+        "task_id": "arith_0196",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 8 + 0"
+      },
+      {
+        "task_id": "arith_0197",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "2\n 2 + 2"
+      },
+      {
+        "task_id": "arith_0198",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 2：1 "
+      },
+      {
+        "task_id": "arith_0199",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 4 + 4"
+      },
+      {
+        "task_id": "arith_0200",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "0\n 1 = 0"
+      },
+      {
+        "task_id": "code_001",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " + b"
+      },
+      {
+        "task_id": "code_002",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " + b"
+      },
+      {
+        "task_id": "code_003",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " + b"
+      },
+      {
+        "task_id": "code_004",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " + b"
+      },
+      {
+        "task_id": "code_005",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " // 2"
+      },
+      {
+        "task_id": "code_006",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_007",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_008",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " n"
+      },
+      {
+        "task_id": "code_009",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_010",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " b"
+      },
+      {
+        "task_id": "code_011",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " b"
+      },
+      {
+        "task_id": "code_012",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": "xs):"
+      },
+      {
+        "task_id": "code_013",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " xs:"
+      },
+      {
+        "task_id": "code_014",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True:"
+      },
+      {
+        "task_id": "code_015",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True:"
+      },
+      {
+        "task_id": "code_016",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": ".keys():"
+      },
+      {
+        "task_id": "code_017",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": ".keys():"
+      },
+      {
+        "task_id": "code_018",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": ".keys():"
+      },
+      {
+        "task_id": "code_019",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": "lower()"
+      },
+      {
+        "task_id": "code_020",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "lower()"
+      },
+      {
+        "task_id": "code_021",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": "lower()"
+      },
+      {
+        "task_id": "code_022",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": "isalpha()"
+      },
+      {
+        "task_id": "code_023",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "isalpha()"
+      },
+      {
+        "task_id": "code_024",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " \"-\".join(parts)"
+      },
+      {
+        "task_id": "code_025",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " \"-\".join(parts)"
+      },
+      {
+        "task_id": "code_026",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " TypeError:"
+      },
+      {
+        "task_id": "code_027",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " TypeError:"
+      },
+      {
+        "task_id": "code_028",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " TypeError:"
+      },
+      {
+        "task_id": "code_029",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " TypeError:"
+      },
+      {
+        "task_id": "code_030",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 1:"
+      },
+      {
+        "task_id": "code_031",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_032",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_033",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_034",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_035",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " [1, 2, 3]"
+      },
+      {
+        "task_id": "code_036",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " [1, 2, 3]"
+      },
+      {
+        "task_id": "code_037",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [1, 2, 3]"
+      },
+      {
+        "task_id": "code_038",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " abc"
+      },
+      {
+        "task_id": "code_039",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 5"
+      },
+      {
+        "task_id": "code_040",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_041",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_042",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True"
+      },
+      {
+        "task_id": "code_043",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 1"
+      },
+      {
+        "task_id": "code_044",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True"
+      },
+      {
+        "task_id": "code_045",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " [3 3 3]"
+      },
+      {
+        "task_id": "code_046",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " [1 1 1]"
+      },
+      {
+        "task_id": "code_047",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 3"
+      },
+      {
+        "task_id": "code_048",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " 1.0"
+      },
+      {
+        "task_id": "code_049",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " factorial(n)"
+      },
+      {
+        "task_id": "code_050",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " fibonacci(n)"
+      },
+      {
+        "task_id": "enf_001",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Paris"
+      },
+      {
+        "task_id": "enf_002",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Tokyo"
+      },
+      {
+        "task_id": "enf_003",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Rome"
+      },
+      {
+        "task_id": "enf_004",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Berlin"
+      },
+      {
+        "task_id": "enf_005",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Madrid"
+      },
+      {
+        "task_id": "enf_006",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " London"
+      },
+      {
+        "task_id": "enf_007",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Moscow"
+      },
+      {
+        "task_id": "enf_008",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Beijing"
+      },
+      {
+        "task_id": "enf_009",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Toronto"
+      },
+      {
+        "task_id": "enf_010",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Sydney"
+      },
+      {
+        "task_id": "enf_011",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Alexandria"
+      },
+      {
+        "task_id": "enf_012",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " São Paulo"
+      },
+      {
+        "task_id": "enf_013",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Mumbai"
+      },
+      {
+        "task_id": "enf_014",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Seoul"
+      },
+      {
+        "task_id": "enf_015",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Athens"
+      },
+      {
+        "task_id": "enf_016",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Amsterdam"
+      },
+      {
+        "task_id": "enf_017",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Porto"
+      },
+      {
+        "task_id": "enf_018",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Bern"
+      },
+      {
+        "task_id": "enf_019",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Stockholm"
+      },
+      {
+        "task_id": "enf_020",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Bursa"
+      },
+      {
+        "task_id": "enf_021",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_022",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_023",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_024",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Arctic"
+      },
+      {
+        "task_id": "enf_025",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Arctic"
+      },
+      {
+        "task_id": "enf_026",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Japan"
+      },
+      {
+        "task_id": "enf_027",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Amazon"
+      },
+      {
+        "task_id": "enf_028",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_029",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Japan"
+      },
+      {
+        "task_id": "enf_030",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_031",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Earth"
+      },
+      {
+        "task_id": "enf_032",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Saturn"
+      },
+      {
+        "task_id": "enf_033",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Mars"
+      },
+      {
+        "task_id": "enf_034",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Moon"
+      },
+      {
+        "task_id": "enf_035",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Sun"
+      },
+      {
+        "task_id": "enf_036",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Earth"
+      },
+      {
+        "task_id": "enf_037",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " ten"
+      },
+      {
+        "task_id": "enf_038",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Mars"
+      },
+      {
+        "task_id": "enf_039",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Mars"
+      },
+      {
+        "task_id": "enf_040",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Milky Way"
+      },
+      {
+        "task_id": "enf_041",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " O2"
+      },
+      {
+        "task_id": "enf_042",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_043",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Fahrenheit"
+      },
+      {
+        "task_id": "enf_044",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Celsius"
+      },
+      {
+        "task_id": "enf_045",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " wind"
+      },
+      {
+        "task_id": "enf_046",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " mist"
+      },
+      {
+        "task_id": "enf_047",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_048",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_049",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " digestion"
+      },
+      {
+        "task_id": "enf_050",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " heart"
+      },
+      {
+        "task_id": "enf_051",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " heart"
+      },
+      {
+        "task_id": "enf_052",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " brain"
+      },
+      {
+        "task_id": "enf_053",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " touch"
+      },
+      {
+        "task_id": "enf_054",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " nitrogen"
+      },
+      {
+        "task_id": "enf_055",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " water"
+      },
+      {
+        "task_id": "enf_056",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_057",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_058",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " hour"
+      },
+      {
+        "task_id": "enf_059",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_060",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " minute"
+      },
+      {
+        "task_id": "enf_061",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " year"
+      },
+      {
+        "task_id": "enf_062",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_063",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_064",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " days"
+      },
+      {
+        "task_id": "enf_065",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " years"
+      },
+      {
+        "task_id": "enf_066",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " flock"
+      },
+      {
+        "task_id": "enf_067",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " puppy"
+      },
+      {
+        "task_id": "enf_068",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " puppy"
+      },
+      {
+        "task_id": "enf_069",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " giraffe"
+      },
+      {
+        "task_id": "enf_070",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " elephant"
+      },
+      {
+        "task_id": "enf_071",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " giraffe"
+      },
+      {
+        "task_id": "enf_072",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " lion"
+      },
+      {
+        "task_id": "enf_073",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " legs"
+      },
+      {
+        "task_id": "enf_074",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " legs"
+      },
+      {
+        "task_id": "enf_075",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " eggs"
+      },
+      {
+        "task_id": "enf_076",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " skin"
+      },
+      {
+        "task_id": "enf_077",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " milk"
+      },
+      {
+        "task_id": "enf_078",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " fish"
+      },
+      {
+        "task_id": "enf_079",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " fish"
+      },
+      {
+        "task_id": "enf_080",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " fish"
+      },
+      {
+        "task_id": "enf_081",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " fish"
+      },
+      {
+        "task_id": "enf_082",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " jungle"
+      },
+      {
+        "task_id": "enf_083",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " nest"
+      },
+      {
+        "task_id": "enf_084",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " night"
+      },
+      {
+        "task_id": "enf_085",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " purple"
+      },
+      {
+        "task_id": "enf_086",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " purple"
+      },
+      {
+        "task_id": "enf_087",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " purple"
+      },
+      {
+        "task_id": "enf_088",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " blue"
+      },
+      {
+        "task_id": "enf_089",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " green"
+      },
+      {
+        "task_id": "enf_090",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " square"
+      },
+      {
+        "task_id": "enf_091",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " square"
+      },
+      {
+        "task_id": "enf_092",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " square"
+      },
+      {
+        "task_id": "enf_093",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " square"
+      },
+      {
+        "task_id": "enf_094",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " triangle"
+      },
+      {
+        "task_id": "enf_095",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " hot"
+      },
+      {
+        "task_id": "enf_096",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " cold"
+      },
+      {
+        "task_id": "enf_097",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " east"
+      },
+      {
+        "task_id": "enf_098",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " west"
+      },
+      {
+        "task_id": "enf_099",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " wet"
+      },
+      {
+        "task_id": "enf_100",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " night"
+      },
+      {
+        "task_id": "jag_0001",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0002",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "で飲みます。"
+      },
+      {
+        "task_id": "jag_0003",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0004",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0005",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0006",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0007",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0008",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0009",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0010",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0011",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "で洗います。"
+      },
+      {
+        "task_id": "jag_0012",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に洗います。"
+      },
+      {
+        "task_id": "jag_0013",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0014",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に掃除します。"
+      },
+      {
+        "task_id": "jag_0015",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が好きです。"
+      },
+      {
+        "task_id": "jag_0016",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を好きです。"
+      },
+      {
+        "task_id": "jag_0017",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が好きです。"
+      },
+      {
+        "task_id": "jag_0018",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がわかります。"
+      },
+      {
+        "task_id": "jag_0019",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がわかります。"
+      },
+      {
+        "task_id": "jag_0020",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が上手です。"
+      },
+      {
+        "task_id": "jag_0021",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が上手です。"
+      },
+      {
+        "task_id": "jag_0022",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "があります。"
+      },
+      {
+        "task_id": "jag_0023",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "があります。"
+      },
+      {
+        "task_id": "jag_0024",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がいます。"
+      },
+      {
+        "task_id": "jag_0025",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "でプレゼントをあげます。"
+      },
+      {
+        "task_id": "jag_0026",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に日本語を教えます。"
+      },
+      {
+        "task_id": "jag_0027",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に本を貸します。"
+      },
+      {
+        "task_id": "jag_0028",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に写真を見せます。"
+      },
+      {
+        "task_id": "jag_0029",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "が起きます。"
+      },
+      {
+        "task_id": "jag_0030",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を生まれました。"
+      },
+      {
+        "task_id": "jag_0031",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "があります。"
+      },
+      {
+        "task_id": "jag_0032",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に乗ります。"
+      },
+      {
+        "task_id": "jag_0033",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に勉強します。"
+      },
+      {
+        "task_id": "jag_0034",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に遊びます。"
+      },
+      {
+        "task_id": "jag_0035",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で働きます。"
+      },
+      {
+        "task_id": "jag_0036",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を食事をします。"
+      },
+      {
+        "task_id": "jag_0037",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "と字を書きます。"
+      },
+      {
+        "task_id": "jag_0038",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "とりんごを切ります。"
+      },
+      {
+        "task_id": "jag_0039",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "と学校へ行きます。"
+      },
+      {
+        "task_id": "jag_0040",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "にパンを作ります。"
+      },
+      {
+        "task_id": "jag_0041",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に映画を見ます。"
+      },
+      {
+        "task_id": "jag_0042",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に旅行します。"
+      },
+      {
+        "task_id": "jag_0043",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に食事をします。"
+      },
+      {
+        "task_id": "jag_0044",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に働いています。"
+      },
+      {
+        "task_id": "jag_0045",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と答えました。"
+      },
+      {
+        "task_id": "jag_0046",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と言いました。"
+      },
+      {
+        "task_id": "jag_0047",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "から夜7時まで開いています。"
+      },
+      {
+        "task_id": "jag_0048",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "から夜9時まで営業しています。"
+      },
+      {
+        "task_id": "jag_0049",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に続きます。"
+      },
+      {
+        "task_id": "jag_0050",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に続きます。"
+      },
+      {
+        "task_id": "jag_0051",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0052",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0053",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0054",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0055",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0056",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0057",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0058",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0059",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0060",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0061",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0062",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0063",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を見ます。"
+      },
+      {
+        "task_id": "jag_0064",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を見ました。"
+      },
+      {
+        "task_id": "jag_0065",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を見ました。"
+      },
+      {
+        "task_id": "jag_0066",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0067",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0068",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0069",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0070",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0071",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0072",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0073",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0074",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0075",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0076",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0077",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0078",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を掃除しています。"
+      },
+      {
+        "task_id": "jag_0079",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を掃除しています。"
+      },
+      {
+        "task_id": "jag_0080",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除しています。"
+      },
+      {
+        "task_id": "jag_0081",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を聞きます。"
+      },
+      {
+        "task_id": "jag_0082",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を聞きます。"
+      },
+      {
+        "task_id": "jag_0083",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を聞きます。"
+      },
+      {
+        "task_id": "jag_0084",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を使います。"
+      },
+      {
+        "task_id": "jag_0085",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を使います。"
+      },
+      {
+        "task_id": "jag_0086",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を使います。"
+      },
+      {
+        "task_id": "jag_0087",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0088",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0089",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0090",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を書きます。"
+      },
+      {
+        "task_id": "jag_0091",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を見ました。"
+      },
+      {
+        "task_id": "jag_0092",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0093",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0094",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0095",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0096",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を掃除しています。"
+      },
+      {
+        "task_id": "jag_0097",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を聞きます。"
+      },
+      {
+        "task_id": "jag_0098",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を使います。"
+      },
+      {
+        "task_id": "jag_0099",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0100",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      }
+    ],
+    "ollama/qwen3.5:0.8b": [
+      {
+        "task_id": "arith_0001",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n- "
+      },
+      {
+        "task_id": "arith_0002",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "4\n-1 -"
+      },
+      {
+        "task_id": "arith_0003",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n20"
+      },
+      {
+        "task_id": "arith_0004",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "10\n5 +"
+      },
+      {
+        "task_id": "arith_0005",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n- "
+      },
+      {
+        "task_id": "arith_0006",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n- "
+      },
+      {
+        "task_id": "arith_0007",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "10\n- "
+      },
+      {
+        "task_id": "arith_0008",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n5 + "
+      },
+      {
+        "task_id": "arith_0009",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "10\n2 +"
+      },
+      {
+        "task_id": "arith_0010",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n5 +"
+      },
+      {
+        "task_id": "arith_0011",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "11\n3 +"
+      },
+      {
+        "task_id": "arith_0012",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n2 + "
+      },
+      {
+        "task_id": "arith_0013",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n2 + "
+      },
+      {
+        "task_id": "arith_0014",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n20"
+      },
+      {
+        "task_id": "arith_0015",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "11\n20"
+      },
+      {
+        "task_id": "arith_0016",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "4\n5 + "
+      },
+      {
+        "task_id": "arith_0017",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n12 +"
+      },
+      {
+        "task_id": "arith_0018",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "7\n2 + "
+      },
+      {
+        "task_id": "arith_0019",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "9\n-1 -"
+      },
+      {
+        "task_id": "arith_0020",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n4 + "
+      },
+      {
+        "task_id": "arith_0021",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "4\n2 + "
+      },
+      {
+        "task_id": "arith_0022",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n4 + "
+      },
+      {
+        "task_id": "arith_0023",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n3 + "
+      },
+      {
+        "task_id": "arith_0024",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "13\n20"
+      },
+      {
+        "task_id": "arith_0025",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n2 + "
+      },
+      {
+        "task_id": "arith_0026",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "13\n20"
+      },
+      {
+        "task_id": "arith_0027",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "11\n20"
+      },
+      {
+        "task_id": "arith_0028",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "17\n20"
+      },
+      {
+        "task_id": "arith_0029",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "13\n20"
+      },
+      {
+        "task_id": "arith_0030",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n20"
+      },
+      {
+        "task_id": "arith_0031",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "14\n20"
+      },
+      {
+        "task_id": "arith_0032",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "7\n5 + "
+      },
+      {
+        "task_id": "arith_0033",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n4 + "
+      },
+      {
+        "task_id": "arith_0034",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n3. "
+      },
+      {
+        "task_id": "arith_0035",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "3\n4 + "
+      },
+      {
+        "task_id": "arith_0036",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "9\n2 + "
+      },
+      {
+        "task_id": "arith_0037",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "14\n20"
+      },
+      {
+        "task_id": "arith_0038",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n4 + "
+      },
+      {
+        "task_id": "arith_0039",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "14\n20"
+      },
+      {
+        "task_id": "arith_0040",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n2 + "
+      },
+      {
+        "task_id": "arith_0041",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "139\n20"
+      },
+      {
+        "task_id": "arith_0042",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "96\n100"
+      },
+      {
+        "task_id": "arith_0043",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "175\n24"
+      },
+      {
+        "task_id": "arith_0044",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "86\n100"
+      },
+      {
+        "task_id": "arith_0045",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "53\n\n<think>\nThinking"
+      },
+      {
+        "task_id": "arith_0046",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "68\n100"
+      },
+      {
+        "task_id": "arith_0047",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "95\n100"
+      },
+      {
+        "task_id": "arith_0048",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "83\n40 +"
+      },
+      {
+        "task_id": "arith_0049",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "81\n25 +"
+      },
+      {
+        "task_id": "arith_0050",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "50\n14 +"
+      },
+      {
+        "task_id": "arith_0051",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "137\n20"
+      },
+      {
+        "task_id": "arith_0052",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "98\n16 +"
+      },
+      {
+        "task_id": "arith_0053",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "169\n20"
+      },
+      {
+        "task_id": "arith_0054",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "184\n20"
+      },
+      {
+        "task_id": "arith_0055",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "26\n20 +"
+      },
+      {
+        "task_id": "arith_0056",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "116\n30"
+      },
+      {
+        "task_id": "arith_0057",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "121\n50"
+      },
+      {
+        "task_id": "arith_0058",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "108\n- "
+      },
+      {
+        "task_id": "arith_0059",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "81\n35 +"
+      },
+      {
+        "task_id": "arith_0060",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "81\n36 +"
+      },
+      {
+        "task_id": "arith_0061",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "101\n15"
+      },
+      {
+        "task_id": "arith_0062",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "46\n12 +"
+      },
+      {
+        "task_id": "arith_0063",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "58\n100"
+      },
+      {
+        "task_id": "arith_0064",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "107\n25"
+      },
+      {
+        "task_id": "arith_0065",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "113\n12"
+      },
+      {
+        "task_id": "arith_0066",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "91\n13 +"
+      },
+      {
+        "task_id": "arith_0067",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "153\n20"
+      },
+      {
+        "task_id": "arith_0068",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "65\n10 +"
+      },
+      {
+        "task_id": "arith_0069",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "56\n20 +"
+      },
+      {
+        "task_id": "arith_0070",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "101\n10"
+      },
+      {
+        "task_id": "arith_0071",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "102\n36"
+      },
+      {
+        "task_id": "arith_0072",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "98\n100"
+      },
+      {
+        "task_id": "arith_0073",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "91\n17 +"
+      },
+      {
+        "task_id": "arith_0074",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "84\n20 +"
+      },
+      {
+        "task_id": "arith_0075",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "108\n- "
+      },
+      {
+        "task_id": "arith_0076",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "159\n24"
+      },
+      {
+        "task_id": "arith_0077",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "78\n100"
+      },
+      {
+        "task_id": "arith_0078",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "125\n55"
+      },
+      {
+        "task_id": "arith_0079",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "113\n- "
+      },
+      {
+        "task_id": "arith_0080",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "195\n20"
+      },
+      {
+        "task_id": "arith_0081",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "19\n20"
+      },
+      {
+        "task_id": "arith_0082",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "66\n12"
+      },
+      {
+        "task_id": "arith_0083",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "35\n10"
+      },
+      {
+        "task_id": "arith_0084",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "21\n45"
+      },
+      {
+        "task_id": "arith_0085",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "26\n10"
+      },
+      {
+        "task_id": "arith_0086",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "38\n10"
+      },
+      {
+        "task_id": "arith_0087",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "13\n- "
+      },
+      {
+        "task_id": "arith_0088",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "18\n- "
+      },
+      {
+        "task_id": "arith_0089",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n- 7"
+      },
+      {
+        "task_id": "arith_0090",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "73\n15"
+      },
+      {
+        "task_id": "arith_0091",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "22\n14"
+      },
+      {
+        "task_id": "arith_0092",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n\n<think>\nThinking"
+      },
+      {
+        "task_id": "arith_0093",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "24\n- "
+      },
+      {
+        "task_id": "arith_0094",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "19\n- "
+      },
+      {
+        "task_id": "arith_0095",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "17\n\n## "
+      },
+      {
+        "task_id": "arith_0096",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "49\n- "
+      },
+      {
+        "task_id": "arith_0097",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n\n<think>\nThinking"
+      },
+      {
+        "task_id": "arith_0098",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "22\n- "
+      },
+      {
+        "task_id": "arith_0099",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "71\n- "
+      },
+      {
+        "task_id": "arith_0100",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n- "
+      },
+      {
+        "task_id": "arith_0101",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "13\n- "
+      },
+      {
+        "task_id": "arith_0102",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1\n12 -"
+      },
+      {
+        "task_id": "arith_0103",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "19\n- "
+      },
+      {
+        "task_id": "arith_0104",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "66\n10"
+      },
+      {
+        "task_id": "arith_0105",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "9\n10 +"
+      },
+      {
+        "task_id": "arith_0106",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "11\n- "
+      },
+      {
+        "task_id": "arith_0107",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "10\n- "
+      },
+      {
+        "task_id": "arith_0108",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "70\n15"
+      },
+      {
+        "task_id": "arith_0109",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "43\n10"
+      },
+      {
+        "task_id": "arith_0110",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n30"
+      },
+      {
+        "task_id": "arith_0111",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "17\n- "
+      },
+      {
+        "task_id": "arith_0112",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1\n\n## 4"
+      },
+      {
+        "task_id": "arith_0113",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "30\n1."
+      },
+      {
+        "task_id": "arith_0114",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "54\n10"
+      },
+      {
+        "task_id": "arith_0115",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "31\n- "
+      },
+      {
+        "task_id": "arith_0116",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n10 +"
+      },
+      {
+        "task_id": "arith_0117",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "46\n10"
+      },
+      {
+        "task_id": "arith_0118",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "38\n10"
+      },
+      {
+        "task_id": "arith_0119",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "36\n- "
+      },
+      {
+        "task_id": "arith_0120",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "14\n56"
+      },
+      {
+        "task_id": "arith_0121",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "18\n3 *"
+      },
+      {
+        "task_id": "arith_0122",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "20\n1 +"
+      },
+      {
+        "task_id": "arith_0123",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "48\n5 *"
+      },
+      {
+        "task_id": "arith_0124",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n3 * "
+      },
+      {
+        "task_id": "arith_0125",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "7\n2 * "
+      },
+      {
+        "task_id": "arith_0126",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n4 * "
+      },
+      {
+        "task_id": "arith_0127",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n5 * "
+      },
+      {
+        "task_id": "arith_0128",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n9 * "
+      },
+      {
+        "task_id": "arith_0129",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "24\n5 *"
+      },
+      {
+        "task_id": "arith_0130",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "20\n10"
+      },
+      {
+        "task_id": "arith_0131",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n2 * "
+      },
+      {
+        "task_id": "arith_0132",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "8\n2 * "
+      },
+      {
+        "task_id": "arith_0133",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "49\n10"
+      },
+      {
+        "task_id": "arith_0134",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "25\n10"
+      },
+      {
+        "task_id": "arith_0135",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n1. "
+      },
+      {
+        "task_id": "arith_0136",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "4\n3 * "
+      },
+      {
+        "task_id": "arith_0137",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "54\n10"
+      },
+      {
+        "task_id": "arith_0138",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1\n2 * "
+      },
+      {
+        "task_id": "arith_0139",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "3\n2 * "
+      },
+      {
+        "task_id": "arith_0140",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "6\n2 * "
+      },
+      {
+        "task_id": "arith_0141",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "64\n10"
+      },
+      {
+        "task_id": "arith_0142",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "28\n5 *"
+      },
+      {
+        "task_id": "arith_0143",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "63\n10"
+      },
+      {
+        "task_id": "arith_0144",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "18\n4 *"
+      },
+      {
+        "task_id": "arith_0145",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n2 * "
+      },
+      {
+        "task_id": "arith_0146",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n5 *"
+      },
+      {
+        "task_id": "arith_0147",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "18\n3 *"
+      },
+      {
+        "task_id": "arith_0148",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "18\n2 *"
+      },
+      {
+        "task_id": "arith_0149",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "5\n6 * "
+      },
+      {
+        "task_id": "arith_0150",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n2 * "
+      },
+      {
+        "task_id": "arith_0151",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "56\n10"
+      },
+      {
+        "task_id": "arith_0152",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "3\n4 * "
+      },
+      {
+        "task_id": "arith_0153",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "42\n10"
+      },
+      {
+        "task_id": "arith_0154",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "12\n5 *"
+      },
+      {
+        "task_id": "arith_0155",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n-1 *"
+      },
+      {
+        "task_id": "arith_0156",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "40\n12"
+      },
+      {
+        "task_id": "arith_0157",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "2\n3 * "
+      },
+      {
+        "task_id": "arith_0158",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "63\n10"
+      },
+      {
+        "task_id": "arith_0159",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "36\n5 *"
+      },
+      {
+        "task_id": "arith_0160",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "35\n10"
+      },
+      {
+        "task_id": "arith_0161",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "219\n45"
+      },
+      {
+        "task_id": "arith_0162",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "711\n80"
+      },
+      {
+        "task_id": "arith_0163",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n```\n\n### "
+      },
+      {
+        "task_id": "arith_0164",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "265\n10"
+      },
+      {
+        "task_id": "arith_0165",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n```\n\n### "
+      },
+      {
+        "task_id": "arith_0166",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "154\n30"
+      },
+      {
+        "task_id": "arith_0167",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "378\n10"
+      },
+      {
+        "task_id": "arith_0168",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "174\n30"
+      },
+      {
+        "task_id": "arith_0169",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "336\n10"
+      },
+      {
+        "task_id": "arith_0170",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "70\n70 *"
+      },
+      {
+        "task_id": "arith_0171",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "160\n3."
+      },
+      {
+        "task_id": "arith_0172",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "15\n20 *"
+      },
+      {
+        "task_id": "arith_0173",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "76\n40 *"
+      },
+      {
+        "task_id": "arith_0174",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "60\n20 *"
+      },
+      {
+        "task_id": "arith_0175",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "77\n12 *"
+      },
+      {
+        "task_id": "arith_0176",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "104\n53"
+      },
+      {
+        "task_id": "arith_0177",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "203\n15"
+      },
+      {
+        "task_id": "arith_0178",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "456\n10"
+      },
+      {
+        "task_id": "arith_0179",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "464\n10"
+      },
+      {
+        "task_id": "arith_0180",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "0\n```\n\n### "
+      },
+      {
+        "task_id": "arith_0181",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "879\n```\n\n###"
+      },
+      {
+        "task_id": "arith_0182",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1707\n25"
+      },
+      {
+        "task_id": "arith_0183",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1554\n- "
+      },
+      {
+        "task_id": "arith_0184",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1590\n```\n\n"
+      },
+      {
+        "task_id": "arith_0185",
+        "category": "arithmetic",
+        "correct": 0.0,
+        "prediction": "942\n178"
+      },
+      {
+        "task_id": "arith_0186",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1408\n- "
+      },
+      {
+        "task_id": "arith_0187",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "707\n311"
+      },
+      {
+        "task_id": "arith_0188",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1360\n- "
+      },
+      {
+        "task_id": "arith_0189",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1472\n52"
+      },
+      {
+        "task_id": "arith_0190",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1558\n20"
+      },
+      {
+        "task_id": "arith_0191",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1407\n```\n\n"
+      },
+      {
+        "task_id": "arith_0192",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1422\n- "
+      },
+      {
+        "task_id": "arith_0193",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1310\n25"
+      },
+      {
+        "task_id": "arith_0194",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1902\n19"
+      },
+      {
+        "task_id": "arith_0195",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "892\n120"
+      },
+      {
+        "task_id": "arith_0196",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "958\n100"
+      },
+      {
+        "task_id": "arith_0197",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "695\n137"
+      },
+      {
+        "task_id": "arith_0198",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "1302\n61"
+      },
+      {
+        "task_id": "arith_0199",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "800\n120"
+      },
+      {
+        "task_id": "arith_0200",
+        "category": "arithmetic",
+        "correct": 1.0,
+        "prediction": "772\n167"
+      },
+      {
+        "task_id": "code_001",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " + b"
+      },
+      {
+        "task_id": "code_002",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " - b"
+      },
+      {
+        "task_id": "code_003",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " * b"
+      },
+      {
+        "task_id": "code_004",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " / b"
+      },
+      {
+        "task_id": "code_005",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " ** 2"
+      },
+      {
+        "task_id": "code_006",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_007",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 1"
+      },
+      {
+        "task_id": "code_008",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_009",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 0"
+      },
+      {
+        "task_id": "code_010",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " b"
+      },
+      {
+        "task_id": "code_011",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " b"
+      },
+      {
+        "task_id": "code_012",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "len(xs)):"
+      },
+      {
+        "task_id": "code_013",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " xs:"
+      },
+      {
+        "task_id": "code_014",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True:"
+      },
+      {
+        "task_id": "code_015",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " True:"
+      },
+      {
+        "task_id": "code_016",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": ".items():"
+      },
+      {
+        "task_id": "code_017",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": ".items():"
+      },
+      {
+        "task_id": "code_018",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": ".items():"
+      },
+      {
+        "task_id": "code_019",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "upper()"
+      },
+      {
+        "task_id": "code_020",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "lower()"
+      },
+      {
+        "task_id": "code_021",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "strip()"
+      },
+      {
+        "task_id": "code_022",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "isdigit()"
+      },
+      {
+        "task_id": "code_023",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": "isalpha()"
+      },
+      {
+        "task_id": "code_024",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " \",\".join(parts)"
+      },
+      {
+        "task_id": "code_025",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " \" \".join(parts)"
+      },
+      {
+        "task_id": "code_026",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " ZeroDivisionError:"
+      },
+      {
+        "task_id": "code_027",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " KeyError:"
+      },
+      {
+        "task_id": "code_028",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " IndexError:"
+      },
+      {
+        "task_id": "code_029",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " ValueError:"
+      },
+      {
+        "task_id": "code_030",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 0:"
+      },
+      {
+        "task_id": "code_031",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 3"
+      },
+      {
+        "task_id": "code_032",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 10"
+      },
+      {
+        "task_id": "code_033",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 30"
+      },
+      {
+        "task_id": "code_034",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 60"
+      },
+      {
+        "task_id": "code_035",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [1, 2, 3, 4]"
+      },
+      {
+        "task_id": "code_036",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [3, 2, 1]"
+      },
+      {
+        "task_id": "code_037",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [1, 2, 3]"
+      },
+      {
+        "task_id": "code_038",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " abcabc"
+      },
+      {
+        "task_id": "code_039",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 25"
+      },
+      {
+        "task_id": "code_040",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 2"
+      },
+      {
+        "task_id": "code_041",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 1"
+      },
+      {
+        "task_id": "code_042",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " False"
+      },
+      {
+        "task_id": "code_043",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " True"
+      },
+      {
+        "task_id": "code_044",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " False"
+      },
+      {
+        "task_id": "code_045",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [0. 0. 0.]"
+      },
+      {
+        "task_id": "code_046",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " [1. 1. 1.]"
+      },
+      {
+        "task_id": "code_047",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 6"
+      },
+      {
+        "task_id": "code_048",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " 2.0"
+      },
+      {
+        "task_id": "code_049",
+        "category": "code_completion",
+        "correct": 0.0,
+        "prediction": " factorial(n)"
+      },
+      {
+        "task_id": "code_050",
+        "category": "code_completion",
+        "correct": 1.0,
+        "prediction": " fibonacci(n - 2)"
+      },
+      {
+        "task_id": "enf_001",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Paris"
+      },
+      {
+        "task_id": "enf_002",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Tokyo"
+      },
+      {
+        "task_id": "enf_003",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Rome"
+      },
+      {
+        "task_id": "enf_004",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Berlin"
+      },
+      {
+        "task_id": "enf_005",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Madrid"
+      },
+      {
+        "task_id": "enf_006",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " London"
+      },
+      {
+        "task_id": "enf_007",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Moscow"
+      },
+      {
+        "task_id": "enf_008",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Beijing"
+      },
+      {
+        "task_id": "enf_009",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Ottawa"
+      },
+      {
+        "task_id": "enf_010",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Canberra"
+      },
+      {
+        "task_id": "enf_011",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Cairo"
+      },
+      {
+        "task_id": "enf_012",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Brasília"
+      },
+      {
+        "task_id": "enf_013",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " New Delhi"
+      },
+      {
+        "task_id": "enf_014",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Seoul"
+      },
+      {
+        "task_id": "enf_015",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Athens"
+      },
+      {
+        "task_id": "enf_016",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Amsterdam"
+      },
+      {
+        "task_id": "enf_017",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Lisbon"
+      },
+      {
+        "task_id": "enf_018",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Bern"
+      },
+      {
+        "task_id": "enf_019",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Stockholm"
+      },
+      {
+        "task_id": "enf_020",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Ankara"
+      },
+      {
+        "task_id": "enf_021",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Asia"
+      },
+      {
+        "task_id": "enf_022",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Antarctica"
+      },
+      {
+        "task_id": "enf_023",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Asia"
+      },
+      {
+        "task_id": "enf_024",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Pacific"
+      },
+      {
+        "task_id": "enf_025",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " Indian"
+      },
+      {
+        "task_id": "enf_026",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Egypt"
+      },
+      {
+        "task_id": "enf_027",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Nile"
+      },
+      {
+        "task_id": "enf_028",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " South America"
+      },
+      {
+        "task_id": "enf_029",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " the United States"
+      },
+      {
+        "task_id": "enf_030",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Africa"
+      },
+      {
+        "task_id": "enf_031",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Mercury"
+      },
+      {
+        "task_id": "enf_032",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Jupiter"
+      },
+      {
+        "task_id": "enf_033",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Mars"
+      },
+      {
+        "task_id": "enf_034",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Sun"
+      },
+      {
+        "task_id": "enf_035",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Sun"
+      },
+      {
+        "task_id": "enf_036",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Earth"
+      },
+      {
+        "task_id": "enf_037",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " eight"
+      },
+      {
+        "task_id": "enf_038",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Saturn"
+      },
+      {
+        "task_id": "enf_039",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Mercury"
+      },
+      {
+        "task_id": "enf_040",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Milky Way"
+      },
+      {
+        "task_id": "enf_041",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " H2O"
+      },
+      {
+        "task_id": "enf_042",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_043",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Celsius"
+      },
+      {
+        "task_id": "enf_044",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " Celsius"
+      },
+      {
+        "task_id": "enf_045",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " sound"
+      },
+      {
+        "task_id": "enf_046",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " gas"
+      },
+      {
+        "task_id": "enf_047",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_048",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " oxygen"
+      },
+      {
+        "task_id": "enf_049",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " photosynthesis"
+      },
+      {
+        "task_id": "enf_050",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " heart"
+      },
+      {
+        "task_id": "enf_051",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " lungs"
+      },
+      {
+        "task_id": "enf_052",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " brain"
+      },
+      {
+        "task_id": "enf_053",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " touch"
+      },
+      {
+        "task_id": "enf_054",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " carbon dioxide"
+      },
+      {
+        "task_id": "enf_055",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " water"
+      },
+      {
+        "task_id": "enf_056",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " week"
+      },
+      {
+        "task_id": "enf_057",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " year"
+      },
+      {
+        "task_id": "enf_058",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " hour"
+      },
+      {
+        "task_id": "enf_059",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " day"
+      },
+      {
+        "task_id": "enf_060",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " minute"
+      },
+      {
+        "task_id": "enf_061",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " year"
+      },
+      {
+        "task_id": "enf_062",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " year"
+      },
+      {
+        "task_id": "enf_063",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " year"
+      },
+      {
+        "task_id": "enf_064",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " years"
+      },
+      {
+        "task_id": "enf_065",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " years"
+      },
+      {
+        "task_id": "enf_066",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " pride"
+      },
+      {
+        "task_id": "enf_067",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " cub"
+      },
+      {
+        "task_id": "enf_068",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " cub"
+      },
+      {
+        "task_id": "enf_069",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " blue whale"
+      },
+      {
+        "task_id": "enf_070",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " elephant"
+      },
+      {
+        "task_id": "enf_071",
+        "category": "en_facts",
+        "correct": 0.0,
+        "prediction": " elephant"
+      },
+      {
+        "task_id": "enf_072",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " cheetah"
+      },
+      {
+        "task_id": "enf_073",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " legs"
+      },
+      {
+        "task_id": "enf_074",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " legs"
+      },
+      {
+        "task_id": "enf_075",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " eggs"
+      },
+      {
+        "task_id": "enf_076",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " gills"
+      },
+      {
+        "task_id": "enf_077",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " milk"
+      },
+      {
+        "task_id": "enf_078",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " fish"
+      },
+      {
+        "task_id": "enf_079",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " mammal"
+      },
+      {
+        "task_id": "enf_080",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " amphibian"
+      },
+      {
+        "task_id": "enf_081",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " reptile"
+      },
+      {
+        "task_id": "enf_082",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " jungle"
+      },
+      {
+        "task_id": "enf_083",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " web"
+      },
+      {
+        "task_id": "enf_084",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " night"
+      },
+      {
+        "task_id": "enf_085",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " green"
+      },
+      {
+        "task_id": "enf_086",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " purple"
+      },
+      {
+        "task_id": "enf_087",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " orange"
+      },
+      {
+        "task_id": "enf_088",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " blue"
+      },
+      {
+        "task_id": "enf_089",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " green"
+      },
+      {
+        "task_id": "enf_090",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " triangle"
+      },
+      {
+        "task_id": "enf_091",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " square"
+      },
+      {
+        "task_id": "enf_092",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " pentagon"
+      },
+      {
+        "task_id": "enf_093",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " hexagon"
+      },
+      {
+        "task_id": "enf_094",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " octagon"
+      },
+      {
+        "task_id": "enf_095",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " hot"
+      },
+      {
+        "task_id": "enf_096",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " cold"
+      },
+      {
+        "task_id": "enf_097",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " east"
+      },
+      {
+        "task_id": "enf_098",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " west"
+      },
+      {
+        "task_id": "enf_099",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " cold"
+      },
+      {
+        "task_id": "enf_100",
+        "category": "en_facts",
+        "correct": 1.0,
+        "prediction": " night"
+      },
+      {
+        "task_id": "jag_0001",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0002",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0003",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0004",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0005",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "が読みます。"
+      },
+      {
+        "task_id": "jag_0006",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "で読みます。"
+      },
+      {
+        "task_id": "jag_0007",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に書きます。"
+      },
+      {
+        "task_id": "jag_0008",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "へ書きます。"
+      },
+      {
+        "task_id": "jag_0009",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0010",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0011",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0012",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0013",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "で作ります。"
+      },
+      {
+        "task_id": "jag_0014",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除します。"
+      },
+      {
+        "task_id": "jag_0015",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が好きです。"
+      },
+      {
+        "task_id": "jag_0016",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が好きです。"
+      },
+      {
+        "task_id": "jag_0017",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が好きです。"
+      },
+      {
+        "task_id": "jag_0018",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がわかります。"
+      },
+      {
+        "task_id": "jag_0019",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がわかります。"
+      },
+      {
+        "task_id": "jag_0020",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が上手です。"
+      },
+      {
+        "task_id": "jag_0021",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "が上手です。"
+      },
+      {
+        "task_id": "jag_0022",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "があります。"
+      },
+      {
+        "task_id": "jag_0023",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "があります。"
+      },
+      {
+        "task_id": "jag_0024",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "がいます。"
+      },
+      {
+        "task_id": "jag_0025",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "にプレゼントをあげます。"
+      },
+      {
+        "task_id": "jag_0026",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に日本語を教えます。"
+      },
+      {
+        "task_id": "jag_0027",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に本を貸します。"
+      },
+      {
+        "task_id": "jag_0028",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に写真を見せます。"
+      },
+      {
+        "task_id": "jag_0029",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に起きます。"
+      },
+      {
+        "task_id": "jag_0030",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "に生まれました。"
+      },
+      {
+        "task_id": "jag_0031",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "にあります。"
+      },
+      {
+        "task_id": "jag_0032",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を乗ります。"
+      },
+      {
+        "task_id": "jag_0033",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で勉強します。"
+      },
+      {
+        "task_id": "jag_0034",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で遊びます。"
+      },
+      {
+        "task_id": "jag_0035",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で働きます。"
+      },
+      {
+        "task_id": "jag_0036",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で食事をします。"
+      },
+      {
+        "task_id": "jag_0037",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "で字を書きます。"
+      },
+      {
+        "task_id": "jag_0038",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "でりんごを切ります。"
+      },
+      {
+        "task_id": "jag_0039",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を学校へ行きます。"
+      },
+      {
+        "task_id": "jag_0040",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "でパンを作ります。"
+      },
+      {
+        "task_id": "jag_0041",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に映画を見ます。"
+      },
+      {
+        "task_id": "jag_0042",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に旅行します。"
+      },
+      {
+        "task_id": "jag_0043",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に食事をします。"
+      },
+      {
+        "task_id": "jag_0044",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と一緒に働いています。"
+      },
+      {
+        "task_id": "jag_0045",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "と答えました。"
+      },
+      {
+        "task_id": "jag_0046",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "に言いました。"
+      },
+      {
+        "task_id": "jag_0047",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "から夜7時まで開いています。"
+      },
+      {
+        "task_id": "jag_0048",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "から夜9時まで営業しています。"
+      },
+      {
+        "task_id": "jag_0049",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "まで続きます。"
+      },
+      {
+        "task_id": "jag_0050",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "まで続きます。"
+      },
+      {
+        "task_id": "jag_0051",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0052",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0053",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0054",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みました。"
+      },
+      {
+        "task_id": "jag_0055",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      },
+      {
+        "task_id": "jag_0056",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲んでいます。"
+      },
+      {
+        "task_id": "jag_0057",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みました。"
+      },
+      {
+        "task_id": "jag_0058",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みます。"
+      },
+      {
+        "task_id": "jag_0059",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読んでいます。"
+      },
+      {
+        "task_id": "jag_0060",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を書きました。"
+      },
+      {
+        "task_id": "jag_0061",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を書きました。"
+      },
+      {
+        "task_id": "jag_0062",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を書いています。"
+      },
+      {
+        "task_id": "jag_0063",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を見ました。"
+      },
+      {
+        "task_id": "jag_0064",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を見ます。"
+      },
+      {
+        "task_id": "jag_0065",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を見ています。"
+      },
+      {
+        "task_id": "jag_0066",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買いました。"
+      },
+      {
+        "task_id": "jag_0067",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買います。"
+      },
+      {
+        "task_id": "jag_0068",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買っています。"
+      },
+      {
+        "task_id": "jag_0069",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を作りました。"
+      },
+      {
+        "task_id": "jag_0070",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0071",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を作ります。"
+      },
+      {
+        "task_id": "jag_0072",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗いました。"
+      },
+      {
+        "task_id": "jag_0073",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0074",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗っています。"
+      },
+      {
+        "task_id": "jag_0075",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を勉強しました。"
+      },
+      {
+        "task_id": "jag_0076",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を勉強します。"
+      },
+      {
+        "task_id": "jag_0077",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0078",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除しました。"
+      },
+      {
+        "task_id": "jag_0079",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除します。"
+      },
+      {
+        "task_id": "jag_0080",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除しています。"
+      },
+      {
+        "task_id": "jag_0081",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を聞きました。"
+      },
+      {
+        "task_id": "jag_0082",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を聞いています。"
+      },
+      {
+        "task_id": "jag_0083",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を聞いています。"
+      },
+      {
+        "task_id": "jag_0084",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を使いました。"
+      },
+      {
+        "task_id": "jag_0085",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を使っています。"
+      },
+      {
+        "task_id": "jag_0086",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を使います。"
+      },
+      {
+        "task_id": "jag_0087",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べました。"
+      },
+      {
+        "task_id": "jag_0088",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みました。"
+      },
+      {
+        "task_id": "jag_0089",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を読みました。"
+      },
+      {
+        "task_id": "jag_0090",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を書いています。"
+      },
+      {
+        "task_id": "jag_0091",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を見ています。"
+      },
+      {
+        "task_id": "jag_0092",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を買いました。"
+      },
+      {
+        "task_id": "jag_0093",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を作りました。"
+      },
+      {
+        "task_id": "jag_0094",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を洗います。"
+      },
+      {
+        "task_id": "jag_0095",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を勉強しています。"
+      },
+      {
+        "task_id": "jag_0096",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を掃除します。"
+      },
+      {
+        "task_id": "jag_0097",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を聞いています。"
+      },
+      {
+        "task_id": "jag_0098",
+        "category": "ja_grammar",
+        "correct": 0.0,
+        "prediction": "を使いません。"
+      },
+      {
+        "task_id": "jag_0099",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を食べます。"
+      },
+      {
+        "task_id": "jag_0100",
+        "category": "ja_grammar",
+        "correct": 1.0,
+        "prediction": "を飲みます。"
+      }
+    ]
+  }
+}

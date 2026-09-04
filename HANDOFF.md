@@ -1,0 +1,85 @@
+# HANDOFF — 次のセッションへの引き継ぎ
+
+**最終更新: 2026-09-05 00:50 JST(v0.2 学習開始直後)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+
+このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
+ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
+
+## 0. まず読む順番(合計 10 分以内)
+
+1. `CLAUDE.md` — 憲章(自動で読み込まれる)。特に §4 ブラックボックス禁止、§6 委任、§13 作業範囲と自律進行モード。
+2. **このファイル**の §1〜§4。
+3. `plans/README.md` — 進捗ボード。現在地の行を見る。
+4. 進行中 Phase の計画:`plans/plan_06.md`(学習)、`plans/plan_07.md`(評価)。完了条件と変更履歴だけ読めばよい。
+5. 直近のノート:`notes/phase06_pretraining.md`、`notes/phase05_training.md` の §1・§6・§7(結果とハマった点)。
+6. `git log --oneline -15` で最後のコミットを確認。未コミットの変更は `git status --short`。
+7. コードは必要になった時に読む。入口は `scripts/train.py`、`scripts/eval.py`、`scripts/generate.py`、`myllm/training/loop.py`。
+
+読まなくてよいもの:`experiments/**/metrics.jsonl`(集計は `scripts/plot_metrics.py`)、`data/`(生データ)、Phase 0〜4 のノート(必要時のみ)。
+
+## 1. ユーザーからの承認・制約(2026-09-05)
+
+- **長時間学習 OK**:v0.2(約 6.5 時間)と v1.0(約 2.5〜3 日)を続けて回してよい。ただしユーザーは同じ Mac で論文編集・ブラウザ(Claude / ChatGPT)・動画再生をする。**MLX のキャッシュ上限 4GB(`mlx_cache_limit_gb`)を外さない。** Ollama の 27B(約 18GB)を学習と同時に動かさない(メモリ 32GB を超える)。
+- **Ollama 導入 OK**:`brew install ollama` 済み。モデルは `OLLAMA_MODELS=/Users/fh/dev/llm/data/.ollama`(プロジェクト内)。`brew services` は使っていない(自動起動させない)。
+- 変わらない制約(CLAUDE.md §13):このディレクトリの外を読み書きしない。brew / global 設定の追加は都度確認。Claude API の課金(Judge)は着手前に確認。
+- 「高速化できることは学習前にやる」— compile / fast kernels は済み(§7 of phase06 note)。
+
+## 2. 現在動いているもの(再開時に必ず確認)
+
+| ジョブ | 確認コマンド | 状態ファイル |
+|---|---|---|
+| **v0.2 学習**(small 40.4M、400M tok、6,103 step) | `pgrep -fl "train.py --config configs/train/v0_2"`、`tail -3 .tmp/train_v0_2.log` | `experiments/20260905_v0_2/`(metrics.jsonl、checkpoints/latest) |
+| Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
+| Qwen の pull(0.8b 済、2b / 27b 進行中の可能性) | `ollama list`、`tail -2 .tmp/ollama_pull.log` | 足りなければ `ollama pull qwen3.5:2b` / `ollama pull qwen3.8:27b` |
+
+学習が止まっていたら(プロセスがない・ログに Traceback):
+```
+(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/v0_2.yaml --resume experiments/20260905_v0_2 > .tmp/train_v0_2.log 2>&1 < /dev/null &)
+```
+`--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
+
+## 3. v0.2 が終わったらやること(順番どおり)
+
+1. 結果確認:`grep "final eval" .tmp/train_v0_2.log`、`uv run python scripts/plot_metrics.py experiments/20260905_v0_2`、生成 `uv run python scripts/generate.py --run experiments/20260905_v0_2 --prompt "Once upon a time" --prompt "東京は日本の"`。
+2. 評価(学習が止まっている間に Judge を回す唯一の窓):
+   ```
+   uv run python scripts/eval.py --run experiments/20260905_v0_2 --compare qwen3.5:0.8b --compare qwen3.5:2b --judge ollama
+   ```
+   `--judge ollama` は `qwen3.8:27b`(pull 済みが前提、約 18GB)で 50 プロンプト × 2 モデル × 位置スワップ 2 回 = 200 回の判定。30〜60 分。結果は `experiments/20260905_v0_2/eval/<日時>/report.md`。
+3. `notes/phase06_pretraining.md` §1 の「学習(v0.2 / v1.0)」に val loss・ppl・生成例・時間を記入。`plans/plan_06.md` の変更履歴に追記。コミット・push。
+4. **v1.0 を開始**(承認済み。base 100.7M、1.5B tok、22,888 step、約 2.5〜3 日):
+   ```
+   (PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/v1_0.yaml > .tmp/train_v1_0.log 2>&1 < /dev/null &)
+   ```
+   起動後 1〜2 分でログに `step 20/22888 ... tok/s` が出ること、`tokens_per_sec` が 6,500 以上であることを確認(それ以下ならメモリのスワップを疑い、`mx.get_peak_memory` を確認。batch 8 × 累積 8 が既定)。
+   Monitor ツールで `tail -F .tmp/train_v1_0.log | grep -E --line-buffered "final eval|Traceback|Error|中断|Killed|nan"` を persistent で張る(`eval:` を含めると 500 step ごとに起きて無駄)。
+5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
+6. v1.0 完了後:上の 1〜3 と同じ手順で評価・記録・コミット。`plans/plan_06.md` の完了条件をチェックし `plans/README.md` を更新。Phase 7 の完了条件(v1.0 vs Qwen の勝率)を満たして Phase 7 を完了にし、Phase 8 へ。
+
+## 4. 未完了・保留の小さな項目
+
+- [ ] プローブタスク 4 種(`myllm/evaluation/tasks/data/*.jsonl`)と生成スクリプト 2 本、v0.1 の評価結果(`experiments/20260904_v0_1/eval/`)は **未コミット** → `git add` してコミット(Phase 7 (2/2) の一部)。
+- [ ] `notes/phase07_evaluation.md` 未作成。書く内容:3 層評価の設計、Judge のバイアス対策、v0.1 のプローブ結果(事実 51% / 日本語文法 49% / コード 20% / 算術 5%。Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)、v0.2・v1.0 の結果、Qwen との差の分析。
+- [ ] Phase 7 の実験項目:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)、位置スワップなしの位置バイアス測定、応答長と勝率の相関。
+- [ ] `plans/plan_06.md` の完了条件チェック(v1.0 完了後)。`data/README.md` は v1.0 分まで記録済み。
+- [ ] Phase 8 以降は `plans/plan_08.md` 〜 `plan_12.md` のとおり。Phase 9 の Constitution(`configs/constitution.yaml`)はまだない。
+
+## 5. 数字の早見表(ノートを開かずに済むように)
+
+| 項目 | 値 |
+|---|---|
+| Tokenizer | `data/tokenizer/myllm-32k.json`、語彙 32,808(BPE 32,768 + 特殊 40)、`<\|endoftext\|>` = 32768 |
+| v0.1(tiny 12.8M、100M tok) | val 英 1.766 / 日 4.948、39.7K tok/s、42 分 |
+| v1.0 データ | 英 FineWeb-Edu 1,080M + 日 Wikipedia 332M トークン(`data/processed/v1_0/`) |
+| v0.2 見込み | 17K tok/s、約 6.5 時間、ピークメモリ 7〜8GB |
+| v1.0 見込み | 7〜8K tok/s、約 2.5〜3 日、ピーク 10〜11GB。**batch 16 は 21GB でスワップして 300 倍遅い** |
+| テスト | `uv run pytest -q`(約 130 件、すべて pass の状態で引き継ぎ) |
+
+## 6. 過去に踏んだ罠(同じ失敗をしない)
+
+- Python の patch スクリプトで `assert s.count(old) == 1` が ruff の整形後に失敗する → 整形後のテキストを見て anchor を取る。失敗すると後続の書き込みが無言でスキップされる(`sampling` フィールド欠落の原因)。
+- `uv run ruff format .` は Markdown 内のコードブロックも整形していた → pyproject で `*.md` を除外済み。
+- サブエージェントに大量の手書きデータを一度に頼むと出力上限(64K)で失敗する → 生成できるものと手書きに分け、2 人に分担。
+- `mx.compile` は `model.state` を inputs と outputs の両方に渡す(片方だけだとトレーサが残って eval が失敗)。
+- cross-entropy で logits 全体を float32 に実体化するとメモリが溢れて 1/30 の速度 → logsumexp 形式(`losses_mlx.py`)。
+- 背景ジョブの標準出力はバッファされる → `PYTHONUNBUFFERED=1` を付ける。進捗は `metrics.jsonl` を見れば確実。

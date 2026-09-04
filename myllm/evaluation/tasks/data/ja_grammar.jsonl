@@ -19,8 +19,8 @@
 {"id": "jag_0019", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は意味", "answer": "がわかります。", "choices": ["がわかります。", "をわかります。", "にわかります。", "でわかります。"]}
 {"id": "jag_0020", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私はテニス", "answer": "が上手です。", "choices": ["が上手です。", "を上手です。", "に上手です。", "で上手です。"]}
 {"id": "jag_0021", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は絵", "answer": "が上手です。", "choices": ["が上手です。", "を上手です。", "に上手です。", "で上手です。"]}
-{"id": "jag_0022", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "机の上に本", "answer": "があります。", "choices": ["があります。", "をあります。", "にあります。", "であります。"]}
-{"id": "jag_0023", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "テーブルの上にペン", "answer": "があります。", "choices": ["があります。", "をあります。", "にあります。", "であります。"]}
+{"id": "jag_0022", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "机の上に本", "answer": "があります。", "choices": ["があります。", "をあります。", "にあります。", "へあります。"]}
+{"id": "jag_0023", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "テーブルの上にペン", "answer": "があります。", "choices": ["があります。", "をあります。", "にあります。", "へあります。"]}
 {"id": "jag_0024", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "庭に犬", "answer": "がいます。", "choices": ["がいます。", "をいます。", "にいます。", "でいます。"]}
 {"id": "jag_0025", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は友達", "answer": "にプレゼントをあげます。", "choices": ["にプレゼントをあげます。", "をプレゼントをあげます。", "でプレゼントをあげます。", "からプレゼントをあげます。"]}
 {"id": "jag_0026", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は弟", "answer": "に日本語を教えます。", "choices": ["に日本語を教えます。", "を日本語を教えます。", "で日本語を教えます。", "から日本語を教えます。"]}
@@ -28,9 +28,9 @@
 {"id": "jag_0028", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は子供", "answer": "に写真を見せます。", "choices": ["に写真を見せます。", "を写真を見せます。", "で写真を見せます。", "から写真を見せます。"]}
 {"id": "jag_0029", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は毎朝7時", "answer": "に起きます。", "choices": ["に起きます。", "を起きます。", "が起きます。", "で起きます。"]}
 {"id": "jag_0030", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "彼は3月", "answer": "に生まれました。", "choices": ["に生まれました。", "を生まれました。", "が生まれました。", "で生まれました。"]}
-{"id": "jag_0031", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "テストは来週の月曜日", "answer": "にあります。", "choices": ["にあります。", "をあります。", "があります。", "へあります。"]}
+{"id": "jag_0031", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "テストは来週の月曜日", "answer": "にあります。", "choices": ["にあります。", "をあります。", "からあります。", "へあります。"]}
 {"id": "jag_0032", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は電車", "answer": "に乗ります。", "choices": ["に乗ります。", "を乗ります。", "で乗ります。", "が乗ります。"]}
-{"id": "jag_0033", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は図書館", "answer": "で勉強します。", "choices": ["で勉強します。", "を勉強します。", "と勉強します。", "に勉強します。"]}
+{"id": "jag_0033", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私は教室", "answer": "で勉強します。", "choices": ["で勉強します。", "を勉強します。", "と勉強します。", "に勉強します。"]}
 {"id": "jag_0034", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "子供たちは公園", "answer": "で遊びます。", "choices": ["で遊びます。", "を遊びます。", "と遊びます。", "に遊びます。"]}
 {"id": "jag_0035", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "彼は会社", "answer": "で働きます。", "choices": ["で働きます。", "を働きます。", "と働きます。", "に働きます。"]}
 {"id": "jag_0036", "category": "ja_grammar", "lang": "ja", "kind": "mc", "prompt": "私はレストラン", "answer": "で食事をします。", "choices": ["で食事をします。", "を食事をします。", "と食事をします。", "に食事をします。"]}
