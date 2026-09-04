@@ -44,6 +44,8 @@
 | 青空文庫『銀河鉄道の夜』(宮沢賢治) | https://www.aozora.gr.jp/cards/000081/card456.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 38,916 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
 | FineWeb-Edu(sample-10BT の先頭) | https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu | ODC-By 1.0 (FineWeb-Edu) | 2026-09-04 | 2,443 文書 / 11,962,712 文字 / 12.2MB | 改行 LF 統一、en 200 文字未満を除外 | 03 | Tokenizer 学習用。`myllm/data/tokenizer_corpus.py` |
 | 日本語 Wikipedia(20231101.ja の先頭) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 113 文書 / 1,109,442 文字 / 3.0MB | 改行 LF 統一、ja 300 文字未満を除外 | 03 | Tokenizer 学習用。`myllm/data/tokenizer_corpus.py` |
+| TinyStories(train の先頭) | https://huggingface.co/datasets/roneneldan/TinyStories | CDLA-Sharing-1.0 (TinyStories) | 2026-09-04 | 444,147 文書 / 419MB / 101.1M tokens | 改行 LF 統一、短文除外、BPE 32K で uint16 .bin 化(val 1%) | 05 | `myllm/data/pretrain_corpus.py`、`data/processed/v0_1/` |
+| 日本語 Wikipedia(20231101.ja の先頭、v0.1 用) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 1,090 文書 / 25MB / 5.6M tokens | 改行 LF 統一、短文除外、BPE 32K で uint16 .bin 化(val 1%) | 05 | `myllm/data/pretrain_corpus.py`、`data/processed/v0_1/` |
 
 ## 合成データの記録
 

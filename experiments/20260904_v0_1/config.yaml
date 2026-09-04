@@ -1,0 +1,57 @@
+train:
+  run_name: v0_1
+  model_config: configs/model/tiny.yaml
+  train_sources:
+  - name: en_tinystories
+    path: data/processed/v0_1/en_tinystories_train.bin
+    weight: 0.85
+  - name: ja_wikipedia
+    path: data/processed/v0_1/ja_wikipedia_train.bin
+    weight: 0.15
+  val_sources:
+  - name: en_tinystories
+    path: data/processed/v0_1/en_tinystories_val.bin
+    weight: 1.0
+  - name: ja_wikipedia
+    path: data/processed/v0_1/ja_wikipedia_val.bin
+    weight: 1.0
+  seq_len: 512
+  batch_size: 16
+  grad_accum_steps: 4
+  total_tokens: 100000000
+  peak_lr: 0.001
+  min_lr_ratio: 0.1
+  warmup_steps: 200
+  schedule: cosine
+  weight_decay: 0.1
+  betas:
+  - 0.9
+  - 0.95
+  eps: 1.0e-08
+  grad_clip: 1.0
+  dtype: bfloat16
+  fast_attention: true
+  log_every: 10
+  eval_every: 250
+  eval_batches: 20
+  checkpoint_every: 500
+  keep_last_checkpoints: 2
+  seed: 0
+model:
+  vocab_size: 32808
+  d_model: 256
+  n_layers: 6
+  n_heads: 4
+  n_kv_heads: 2
+  d_ff: 704
+  max_seq_len: 512
+  norm_type: rmsnorm
+  activation: swiglu
+  pos_encoding: rope
+  rope_theta: 10000.0
+  tie_embeddings: true
+  bias: false
+  dropout: 0.0
+  norm_eps: 1.0e-05
+  fast_attention: false
+  name: tiny

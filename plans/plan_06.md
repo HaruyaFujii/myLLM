@@ -19,28 +19,29 @@ Raw text → Cleaning → Deduplication → Tokenizer → Token IDs → Training
 ## 実装タスク
 
 - [ ] `myllm/data/download.py`:`datasets` の streaming で FineWeb-Edu(sample-10BT)から約 1.2B トークン相当、FineWeb2 ja または 日本語 Wikipedia + CC-100 ja から約 300M トークン相当を取得。ライセンスと取得日を `data/README.md` に記録。
-- [ ] `myllm/data/clean.py`:文書長、文字種比率、記号比率、行の繰り返し、ボイラープレート(cookie 文言など)のヒューリスティック。日英で閾値を分ける。除外理由の統計を出す。
-- [ ] `myllm/data/dedup.py`:exact hash(文書単位)+ MinHash LSH(自作、5-gram shingle、128 hash、band/row 設定)。`datasketch` との検出率比較(対照)。
+- [x] `myllm/data/clean.py`:文書長、文字種比率、記号比率、行の繰り返し、ボイラープレート(cookie 文言など)のヒューリスティック。日英で閾値を分ける。除外理由の統計を出す。
+- [x] `myllm/data/dedup.py`:exact hash(文書単位)+ MinHash LSH(自作、5-gram shingle、128 hash、band/row 設定)。`datasketch` との検出率比較(対照)。
 - [ ] `myllm/data/tokenize.py` を並列化(`multiprocessing`)、シャード出力。
-- [ ] `myllm/data/dataset.py` に混合比率(英 0.8 / 日 0.2)と epoch 管理を追加。
-- [ ] `configs/model/small.yaml`(約 30M:d_model 512、8 層、8 heads、kv 4、ctx 1024)、`configs/model/base.yaml`(約 125M:d_model 768、12 層、12 heads、kv 4、ctx 1024、SwiGLU d_ff 2048)。
-- [ ] `configs/train/v0_2.yaml`、`configs/train/v1_0.yaml`。
-- [ ] `scripts/plot_metrics.py`:metrics.jsonl から loss / lr / grad_norm / tok/s のグラフ。
-- [ ] 長時間実行の運用:`scripts/train.py` に定期 checkpoint(例:30 分ごと)、`SIGTERM` で安全停止、`--resume` の自動検出。`tmux` または `caffeinate` での実行手順を notes に書く。
-- [ ] `tests/test_dedup.py`:ほぼ同一文書を検出、無関係文書を誤検出しない。
-- [ ] `tests/test_clean.py`:典型的なゴミ文書が除外される。
+- [x] `myllm/data/dataset.py` に混合比率(英 0.8 / 日 0.2)と epoch 管理を追加。
+- [x] `configs/model/small.yaml`(約 30M:d_model 512、8 層、8 heads、kv 4、ctx 1024)、`configs/model/base.yaml`(約 125M:d_model 768、12 層、12 heads、kv 4、ctx 1024、SwiGLU d_ff 2048)。
+- [x] `configs/train/v0_2.yaml`、`configs/train/v1_0.yaml`。
+- [x] `scripts/plot_metrics.py`:metrics.jsonl から loss / lr / grad_norm / tok/s のグラフ。
+- [x] 長時間実行の運用:`scripts/train.py` に定期 checkpoint(例:30 分ごと)、`SIGTERM` で安全停止、`--resume` の自動検出。`tmux` または `caffeinate` での実行手順を notes に書く。
+- [x] `tests/test_dedup.py`:ほぼ同一文書を検出、無関係文書を誤検出しない。
+- [x] `tests/test_clean.py`:典型的なゴミ文書が除外される。
 - [ ] `notes/phase06_pretraining.md`:データ統計(除外率、重複率、最終トークン数)、v0.2 / v1.0 の loss 曲線、perplexity(EN / JA 別)、遭遇した問題。
 
-## 計算予算(暫定。Phase 0 のベンチから外挿。Phase 5 の実測で更新する)
+## 計算予算(Phase 5 の実測 tiny 42K tok/s から外挿。v0.2 開始時に実測で更新する)
 
-前提:MLX bf16、実効 5 TFLOPS(MFU 約 6 割)。根拠は `notes/phase00_env.md` §5。
+前提:MLX bf16、fast attention、batch 16 × accum 4。学習の FLOPs ≈ 6 × N_compute × T(N_compute = Embedding を除くパラメータ + 出力 head の行列積)。
+tiny は N_compute 12.8M で 42K tok/s(実効 3.2 TFLOPS。小さいモデルは固定コストで効率が低い)。大きいモデルは効率が上がる(4〜4.5 TFLOPS)と見込む。
 
-| バージョン | パラメータ | 学習トークン | 見込み tok/s(MLX bf16) | 見込み時間 |
+| バージョン | パラメータ(N_compute) | 学習トークン | 見込み tok/s | 見込み時間 |
 |---|---|---|---|---|
-| v0.2 | 約 30M | 300M〜500M | 約 20K | 4〜7 時間 |
-| v1.0 | 約 125M | 1B〜2B | 7K〜10K | 1.2〜3.3 日 |
+| v0.2 small | 40.4M(40.4M) | 400M | 約 16K | 約 7 時間 |
+| v1.0 base | 100.7M(100.7M) | 1.5B | 約 7.5K | 約 2.3 日 |
 
-メモリ:125M の bf16 重み 0.25GB、fp32 master + AdamW 状態 1.5GB、活性化(batch 16 × seq 1024)数 GB。32GB で十分。300M なら勾配チェックポイントを検討。
+メモリ:tiny(16 × 512)で 5.4GB。base(16 × 1024、d 768)は活性化が約 6 倍、重み・optimizer 状態が 8 倍で 15GB 前後の見込み。32GB に収まるが、余裕を見て batch 8 × accum 8 に落とす選択肢を残す。
 
 ## 実行と確認
 
@@ -78,3 +79,5 @@ uv run python scripts/plot_metrics.py experiments/<日付>_v1_0
 
 - 2026-09-04:初版。
 - 2026-09-04:計算予算を Phase 0 ベンチの外挿値で暫定記入(Phase 5 で実測に置換)。
+- 2026-09-04:着手。clean / dedup(MinHash+LSH 自作)/ EpochTokenDataset(重複なし・エポック管理)/ small・base 設定 / plot_metrics / 時間ベース checkpoint を実装(`tests/test_clean_dedup.py`、`tests/test_dataset.py`)。データ源を確定:英 FineWeb-Edu sample-10BT の先頭 5GB(≈1.2B tok)、日 Wikipedia 20231101.ja 1.4GB(≈300M tok)。FineWeb2 ja / CC-100 ja は使わない(Wikipedia だけで 300M に足りるため)。テストは `test_clean.py` / `test_dedup.py` の 2 本ではなく `test_clean_dedup.py` に統合。
+- 2026-09-04:計算予算を Phase 5 の実測(tiny 42K tok/s)からの外挿に更新。v0.2 約 7 時間、v1.0 約 2.3 日。

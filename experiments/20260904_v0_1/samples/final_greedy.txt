@@ -1,0 +1,11 @@
+loaded /Users/fh/dev/llm/experiments/20260904_v0_1/checkpoints/final (12.8M)
+
+=== 'Once upon a time, there was a little'  (120 tokens, 362.7 tok/s) ===
+Once upon a time, there was a little girl named Lily. She loved to play outside in the park with her friends. One day, Lily's mom told her that they were going to a party. Lily was so excited to go to the party!
+
+When they arrived at the party, Lily saw a big cake on the table. She asked her mom, "What is that?" Her mom replied, "That's a cake cake. It's a surprise for everyone."
+
+Lily was so happy and couldn't wait to eat it. She ate it all up and felt very proud of herself. She knew that she
+
+=== '東京は日本の'  (120 tokens, 320.6 tok/s) ===
+東京は日本の日本で、2015年に「日本大震災」も、2016年に「日本大震災」も出版した。2016年に「日本大震災」も出版した。2016年に「日本大震災」を受賞した。2016年に「日本大震災」を受賞した。2016年に「日本震災」を受賞した。2016年に「日本震災」を受賞した。2016年に「日本震災」を受賞した。2016年に「日本震災」を受賞した。2016年に「震災」を受賞した。2016

@@ -1,0 +1,28 @@
+run_name: v0_1
+model_config: configs/model/tiny.yaml
+train_sources:
+  - {name: en_tinystories, path: data/processed/v0_1/en_tinystories_train.bin, weight: 0.85}
+  - {name: ja_wikipedia, path: data/processed/v0_1/ja_wikipedia_train.bin, weight: 0.15}
+val_sources:
+  - {name: en_tinystories, path: data/processed/v0_1/en_tinystories_val.bin}
+  - {name: ja_wikipedia, path: data/processed/v0_1/ja_wikipedia_val.bin}
+seq_len: 512
+batch_size: 16
+grad_accum_steps: 4          # 実効 16 × 4 × 512 = 32,768 tokens/step(batch 32 では 10.5GB、16 では 5.4GB)
+total_tokens: 100_000_000    # 約 3,050 ステップ
+peak_lr: 1.0e-3
+min_lr_ratio: 0.1
+warmup_steps: 200
+schedule: cosine
+weight_decay: 0.1
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+dtype: bfloat16
+fast_attention: true
+log_every: 10
+eval_every: 250
+eval_batches: 20
+checkpoint_every: 500
+keep_last_checkpoints: 2
+seed: 0

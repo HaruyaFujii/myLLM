@@ -23,6 +23,7 @@ import mlx.core as mx
 import mlx.nn as nn
 from mlx.utils import tree_flatten
 
+from myllm.inference.kv_cache import KVCache
 from myllm.model.config import ModelConfig
 from myllm.model.mlx_impl.block import TransformerBlock
 from myllm.model.mlx_impl.norm import build_norm
@@ -64,10 +65,10 @@ class MyLLM(nn.Module):
             block.attn.wo.weight = mx.random.normal(block.attn.wo.weight.shape, scale=proj_std)
             block.mlp.down.weight = mx.random.normal(block.mlp.down.weight.shape, scale=proj_std)
 
-    def embed(self, input_ids: mx.array) -> mx.array:
+    def embed(self, input_ids: mx.array, start_pos: int = 0) -> mx.array:
         x = self.tok_emb(input_ids)
         if self.pos_emb is not None:
-            positions = mx.arange(input_ids.shape[1])
+            positions = mx.arange(start_pos, start_pos + input_ids.shape[1])
             x = x + self.pos_emb(positions)
         return x
 
@@ -75,19 +76,25 @@ class MyLLM(nn.Module):
         self,
         input_ids: mx.array | None = None,
         inputs_embeds: mx.array | None = None,
+        caches: list[KVCache] | None = None,
     ) -> mx.array:
-        """戻り値は logits (B, T, V)。targets は受け取らない(loss は学習ループ側で計算する)。"""
+        """戻り値は logits (B, T, V)。targets は受け取らない(loss は学習ループ側で計算する)。
+
+        caches を渡すと(層ごとの KVCache のリスト)、入力は「新しく追加されたトークン」だけとみなし、
+        過去のトークンはキャッシュから読む。生成ループで使う(`myllm/inference/generate.py`)。
+        """
         if (input_ids is None) == (inputs_embeds is None):
             raise ValueError("input_ids と inputs_embeds のどちらか一方を渡す")
-        x = self.embed(input_ids) if input_ids is not None else inputs_embeds
+        start_pos = caches[0].offset if caches else 0
+        x = self.embed(input_ids, start_pos) if input_ids is not None else inputs_embeds
         assert x is not None
-        if x.shape[1] > self.config.max_seq_len:
+        if start_pos + x.shape[1] > self.config.max_seq_len:
             raise ValueError(
-                f"系列長 {x.shape[1]} が max_seq_len {self.config.max_seq_len} を超えている"
+                f"系列長 {start_pos + x.shape[1]} が max_seq_len {self.config.max_seq_len} を超えている"
             )
         x = self.dropout(x)
-        for block in self.blocks:
-            x = block(x)
+        for i, block in enumerate(self.blocks):
+            x = block(x, cache=caches[i] if caches else None)
         h = self.final_norm(x)
         return self.tok_emb.as_linear(h) if self.config.tie_embeddings else self.lm_head(h)
 

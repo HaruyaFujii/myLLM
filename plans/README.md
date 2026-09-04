@@ -1,7 +1,7 @@
 # MyLLM 計画一覧と進捗ボード
 
 作成日:2026-09-04
-現在地:**Phase 4 完了、Phase 5 進行中**(自律進行モード)。
+現在地:**Phase 5 完了、Phase 6 進行中(データ処理中)、Phase 7 先行実装中**(自律進行モード)。
 
 ## Phase 一覧
 
@@ -12,9 +12,9 @@
 | [02](plan_02.md) | 文字レベル言語モデル | bigram → MLP LM、自作 softmax / cross-entropy、サンプリング | 完了 | 2026-09-04 |
 | [03](plan_03.md) | Tokenizer | byte-level BPE 自作、32K 語彙、日英圧縮率 | 完了 | 2026-09-04 |
 | [04](plan_04.md) | Transformer | GPT-2 型 → Llama/Qwen 型、torch と mlx の両実装とパリティテスト | 完了 | 2026-09-04 |
-| [05](plan_05.md) | MyLLM v0.1 | MLX 学習ループ、10M モデル学習、KV Cache 付き生成 | 進行中 | — |
+| [05](plan_05.md) | MyLLM v0.1 | MLX 学習ループ、10M モデル学習、KV Cache 付き生成 | 完了 | 2026-09-04 |
 | [06](plan_06.md) | Pre-training パイプライン | データ処理、v0.2(30M)→ v1.0(125M)学習 | 未着手 | — |
-| [07](plan_07.md) | 評価 | perplexity、プローブタスク、Judge 基盤、対 Qwen 比較 | 未着手 | — |
+| [07](plan_07.md) | 評価 | perplexity、プローブタスク、Judge 基盤、対 Qwen 比較 | 進行中(先行実装) | — |
 | [08](plan_08.md) | Instruction Tuning | チャットテンプレート、SFT、v1.0-Chat | 未着手 | — |
 | [09](plan_09.md) | 選好学習(RLAIF) | Constitution、AI 選好ラベル、DPO 自作 | 未着手 | — |
 | [10](plan_10.md) | Reasoning | 検証可能タスク、CoT 蒸留、GRPO 自作 | 未着手 | — |
@@ -77,3 +77,5 @@
 - 2026-09-04:Phase 2 完了。英語 MLP val 1.93(bigram 2.48)、日英混在 2.50(2.99)。`notes/phase02_charlm.md`。
 - 2026-09-04:Phase 3 完了。32K BPE、held-out 英 3.40 / 日 4.10 bytes/token、HF 変換で ID 完全一致。`notes/phase03_tokenizer.md`。
 - 2026-09-04:Phase 4 完了。torch↔MLX パリティ 4e-7。文字コーパスで Llama 型 val 1.61(GPT-2 型 1.78、Phase 2 MLP 1.93)。`notes/phase04_transformer.md`。
+- 2026-09-04:Phase 6 の長時間学習を待つ間に Phase 7 の外部依存のない部分(Judge 抽象・キャッシュ・位置スワップ・Bradley-Terry・perplexity・タスク形式・runner・eval スクリプト・Ollama / Claude バックエンド)を先行実装。Ollama 導入と Claude 課金はユーザー確認待ち。
+- 2026-09-04:Phase 5 完了。v0.1 = 12.8M、100M トークン、val 英 1.766 / 日 4.948。`notes/phase05_training.md`。

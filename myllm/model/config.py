@@ -36,6 +36,8 @@ class ModelConfig:
     bias: bool = False  # Linear 層に bias を持たせるか(GPT-2: True、Llama: False)
     dropout: float = 0.0
     norm_eps: float = 1e-5
+    # MLX のみ:mx.fast.scaled_dot_product_attention(融合カーネル)を使う。自作版と一致確認済み(tests/test_kv_cache.py)
+    fast_attention: bool = False
     name: str = field(default="myllm", compare=False)
 
     def __post_init__(self) -> None:

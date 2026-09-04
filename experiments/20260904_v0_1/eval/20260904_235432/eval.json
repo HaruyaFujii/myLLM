@@ -1,0 +1,23 @@
+{
+  "run": "/Users/fh/dev/llm/experiments/20260904_v0_1",
+  "checkpoint": "final",
+  "n_params": 12825856,
+  "perplexity": [
+    {
+      "name": "en_tinystories",
+      "n_tokens": 999936,
+      "loss": 1.766393429672663,
+      "perplexity": 5.849717852113326,
+      "bits_per_token": 2.548367041247599,
+      "bits_per_byte": 0.650167464875641
+    },
+    {
+      "name": "ja_wikipedia",
+      "n_tokens": 42496,
+      "loss": 4.948383052665067,
+      "perplexity": 140.9468758926649,
+      "bits_per_token": 7.139007690498882,
+      "bits_per_byte": 1.5957419645453903
+    }
+  ]
+}

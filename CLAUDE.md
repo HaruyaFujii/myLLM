@@ -117,7 +117,7 @@ Claude Code の会話コンテキストを節約し、主エージェント(高�
 
 - 既定 Judge は Ollama 上の Qwen3.8-27B。無料・無制限なので日常の評価・ラベル付けはこちら。
 - Claude API は任意。`ANTHROPIC_API_KEY` 環境変数で渡す。キーをコードや設定ファイルに書かない。
-- Claude API のコードを書く前に **`claude-api` スキルを読み**、モデル ID と価格を確認する。
+- Claude API のコードを書く前に **`claude-api` スキルを読み**、モデル ID と価格を確認する。既定モデルは `claude-opus-5`(`myllm/evaluation/judge/claude.py`)。安くしたい場合の Sonnet / Haiku への変更はユーザーが決める。Claude を Judge に使う実行(課金)は §13 (c) により着手前に確認する。
 - Judge の入出力は必ず sqlite にキャッシュし、同じ問い合わせを二度払わない。
 - **学習用ラベルと最終評価で Judge を分ける**(例:学習は Qwen、評価は Claude)。自己バイアスを避けるため。
 - 位置バイアス対策として、ペア比較は A/B を入れ替えて 2 回問い合わせる。

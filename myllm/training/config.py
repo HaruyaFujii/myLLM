@@ -1,0 +1,105 @@
+"""学習設定(YAML で管理。configs/train/*.yaml)。"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import yaml
+
+
+@dataclass
+class DataSourceConfig:
+    name: str
+    path: str  # .bin(uint16 memmap)
+    weight: float = 1.0
+
+
+@dataclass
+class TrainConfig:
+    run_name: str = "v0_1"
+    model_config: str = "configs/model/tiny.yaml"
+    train_sources: list[DataSourceConfig] = field(default_factory=list)
+    val_sources: list[DataSourceConfig] = field(default_factory=list)
+
+    seq_len: int = 512
+    batch_size: int = 32  # 1 マイクロバッチの系列数
+    grad_accum_steps: int = 1  # 実効バッチ = batch_size × grad_accum_steps
+    total_tokens: int = 100_000_000  # 学習トークン総数。total_steps はこれから決まる
+
+    peak_lr: float = 1e-3
+    min_lr_ratio: float = 0.1
+    warmup_steps: int = 200
+    schedule: str = "cosine"
+    weight_decay: float = 0.1
+    betas: tuple[float, float] = (0.9, 0.95)
+    eps: float = 1e-8
+    grad_clip: float = 1.0
+    dtype: str = "bfloat16"  # モデル重みの dtype。optimizer は float32 のマスターを持つ
+    fast_attention: bool = (
+        False  # mx.fast.scaled_dot_product_attention を使う(自作版と一致確認済みの場合のみ)
+    )
+
+    log_every: int = 10
+    eval_every: int = 250
+    eval_batches: int = 20
+    checkpoint_every: int = 500
+    checkpoint_every_minutes: float = (
+        0.0  # 0 なら無効。長時間学習では 30 分ごとなどに時間ベースでも保存する
+    )
+    keep_last_checkpoints: int = 2
+    seed: int = 0
+
+    @property
+    def tokens_per_step(self) -> int:
+        return self.batch_size * self.grad_accum_steps * self.seq_len
+
+    @property
+    def total_steps(self) -> int:
+        return max(1, self.total_tokens // self.tokens_per_step)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["betas"] = list(self.betas)
+        return d
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            yaml.safe_dump(self.to_dict(), allow_unicode=True, sort_keys=False), encoding="utf-8"
+        )
+
+    @classmethod
+    def load(cls, path: Path) -> TrainConfig:
+        d = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        d["train_sources"] = [DataSourceConfig(**s) for s in d.get("train_sources", [])]
+        d["val_sources"] = [DataSourceConfig(**s) for s in d.get("val_sources", [])]
+        if "betas" in d:
+            d["betas"] = tuple(float(b) for b in d["betas"])
+        # YAML は "3e-4" を文字列として読む(1.1 仕様では "3.0e-4" が float)。数値項目は明示的に変換する
+        for key in (
+            "peak_lr",
+            "min_lr_ratio",
+            "weight_decay",
+            "eps",
+            "grad_clip",
+            "checkpoint_every_minutes",
+        ):
+            if key in d:
+                d[key] = float(d[key])
+        for key in (
+            "seq_len",
+            "batch_size",
+            "grad_accum_steps",
+            "total_tokens",
+            "warmup_steps",
+            "log_every",
+            "eval_every",
+            "eval_batches",
+            "checkpoint_every",
+            "keep_last_checkpoints",
+            "seed",
+        ):
+            if key in d:
+                d[key] = int(d[key])
+        return cls(**d)
