@@ -20,6 +20,9 @@ eps: 1.0e-8
 grad_clip: 1.0
 dtype: bfloat16
 fast_attention: true
+fast_kernels: true            # mx.fast.rms_norm / rope(自作版と一致確認済み、+3〜7%)
+compile: true                 # mx.compile(+約 10%)
+mlx_cache_limit_gb: 4         # 学習中もブラウザ等が使えるようにキャッシュを抑える
 sampling: epoch              # 重複なく 1 周ずつ(v0.1 は random)
 log_every: 20
 eval_every: 500

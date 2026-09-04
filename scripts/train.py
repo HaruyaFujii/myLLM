@@ -29,6 +29,7 @@ from myllm.utils.seed import set_seed  # noqa: E402
 def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
     model_cfg = ModelConfig.load(PROJECT_ROOT / cfg.model_config)
     model_cfg.fast_attention = cfg.fast_attention
+    model_cfg.fast_kernels = cfg.fast_kernels
     if model_cfg.max_seq_len < cfg.seq_len:
         raise ValueError(f"model max_seq_len {model_cfg.max_seq_len} < seq_len {cfg.seq_len}")
     set_seed(cfg.seed)

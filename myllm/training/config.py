@@ -49,6 +49,11 @@ class TrainConfig:
     )
     keep_last_checkpoints: int = 2
     sampling: str = "random"  # "random"(復元抽出、Phase 5)| "epoch"(重複なく 1 周ずつ、Phase 6)
+    fast_kernels: bool = False  # mx.fast.rms_norm / rope(MLX)
+    compile: bool = False  # forward + backward を mx.compile で融合(約 +10%)
+    mlx_cache_limit_gb: float = (
+        0.0  # MLX のバッファキャッシュ上限。0 なら既定。学習中に他のアプリへメモリを残す
+    )
     seed: int = 0
 
     @property
@@ -85,6 +90,7 @@ class TrainConfig:
             "eps",
             "grad_clip",
             "checkpoint_every_minutes",
+            "mlx_cache_limit_gb",
         ):
             if key in d:
                 d[key] = float(d[key])

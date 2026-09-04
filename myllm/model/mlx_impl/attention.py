@@ -81,6 +81,8 @@ class CausalSelfAttention(nn.Module):
         self.n_kv_heads = config.n_kv_heads
         self.head_dim = config.head_dim
         self.fast = config.fast_attention
+        self.fast_rope = config.fast_kernels
+        self.rope_theta = config.rope_theta
         d, kv_dim = config.d_model, config.n_kv_heads * config.head_dim
         self.wq = nn.Linear(d, d, bias=config.bias)
         self.wk = nn.Linear(d, kv_dim, bias=config.bias)
@@ -108,8 +110,27 @@ class CausalSelfAttention(nn.Module):
         v = self.wv(x).reshape(batch, seq_len, self.n_kv_heads, self.head_dim).transpose(0, 2, 1, 3)
         if self.use_rope:
             # 位置はキャッシュ済みトークン数から始まる(RoPE は絶対位置で回してから内積で相対化される)
-            q = apply_rope(q, self._rope_cos, self._rope_sin, start_pos)
-            k = apply_rope(k, self._rope_cos, self._rope_sin, start_pos)
+            if self.fast_rope:
+                # 融合カーネル。traditional=False が自作の rotate_half 方式と同じ並び
+                q = mx.fast.rope(
+                    q,
+                    self.head_dim,
+                    traditional=False,
+                    base=self.rope_theta,
+                    scale=1.0,
+                    offset=start_pos,
+                )
+                k = mx.fast.rope(
+                    k,
+                    self.head_dim,
+                    traditional=False,
+                    base=self.rope_theta,
+                    scale=1.0,
+                    offset=start_pos,
+                )
+            else:
+                q = apply_rope(q, self._rope_cos, self._rope_sin, start_pos)
+                k = apply_rope(k, self._rope_cos, self._rope_sin, start_pos)
         if cache is not None:
             k, v = cache.update(k, v)  # 過去の K・V に新しい分を追記し、全体を使う
         if self.fast and not return_weights:

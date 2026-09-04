@@ -36,12 +36,17 @@ class RMSNorm(nn.Module):
     統計量は float32 で計算する(bf16 で x² の和を取ると精度が足りない)。
     """
 
-    def __init__(self, dim: int, eps: float = 1e-5) -> None:
+    def __init__(self, dim: int, eps: float = 1e-5, fast: bool = False) -> None:
         super().__init__()
         self.eps = eps
+        self.fast = (
+            fast  # True なら Metal の融合カーネル mx.fast.rms_norm(自作版と一致をテスト済み)
+        )
         self.weight = mx.ones((dim,))
 
     def __call__(self, x: mx.array) -> mx.array:
+        if self.fast:
+            return mx.fast.rms_norm(x, self.weight, self.eps)
         # 半精度(fp16 / bf16)なら float32 に上げて統計量を計算する。float32 はそのまま
         xf = x.astype(mx.float32) if x.dtype in (mx.float16, mx.bfloat16) else x
         rms_inv = mx.rsqrt(mx.mean(xf**2, axis=-1, keepdims=True) + self.eps)
@@ -51,4 +56,4 @@ class RMSNorm(nn.Module):
 def build_norm(config: ModelConfig) -> nn.Module:
     if config.norm_type == "layernorm":
         return LayerNorm(config.d_model, config.norm_eps, bias=config.bias)
-    return RMSNorm(config.d_model, config.norm_eps)
+    return RMSNorm(config.d_model, config.norm_eps, fast=config.fast_kernels)

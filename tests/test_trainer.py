@@ -116,3 +116,20 @@ def test_clip_grads_scales_norm() -> None:
     assert n.item() == pytest.approx(norm)
     same, _ = clip_grads(grads, 100.0)  # 上限以下なら変えない
     np.testing.assert_allclose(np.array(same["a"]), np.array(grads["a"]))
+
+
+def test_compiled_training_matches_uncompiled(data: tuple[TrainConfig, Path]) -> None:
+    """compile=True でも同じ軌道になる(float32、3 ステップ)。"""
+    import dataclasses
+
+    cfg, root = data
+    runs = {}
+    for compile_flag in (False, True):
+        c = dataclasses.replace(cfg, compile=compile_flag, eval_every=0, checkpoint_every=0)
+        exp = ExperimentDir.create(f"cmp_{int(compile_flag)}", root=root / "exp")
+        tr = _build(c, root, exp)
+        for _ in range(3):
+            tr.train_step()
+        runs[compile_flag] = _params(tr)
+    for k in runs[False]:
+        np.testing.assert_allclose(runs[True][k], runs[False][k], atol=1e-5, err_msg=k)

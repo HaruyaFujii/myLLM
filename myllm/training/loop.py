@@ -65,10 +65,28 @@ class Trainer:
             cfg.peak_lr, cfg.warmup_steps, cfg.total_steps, cfg.min_lr_ratio, cfg.schedule
         )
 
+        if cfg.mlx_cache_limit_gb > 0:
+            # 学習中も他のアプリが使えるよう、MLX が保持する空きバッファの量を抑える
+            mx.set_cache_limit(int(cfg.mlx_cache_limit_gb * 1e9))
+
         def loss_fn(m: nn.Module, x: mx.array, y: mx.array) -> mx.array:
             return cross_entropy(m(x), y)
 
-        self.loss_and_grad = nn.value_and_grad(model, loss_fn)
+        raw = nn.value_and_grad(model, loss_fn)
+        if cfg.compile:
+            # 計算グラフをトレースして要素ごとの演算を融合する。パラメータは optimizer が毎ステップ
+            # 新しい配列に置き換えるので、model.state を inputs / outputs に渡して「入力・出力」として扱わせる
+            # (渡さないと最初にトレースした時点のパラメータが定数として焼き込まれ、
+            #  value_and_grad が内部で差し込むトレーサがモデルに残って eval できなくなる)
+            state = [model.state]
+
+            def fwd_bwd(x: mx.array, y: mx.array):
+                return raw(model, x, y)
+
+            compiled = mx.compile(fwd_bwd, inputs=state, outputs=state)
+            self.loss_and_grad = lambda _m, x, y: compiled(x, y)
+        else:
+            self.loss_and_grad = raw
 
     # ------------------------------------------------------------------
     # 1 ステップ

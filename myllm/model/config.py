@@ -38,6 +38,8 @@ class ModelConfig:
     norm_eps: float = 1e-5
     # MLX のみ:mx.fast.scaled_dot_product_attention(融合カーネル)を使う。自作版と一致確認済み(tests/test_kv_cache.py)
     fast_attention: bool = False
+    # MLX のみ:mx.fast.rms_norm / mx.fast.rope(融合カーネル)。自作版と一致確認済み(tests/test_fast_kernels.py)
+    fast_kernels: bool = False
     name: str = field(default="myllm", compare=False)
 
     def __post_init__(self) -> None:
