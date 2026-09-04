@@ -1,7 +1,7 @@
 # MyLLM 計画一覧と進捗ボード
 
 作成日:2026-09-04
-現在地:**Phase 5 完了、Phase 6 進行中(データ処理中)、Phase 7 先行実装中**(自律進行モード)。
+現在地:**Phase 6 進行中(v0.2 学習中、2026-09-05 00:45 開始、約 6.5 時間)、Phase 7 進行中**(自律進行モード。学習と Ollama 導入はユーザー承認済み)。
 
 ## Phase 一覧
 
@@ -79,3 +79,4 @@
 - 2026-09-04:Phase 4 完了。torch↔MLX パリティ 4e-7。文字コーパスで Llama 型 val 1.61(GPT-2 型 1.78、Phase 2 MLP 1.93)。`notes/phase04_transformer.md`。
 - 2026-09-04:Phase 6 の長時間学習を待つ間に Phase 7 の外部依存のない部分(Judge 抽象・キャッシュ・位置スワップ・Bradley-Terry・perplexity・タスク形式・runner・eval スクリプト・Ollama / Claude バックエンド)を先行実装。Ollama 導入と Claude 課金はユーザー確認待ち。
 - 2026-09-04:Phase 5 完了。v0.1 = 12.8M、100M トークン、val 英 1.766 / 日 4.948。`notes/phase05_training.md`。
+- 2026-09-05:ユーザー承認により v0.2 学習開始、Ollama 導入(モデルは `data/.ollama` に配置)。学習前に compile / fast kernels で +11〜14% 高速化。

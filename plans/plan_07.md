@@ -19,19 +19,19 @@ MyLLM の成長を数字で追える評価基盤を作る。ドメイン別 perp
 ## 実装タスク
 
 - [ ] Ollama を導入(`brew install ollama`)。`qwen3.8:27b`(Judge)、`qwen3.5:0.8b` と `qwen3.5:2b`(同規模比較)を pull。タグ名は導入時に `ollama.com/library` で確認。
-- [ ] `myllm/evaluation/perplexity.py`:held-out を EN / JA / コード(小量)で分け、perplexity と bits/byte を出す。
-- [ ] `myllm/evaluation/tasks/`:JSONL 形式のプローブタスクとスコアラ。`en_facts`(常識・事実 100 問、多肢選択)、`ja_grammar`(助詞・活用の穴埋め 100 問)、`arithmetic`(1〜3 桁の加減乗 200 問、exact match)、`code_completion`(Python 1 行補完 50 問)。日英で用意。
-- [ ] `myllm/evaluation/runner.py`:MyLLM(MLX)と Ollama モデルを同じタスクで走らせる抽象化(`LanguageModel` Protocol:`logprobs`、`generate`)。
-- [ ] `myllm/evaluation/judge/base.py`:`Judge` Protocol。`compare(prompt, a, b) -> Preference`、`score(prompt, response, rubric) -> Score`、`critique_revise(prompt, response, principles) -> Revised`。
-- [ ] `myllm/evaluation/judge/ollama.py`:Ollama の OpenAI 互換エンドポイント経由。構造化出力(JSON)を要求し、パースに失敗したら再試行。
-- [ ] `myllm/evaluation/judge/claude.py`:`anthropic` SDK。実装前に `claude-api` スキルを読む。`ANTHROPIC_API_KEY` 未設定なら明示的に無効化。
-- [ ] `myllm/evaluation/judge/cache.py`:sqlite。キーは(judge 名、モデル、プロンプト、a、b、ルーブリック)のハッシュ。
-- [ ] `myllm/evaluation/judge/debias.py`:位置スワップ 2 回問い合わせ、不一致は引き分け、多数決(n 回サンプル)。
-- [ ] `myllm/evaluation/rating.py`:Bradley-Terry / Elo で複数モデルのレーティングを計算。
-- [ ] `myllm/evaluation/report.py`:perplexity・タスク正答率・Judge 勝率・レーティングを 1 枚の Markdown レポートに。
-- [ ] `scripts/eval.py`(`make eval RUN=...`)。
-- [ ] `configs/eval/default.yaml`:タスク一覧、比較対象、Judge 設定。
-- [ ] `tests/test_judge.py`:モック Judge で位置スワップとキャッシュの動作。`tests/test_tasks.py`:スコアラの正しさ。
+- [x] `myllm/evaluation/perplexity.py`:held-out を EN / JA / コード(小量)で分け、perplexity と bits/byte を出す。
+- [x] `myllm/evaluation/tasks/`:JSONL 形式のプローブタスクとスコアラ。`en_facts`(常識・事実 100 問、多肢選択)、`ja_grammar`(助詞・活用の穴埋め 100 問)、`arithmetic`(1〜3 桁の加減乗 200 問、exact match)、`code_completion`(Python 1 行補完 50 問)。日英で用意。
+- [x] `myllm/evaluation/runner.py`:MyLLM(MLX)と Ollama モデルを同じタスクで走らせる抽象化(`LanguageModel` Protocol:`logprobs`、`generate`)。
+- [x] `myllm/evaluation/judge/base.py`:`Judge` Protocol。`compare(prompt, a, b) -> Preference`、`score(prompt, response, rubric) -> Score`、`critique_revise(prompt, response, principles) -> Revised`。
+- [x] `myllm/evaluation/judge/ollama.py`:Ollama の OpenAI 互換エンドポイント経由。構造化出力(JSON)を要求し、パースに失敗したら再試行。
+- [x] `myllm/evaluation/judge/claude.py`:`anthropic` SDK。実装前に `claude-api` スキルを読む。`ANTHROPIC_API_KEY` 未設定なら明示的に無効化。
+- [x] `myllm/evaluation/judge/cache.py`:sqlite。キーは(judge 名、モデル、プロンプト、a、b、ルーブリック)のハッシュ。
+- [x] `myllm/evaluation/judge/debias.py`:位置スワップ 2 回問い合わせ、不一致は引き分け、多数決(n 回サンプル)。
+- [x] `myllm/evaluation/rating.py`:Bradley-Terry / Elo で複数モデルのレーティングを計算。
+- [x] `myllm/evaluation/report.py`:perplexity・タスク正答率・Judge 勝率・レーティングを 1 枚の Markdown レポートに。
+- [x] `scripts/eval.py`(`make eval RUN=...`)。
+- [x] `configs/eval/default.yaml`:タスク一覧、比較対象、Judge 設定。
+- [x] `tests/test_judge.py`:モック Judge で位置スワップとキャッシュの動作。`tests/test_tasks.py`:スコアラの正しさ。
 - [ ] `notes/phase07_evaluation.md`:3 層評価の設計理由、Judge のバイアスと対策、v1.0 vs Qwen3.5-0.8B の初回比較と考察(「なぜ差があるか」)。
 
 ## 実行と確認
@@ -66,3 +66,4 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-04:先行実装(Phase 6 の学習待ちの間)。Judge は `ChatBackend`(Ollama / Claude)と `LLMJudge`(プロンプト組立と JSON 解釈)に分離。Ollama は任意の続きの log 確率を返さないため、比較対象モデルの多肢選択は記号を生成させる方式(`format_mc_prompt`)。テストは `tests/test_judge_rating.py`、`tests/test_evaluation.py` に統合。プローブタスクの問題作成(`scripts/phase07_make_tasks.py`)は sonnet に委任中。Ollama 導入・Qwen 取得・Claude 課金はユーザー確認後。

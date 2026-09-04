@@ -1,0 +1,100 @@
+{"id": "enf_001", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of France is", "answer": " Paris", "choices": [" Paris", " Rome", " Berlin", " Madrid"]}
+{"id": "enf_002", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Japan is", "answer": " Tokyo", "choices": [" Tokyo", " Osaka", " Kyoto", " Seoul"]}
+{"id": "enf_003", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Italy is", "answer": " Rome", "choices": [" Rome", " Milan", " Naples", " Venice"]}
+{"id": "enf_004", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Germany is", "answer": " Berlin", "choices": [" Berlin", " Munich", " Hamburg", " Vienna"]}
+{"id": "enf_005", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Spain is", "answer": " Madrid", "choices": [" Madrid", " Barcelona", " Valencia", " Lisbon"]}
+{"id": "enf_006", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of the United Kingdom is", "answer": " London", "choices": [" London", " Manchester", " Liverpool", " Dublin"]}
+{"id": "enf_007", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Russia is", "answer": " Moscow", "choices": [" Moscow", " Kiev", " Minsk", " Warsaw"]}
+{"id": "enf_008", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of China is", "answer": " Beijing", "choices": [" Beijing", " Shanghai", " Guangzhou", " Wuhan"]}
+{"id": "enf_009", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Canada is", "answer": " Ottawa", "choices": [" Ottawa", " Toronto", " Vancouver", " Montreal"]}
+{"id": "enf_010", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Australia is", "answer": " Canberra", "choices": [" Canberra", " Sydney", " Melbourne", " Perth"]}
+{"id": "enf_011", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Egypt is", "answer": " Cairo", "choices": [" Cairo", " Alexandria", " Giza", " Luxor"]}
+{"id": "enf_012", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Brazil is", "answer": " Brasília", "choices": [" Brasília", " Rio de Janeiro", " São Paulo", " Salvador"]}
+{"id": "enf_013", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of India is", "answer": " New Delhi", "choices": [" New Delhi", " Mumbai", " Kolkata", " Bangalore"]}
+{"id": "enf_014", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of South Korea is", "answer": " Seoul", "choices": [" Seoul", " Busan", " Incheon", " Daegu"]}
+{"id": "enf_015", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Greece is", "answer": " Athens", "choices": [" Athens", " Sparta", " Thessaloniki", " Corinth"]}
+{"id": "enf_016", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of the Netherlands is", "answer": " Amsterdam", "choices": [" Amsterdam", " Rotterdam", " The Hague", " Utrecht"]}
+{"id": "enf_017", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Portugal is", "answer": " Lisbon", "choices": [" Lisbon", " Porto", " Braga", " Coimbra"]}
+{"id": "enf_018", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Switzerland is", "answer": " Bern", "choices": [" Bern", " Zurich", " Geneva", " Basel"]}
+{"id": "enf_019", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Sweden is", "answer": " Stockholm", "choices": [" Stockholm", " Gothenburg", " Malmö", " Uppsala"]}
+{"id": "enf_020", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The capital of Turkey is", "answer": " Ankara", "choices": [" Ankara", " Istanbul", " Izmir", " Bursa"]}
+{"id": "enf_021", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The largest continent on Earth is", "answer": " Asia", "choices": [" Asia", " Africa", " Europe", " Antarctica"]}
+{"id": "enf_022", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The smallest continent on Earth is", "answer": " Australia", "choices": [" Australia", " Africa", " Antarctica", " Europe"]}
+{"id": "enf_023", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Mount Everest is located on the continent of", "answer": " Asia", "choices": [" Asia", " Africa", " Europe", " South America"]}
+{"id": "enf_024", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The largest ocean on Earth is the", "answer": " Pacific", "choices": [" Pacific", " Atlantic", " Indian", " Arctic"]}
+{"id": "enf_025", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The smallest ocean on Earth is the", "answer": " Arctic", "choices": [" Arctic", " Pacific", " Atlantic", " Indian"]}
+{"id": "enf_026", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Nile River flows through the country of", "answer": " Egypt", "choices": [" Egypt", " France", " Japan", " Canada"]}
+{"id": "enf_027", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The longest river in Africa is the", "answer": " Nile", "choices": [" Nile", " Amazon", " Congo", " Niger"]}
+{"id": "enf_028", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Amazon River is located mainly in the continent of", "answer": " South America", "choices": [" South America", " Africa", " Asia", " Europe"]}
+{"id": "enf_029", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Mississippi River is one of the major rivers of", "answer": " the United States", "choices": [" the United States", " France", " Japan", " Germany"]}
+{"id": "enf_030", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Sahara Desert is located mainly in the continent of", "answer": " Africa", "choices": [" Africa", " Asia", " South America", " Europe"]}
+{"id": "enf_031", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The closest planet to the Sun is", "answer": " Mercury", "choices": [" Mercury", " Venus", " Earth", " Mars"]}
+{"id": "enf_032", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The largest planet in the solar system is", "answer": " Jupiter", "choices": [" Jupiter", " Saturn", " Neptune", " Uranus"]}
+{"id": "enf_033", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The planet known as the Red Planet is", "answer": " Mars", "choices": [" Mars", " Venus", " Jupiter", " Saturn"]}
+{"id": "enf_034", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The star at the center of our solar system is called the", "answer": " Sun", "choices": [" Sun", " Moon", " Earth", " Comet"]}
+{"id": "enf_035", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Earth orbits around the", "answer": " Sun", "choices": [" Sun", " Moon", " Mars", " Venus"]}
+{"id": "enf_036", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The Moon orbits around the", "answer": " Earth", "choices": [" Earth", " Sun", " Mars", " Venus"]}
+{"id": "enf_037", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The number of planets in our solar system is", "answer": " eight", "choices": [" eight", " seven", " nine", " ten"]}
+{"id": "enf_038", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The planet best known for its rings is", "answer": " Saturn", "choices": [" Saturn", " Jupiter", " Mars", " Mercury"]}
+{"id": "enf_039", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The smallest planet in the solar system is", "answer": " Mercury", "choices": [" Mercury", " Venus", " Mars", " Pluto"]}
+{"id": "enf_040", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The galaxy that contains our solar system is called the", "answer": " Milky Way", "choices": [" Milky Way", " Andromeda", " Triangulum", " Sombrero"]}
+{"id": "enf_041", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The chemical formula for water is", "answer": " H2O", "choices": [" H2O", " CO2", " NaCl", " O2"]}
+{"id": "enf_042", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Water is made of hydrogen and", "answer": " oxygen", "choices": [" oxygen", " carbon", " nitrogen", " helium"]}
+{"id": "enf_043", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "At sea level, water boils at 100 degrees", "answer": " Celsius", "choices": [" Celsius", " Fahrenheit", " Kelvin", " Rankine"]}
+{"id": "enf_044", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "At sea level, water freezes at 0 degrees", "answer": " Celsius", "choices": [" Celsius", " Fahrenheit", " Kelvin", " Rankine"]}
+{"id": "enf_045", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The speed of light is faster than the speed of", "answer": " sound", "choices": [" sound", " gravity", " heat", " wind"]}
+{"id": "enf_046", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The three basic states of matter are solid, liquid, and", "answer": " gas", "choices": [" gas", " plasma", " foam", " mist"]}
+{"id": "enf_047", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The gas that humans need to breathe to survive is", "answer": " oxygen", "choices": [" oxygen", " nitrogen", " helium", " hydrogen"]}
+{"id": "enf_048", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "During photosynthesis, plants absorb carbon dioxide and release", "answer": " oxygen", "choices": [" oxygen", " nitrogen", " helium", " hydrogen"]}
+{"id": "enf_049", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The process by which plants use sunlight to make energy is called", "answer": " photosynthesis", "choices": [" photosynthesis", " respiration", " digestion", " fermentation"]}
+{"id": "enf_050", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The human organ that pumps blood through the body is the", "answer": " heart", "choices": [" heart", " liver", " lungs", " kidney"]}
+{"id": "enf_051", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The organ responsible for breathing is the", "answer": " lungs", "choices": [" lungs", " heart", " liver", " stomach"]}
+{"id": "enf_052", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The organ used for thinking is the", "answer": " brain", "choices": [" brain", " heart", " lungs", " stomach"]}
+{"id": "enf_053", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The five human senses include sight, hearing, smell, taste, and", "answer": " touch", "choices": [" touch", " motion", " balance", " weight"]}
+{"id": "enf_054", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Humans breathe in oxygen and breathe out", "answer": " carbon dioxide", "choices": [" carbon dioxide", " nitrogen", " hydrogen", " helium"]}
+{"id": "enf_055", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Ice is frozen", "answer": " water", "choices": [" water", " oil", " milk", " juice"]}
+{"id": "enf_056", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are seven days in a", "answer": " week", "choices": [" week", " month", " year", " decade"]}
+{"id": "enf_057", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are twelve months in a", "answer": " year", "choices": [" year", " week", " day", " decade"]}
+{"id": "enf_058", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are sixty minutes in an", "answer": " hour", "choices": [" hour", " day", " week", " minute"]}
+{"id": "enf_059", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are twenty-four hours in a", "answer": " day", "choices": [" day", " week", " month", " year"]}
+{"id": "enf_060", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are sixty seconds in a", "answer": " minute", "choices": [" minute", " hour", " day", " week"]}
+{"id": "enf_061", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "There are four seasons in a", "answer": " year", "choices": [" year", " week", " month", " day"]}
+{"id": "enf_062", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "January is the first month of the", "answer": " year", "choices": [" year", " week", " decade", " century"]}
+{"id": "enf_063", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "December is the last month of the", "answer": " year", "choices": [" year", " week", " decade", " century"]}
+{"id": "enf_064", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A decade is a period of ten", "answer": " years", "choices": [" years", " months", " days", " weeks"]}
+{"id": "enf_065", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A century is a period of one hundred", "answer": " years", "choices": [" years", " months", " days", " decades"]}
+{"id": "enf_066", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A group of lions is called a", "answer": " pride", "choices": [" pride", " pack", " herd", " flock"]}
+{"id": "enf_067", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A baby dog is called a", "answer": " puppy", "choices": [" puppy", " kitten", " cub", " calf"]}
+{"id": "enf_068", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A baby cat is called a", "answer": " kitten", "choices": [" kitten", " puppy", " cub", " foal"]}
+{"id": "enf_069", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The largest mammal in the world is the", "answer": " blue whale", "choices": [" blue whale", " elephant", " giraffe", " hippopotamus"]}
+{"id": "enf_070", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The largest land animal is the", "answer": " elephant", "choices": [" elephant", " giraffe", " rhinoceros", " hippopotamus"]}
+{"id": "enf_071", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The tallest animal in the world is the", "answer": " giraffe", "choices": [" giraffe", " elephant", " zebra", " camel"]}
+{"id": "enf_072", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The fastest land animal is the", "answer": " cheetah", "choices": [" cheetah", " lion", " horse", " leopard"]}
+{"id": "enf_073", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A spider has eight", "answer": " legs", "choices": [" legs", " wings", " fins", " tails"]}
+{"id": "enf_074", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "An insect's body has six", "answer": " legs", "choices": [" legs", " wings", " fins", " tails"]}
+{"id": "enf_075", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Birds reproduce by laying", "answer": " eggs", "choices": [" eggs", " seeds", " milk", " spores"]}
+{"id": "enf_076", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Fish breathe using their", "answer": " gills", "choices": [" gills", " lungs", " skin", " nose"]}
+{"id": "enf_077", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Mammals feed their young with", "answer": " milk", "choices": [" milk", " water", " honey", " juice"]}
+{"id": "enf_078", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A shark is a type of", "answer": " fish", "choices": [" fish", " mammal", " reptile", " amphibian"]}
+{"id": "enf_079", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A dolphin is a type of", "answer": " mammal", "choices": [" mammal", " fish", " reptile", " amphibian"]}
+{"id": "enf_080", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A frog is a type of", "answer": " amphibian", "choices": [" amphibian", " mammal", " reptile", " fish"]}
+{"id": "enf_081", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A snake is a type of", "answer": " reptile", "choices": [" reptile", " mammal", " amphibian", " fish"]}
+{"id": "enf_082", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The lion is often called the king of the", "answer": " jungle", "choices": [" jungle", " ocean", " sky", " desert"]}
+{"id": "enf_083", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "A spider produces silk to build its", "answer": " web", "choices": [" web", " nest", " hive", " burrow"]}
+{"id": "enf_084", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "An owl is a bird that is active mainly at", "answer": " night", "choices": [" night", " noon", " dawn", " midday"]}
+{"id": "enf_085", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Mixing blue and yellow paint makes", "answer": " green", "choices": [" green", " orange", " purple", " brown"]}
+{"id": "enf_086", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Mixing red and blue paint makes", "answer": " purple", "choices": [" purple", " green", " orange", " brown"]}
+{"id": "enf_087", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Mixing red and yellow paint makes", "answer": " orange", "choices": [" orange", " green", " purple", " brown"]}
+{"id": "enf_088", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "On a clear day, the color of the sky is", "answer": " blue", "choices": [" blue", " green", " red", " yellow"]}
+{"id": "enf_089", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The color of grass is typically", "answer": " green", "choices": [" green", " blue", " red", " purple"]}
+{"id": "enf_090", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The shape with three straight sides is called the", "answer": " triangle", "choices": [" triangle", " square", " pentagon", " circle"]}
+{"id": "enf_091", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The shape with four equal sides is called the", "answer": " square", "choices": [" square", " triangle", " pentagon", " hexagon"]}
+{"id": "enf_092", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The shape with five sides is called the", "answer": " pentagon", "choices": [" pentagon", " square", " hexagon", " triangle"]}
+{"id": "enf_093", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The shape with six sides is called the", "answer": " hexagon", "choices": [" hexagon", " pentagon", " octagon", " square"]}
+{"id": "enf_094", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The shape with eight sides is called the", "answer": " octagon", "choices": [" octagon", " hexagon", " pentagon", " triangle"]}
+{"id": "enf_095", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Fire is very", "answer": " hot", "choices": [" hot", " cold", " wet", " quiet"]}
+{"id": "enf_096", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "Snow is very", "answer": " cold", "choices": [" cold", " hot", " warm", " spicy"]}
+{"id": "enf_097", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The sun rises in the", "answer": " east", "choices": [" east", " west", " north", " south"]}
+{"id": "enf_098", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The sun sets in the", "answer": " west", "choices": [" west", " east", " north", " south"]}
+{"id": "enf_099", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The opposite of hot is", "answer": " cold", "choices": [" cold", " wet", " loud", " big"]}
+{"id": "enf_100", "category": "en_facts", "lang": "en", "kind": "mc", "prompt": "The opposite of day is", "answer": " night", "choices": [" night", " sun", " week", " month"]}

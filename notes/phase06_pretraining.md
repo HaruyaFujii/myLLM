@@ -91,7 +91,21 @@ Phase 5 の `TokenDataset` は復元抽出(ランダムな開始位置)。1 エ�
 
 ## 7. 実験
 
-(記入)
+### 学習の高速化(v0.2 / v1.0 の前に実測、1 マイクロバッチ batch 8 × 1024、bf16、fast attention)
+
+| 構成 | small 40M | base 101M | メモリ(base) |
+|---|---|---|---|
+| 基準(自作 RMSNorm / RoPE) | 17.9K tok/s | 7.34K tok/s | 10.8GB |
+| + `mx.compile`(forward + backward を融合) | 19.6K(+9.5%) | 8.03K(+9%) | 11.1GB |
+| + `mx.fast.rms_norm` + `mx.fast.rope` | 19.3K(+8%) | 7.79K(+6%) | 10.1GB |
+| **全部** | **20.5K(+14%)** | **8.16K(+11%)** | 10.3GB |
+
+- `mx.compile` は計算グラフをトレースして要素ごとの演算(残差加算、活性化、正規化の中身)を 1 つのカーネルに融合する。効果は「小さな演算がたくさんある」ほど大きく、行列積が支配的な base では相対的に小さい。
+- 融合カーネル(`mx.fast.*`)は中間配列を書き出さないのでメモリも減る(10.8 → 10.1GB)。
+- **compile の落とし穴**:`nn.value_and_grad` はトレース中にモデルのパラメータをトレーサに置き換える。`model.state` を `inputs` と `outputs` の両方に渡さないと、(1) optimizer が置き換えた新しいパラメータが見えず最初の値が焼き込まれる、(2) トレーサがモデルに残って次の `mx.eval` が失敗する。`tests/test_fast_kernels.py::test_compiled_loss_and_grad_tracks_parameter_updates` と `tests/test_trainer.py::test_compiled_training_matches_uncompiled` で保証した。
+- 学習中もブラウザや動画再生ができるよう、MLX のバッファキャッシュを 4GB に制限(`mlx_cache_limit_gb`)。ピーク 10〜11GB + 4GB で 15GB 以内に収まる。
+
+(v0.2 / v1.0 の学習曲線・アブレーションは完了後に記入)
 
 ## 8. ハマった点
 
