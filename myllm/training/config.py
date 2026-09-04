@@ -49,6 +49,10 @@ class TrainConfig:
     )
     keep_last_checkpoints: int = 2
     sampling: str = "random"  # "random"(復元抽出、Phase 5)| "epoch"(重複なく 1 周ずつ、Phase 6)
+    data_format: str = "tokens"  # "tokens"(.bin の事前学習)| "chat"(会話 JSONL の SFT、Phase 8)
+    init_from: str | None = (
+        None  # 学習済み checkpoint のディレクトリ。重みだけ読み込む(SFT の初期値)
+    )
     fast_kernels: bool = False  # mx.fast.rms_norm / rope(MLX)
     compile: bool = False  # forward + backward を mx.compile で融合(約 +10%)
     mlx_cache_limit_gb: float = (

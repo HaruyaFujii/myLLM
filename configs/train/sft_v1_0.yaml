@@ -1,0 +1,38 @@
+# Phase 8: v1.0 base → v1.0-Chat(SFT)。data/raw/sft/*.jsonl は scripts/phase08_data.py で取得
+run_name: sft_v1_0
+model_config: configs/model/base.yaml
+init_from: experiments/20260905_v1_0/checkpoints/final
+data_format: chat
+train_sources:
+  - {name: en_smoltalk, path: data/raw/sft/en_smoltalk.jsonl, weight: 1.0}
+  - {name: en_oasst2, path: data/raw/sft/en_oasst2.jsonl, weight: 1.0}
+  - {name: ja_oasst2, path: data/raw/sft/ja_oasst2.jsonl, weight: 1.0}
+  - {name: ja_dolly, path: data/raw/sft/ja_dolly.jsonl, weight: 1.0}
+val_sources:
+  - {name: en_smoltalk, path: data/raw/sft/en_smoltalk.jsonl}
+  - {name: ja_oasst2, path: data/raw/sft/ja_oasst2.jsonl}
+seq_len: 1024
+batch_size: 8
+grad_accum_steps: 4          # 実効 32 会話/step(パディング込み)
+total_tokens: 100_000_000    # 約 3,000 ステップ ≈ 会話 10 万件 × 1 エポック弱。Phase 8 の実験で epoch 数を比較
+peak_lr: 3.0e-5
+min_lr_ratio: 0.1
+warmup_steps: 100
+schedule: cosine
+weight_decay: 0.0
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: true
+mlx_cache_limit_gb: 4
+sampling: random
+log_every: 20
+eval_every: 250
+eval_batches: 20
+checkpoint_every: 500
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 2
+seed: 0

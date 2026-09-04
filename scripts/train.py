@@ -20,6 +20,8 @@ configure_caches()
 from myllm.data.dataset import EpochTokenDataset, Source, TokenDataset  # noqa: E402
 from myllm.model.config import ModelConfig  # noqa: E402
 from myllm.model.mlx_impl.model import MyLLM  # noqa: E402
+from myllm.posttrain.sft_dataset import SFTDataset  # noqa: E402
+from myllm.tokenizer.bpe import BPETokenizer  # noqa: E402
 from myllm.training.config import TrainConfig  # noqa: E402
 from myllm.training.loop import Trainer  # noqa: E402
 from myllm.utils.experiment import ExperimentDir  # noqa: E402
@@ -34,15 +36,36 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
         raise ValueError(f"model max_seq_len {model_cfg.max_seq_len} < seq_len {cfg.seq_len}")
     set_seed(cfg.seed)
     model = MyLLM(model_cfg)
-    sources = [Source(s.name, PROJECT_ROOT / s.path, s.weight) for s in cfg.train_sources]
-    dataset_cls = EpochTokenDataset if cfg.sampling == "epoch" else TokenDataset
-    train_data = dataset_cls(sources, cfg.seq_len, cfg.seed)
-    val_data = {
-        s.name: TokenDataset(
-            [Source(s.name, PROJECT_ROOT / s.path, 1.0)], cfg.seq_len, cfg.seed + 1
+    if cfg.data_format == "chat":
+        # SFT:会話 JSONL → テンプレート化 + loss マスク。Trainer 本体は事前学習と同じ
+        tok = BPETokenizer.load(PROJECT_ROOT / "data" / "tokenizer" / "myllm-32k.json")
+        train_data = SFTDataset.from_jsonl(
+            [PROJECT_ROOT / s.path for s in cfg.train_sources], tok, cfg.seq_len, cfg.seed
         )
-        for s in cfg.val_sources
-    }
+        val_data = {
+            s.name: SFTDataset.from_jsonl(
+                [PROJECT_ROOT / s.path], tok, cfg.seq_len, cfg.seed + 1, limit=2000
+            )
+            for s in cfg.val_sources
+        }
+    else:
+        sources = [Source(s.name, PROJECT_ROOT / s.path, s.weight) for s in cfg.train_sources]
+        dataset_cls = EpochTokenDataset if cfg.sampling == "epoch" else TokenDataset
+        train_data = dataset_cls(sources, cfg.seq_len, cfg.seed)
+        val_data = {
+            s.name: TokenDataset(
+                [Source(s.name, PROJECT_ROOT / s.path, 1.0)], cfg.seq_len, cfg.seed + 1
+            )
+            for s in cfg.val_sources
+        }
+    if cfg.init_from:
+        # 学習済みの重みだけを読み込む(optimizer・step は新規)。SFT / DPO の初期値
+        import mlx.core as mx
+
+        weights = mx.load(str(PROJECT_ROOT / cfg.init_from / "model.safetensors"))
+        model.load_weights(list(weights.items()), strict=True)
+        mx.eval(model.parameters())
+        print(f"init from {cfg.init_from}")
     print(
         f"model: {model_cfg.name} {model_cfg.n_params_str()} params  ({model_cfg.n_params(include_embeddings=False) / 1e6:.1f}M non-embedding)"
     )
