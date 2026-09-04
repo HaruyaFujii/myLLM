@@ -32,7 +32,7 @@ MyLLM の成長を数字で追える評価基盤を作る。ドメイン別 perp
 - [x] `scripts/eval.py`(`make eval RUN=...`)。
 - [x] `configs/eval/default.yaml`:タスク一覧、比較対象、Judge 設定。
 - [x] `tests/test_judge.py`:モック Judge で位置スワップとキャッシュの動作。`tests/test_tasks.py`:スコアラの正しさ。
-- [ ] `notes/phase07_evaluation.md`:3 層評価の設計理由、Judge のバイアスと対策、v1.0 vs Qwen3.5-0.8B の初回比較と考察(「なぜ差があるか」)。
+- [x] `notes/phase07_evaluation.md`:3 層評価の設計理由、Judge のバイアスと対策、v1.0 vs Qwen3.5-0.8B の初回比較と考察(「なぜ差があるか」)。
 
 ## 実行と確認
 
@@ -55,7 +55,7 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 
 - [ ] `make eval` が 1 コマンドで Markdown レポートを生成する。
 - [ ] MyLLM v1.0 vs Qwen3.5-0.8B / 2B の勝率とレーティングが数値で出ている。
-- [ ] Judge のキャッシュと位置スワップがテストで保証されている。
+- [x] Judge のキャッシュと位置スワップがテストで保証されている。
 - [ ] 評価結果と考察が notes にある。
 
 ## 次の Phase への引き継ぎ
@@ -67,3 +67,4 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 
 - 2026-09-04:初版。
 - 2026-09-04:先行実装(Phase 6 の学習待ちの間)。Judge は `ChatBackend`(Ollama / Claude)と `LLMJudge`(プロンプト組立と JSON 解釈)に分離。Ollama は任意の続きの log 確率を返さないため、比較対象モデルの多肢選択は記号を生成させる方式(`format_mc_prompt`)。テストは `tests/test_judge_rating.py`、`tests/test_evaluation.py` に統合。プローブタスクの問題作成(`scripts/phase07_make_tasks.py`)は sonnet に委任中。Ollama 導入・Qwen 取得・Claude 課金はユーザー確認後。
+- 2026-09-05:Ollama 導入(承認済み、モデルは `data/.ollama`)。プローブタスク 450 問を作成し v0.1 を評価(事実 51% / 文法 49% / コード 20% / 算術 5%、Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)。Judge のペア比較は 27B がメモリを食うため学習の合間に実行。
