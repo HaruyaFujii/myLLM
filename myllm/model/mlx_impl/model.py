@@ -1,0 +1,96 @@
+"""MyLLM 本体(MLX 主実装)。`torch_ref/model.py` の忠実な移植。
+
+    input_ids (B, T)
+      → token embedding (+ 学習位置埋め込み、GPT-2 型のとき)
+      → TransformerBlock × n_layers
+      → 最終 Norm
+      → lm_head (d → vocab):次トークンの logits (B, T, V)
+
+`inputs_embeds` でも入力できるようにしてある(Phase 12 で画像・音声エンコーダ出力を差し込む
+Interface。いまは使わない)。loss はここでは計算しない(学習ループ側で `mx.value_and_grad` と
+組み合わせて計算する)。
+
+tie_embeddings=True のときは `lm_head` パラメータを作らず、`tok_emb.as_linear` で出力射影を行う。
+PyTorch 版では tie 時に `lm_head.weight` が `tok_emb.weight` と同一オブジェクトになり
+`named_parameters()` に現れなくなるので、こうすることで両実装のパラメータ名集合が一致する。
+"""
+
+from __future__ import annotations
+
+import math
+
+import mlx.core as mx
+import mlx.nn as nn
+from mlx.utils import tree_flatten
+
+from myllm.model.config import ModelConfig
+from myllm.model.mlx_impl.block import TransformerBlock
+from myllm.model.mlx_impl.norm import build_norm
+
+
+class MyLLM(nn.Module):
+    def __init__(self, config: ModelConfig) -> None:
+        super().__init__()
+        self.config = config
+        self.tok_emb = nn.Embedding(config.vocab_size, config.d_model)
+        self.pos_emb = (
+            nn.Embedding(config.max_seq_len, config.d_model)
+            if config.pos_encoding == "learned"
+            else None
+        )
+        self.dropout = nn.Dropout(config.dropout)
+        self.blocks = [TransformerBlock(config) for _ in range(config.n_layers)]
+        self.final_norm = build_norm(config)
+        if not config.tie_embeddings:
+            self.lm_head = nn.Linear(config.d_model, config.vocab_size, bias=False)
+        self.init_weights()
+
+    def init_weights(self) -> None:
+        """PyTorch 版と同じ初期化:Linear と Embedding の weight を N(0, 0.02)、bias は 0 にする。
+
+        残差に足される出力射影(attn.wo、mlp.down)は層数に応じてさらに小さく初期化し、
+        n_layers 個の残差が足し上がって分散が膨らむのを防ぐ(GPT-2 の作法)。
+        """
+        std = 0.02
+        for _, module in self.named_modules():
+            if isinstance(module, nn.Linear):
+                module.weight = mx.random.normal(module.weight.shape, scale=std)
+                if "bias" in module:
+                    module.bias = mx.zeros(module.bias.shape)
+            elif isinstance(module, nn.Embedding):
+                module.weight = mx.random.normal(module.weight.shape, scale=std)
+        proj_std = std / math.sqrt(2 * self.config.n_layers)
+        for block in self.blocks:
+            block.attn.wo.weight = mx.random.normal(block.attn.wo.weight.shape, scale=proj_std)
+            block.mlp.down.weight = mx.random.normal(block.mlp.down.weight.shape, scale=proj_std)
+
+    def embed(self, input_ids: mx.array) -> mx.array:
+        x = self.tok_emb(input_ids)
+        if self.pos_emb is not None:
+            positions = mx.arange(input_ids.shape[1])
+            x = x + self.pos_emb(positions)
+        return x
+
+    def __call__(
+        self,
+        input_ids: mx.array | None = None,
+        inputs_embeds: mx.array | None = None,
+    ) -> mx.array:
+        """戻り値は logits (B, T, V)。targets は受け取らない(loss は学習ループ側で計算する)。"""
+        if (input_ids is None) == (inputs_embeds is None):
+            raise ValueError("input_ids と inputs_embeds のどちらか一方を渡す")
+        x = self.embed(input_ids) if input_ids is not None else inputs_embeds
+        assert x is not None
+        if x.shape[1] > self.config.max_seq_len:
+            raise ValueError(
+                f"系列長 {x.shape[1]} が max_seq_len {self.config.max_seq_len} を超えている"
+            )
+        x = self.dropout(x)
+        for block in self.blocks:
+            x = block(x)
+        h = self.final_norm(x)
+        return self.tok_emb.as_linear(h) if self.config.tie_embeddings else self.lm_head(h)
+
+    def n_params(self) -> int:
+        # tie しているとき lm_head パラメータは存在しないので二重に数えない
+        return sum(p.size for _, p in tree_flatten(self.parameters()))

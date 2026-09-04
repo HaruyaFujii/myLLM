@@ -1,0 +1,13 @@
+lang: en
+styles: gpt2,llama
+steps: 1000
+seq_len: 64
+batch: 64
+d_model: 128
+n_layers: 4
+n_heads: 4
+lr: 0.001
+eval_every: 250
+seed: 0
+name: phase04_char_transformer
+vocab_size: 65

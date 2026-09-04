@@ -1,0 +1,15 @@
+lang: en
+styles: llama
+steps: 1000
+seq_len: 64
+batch: 64
+d_model: 128
+n_layers: 4
+n_heads: 8
+lr: 0.001
+rope_theta: 10000.0
+eval_seq_len: null
+eval_every: 250
+seed: 0
+name: phase04_heads8
+vocab_size: 65

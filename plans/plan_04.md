@@ -20,21 +20,21 @@ Self-Attention と Transformer Block を PyTorch で自分で実装し、GPT-2 �
 
 ## 実装タスク
 
-- [ ] `myllm/model/config.py`:`ModelConfig` dataclass。`vocab_size, d_model, n_layers, n_heads, n_kv_heads, d_ff, max_seq_len, norm_type("layernorm"|"rmsnorm"), activation("gelu"|"swiglu"), pos_encoding("learned"|"rope"), rope_theta, tie_embeddings, dropout`。YAML 読み書き。`n_params()` 推定。
-- [ ] `myllm/model/torch_ref/attention.py`:単頭 → 多頭 → causal → GQA を段階的に。自作版と `F.scaled_dot_product_attention` の一致テスト。
-- [ ] `myllm/model/torch_ref/rope.py`:回転行列の事前計算、適用関数。「位置 m と n の内積が m−n だけに依存する」性質のテスト。
-- [ ] `myllm/model/torch_ref/norm.py`:`LayerNorm`、`RMSNorm`(自作)。
-- [ ] `myllm/model/torch_ref/mlp.py`:`GELUMLP`、`SwiGLU`。
-- [ ] `myllm/model/torch_ref/block.py`:Pre-Norm Transformer Block。
-- [ ] `myllm/model/torch_ref/model.py`:`MyLLM` 本体。config のフラグで GPT-2 型 / Llama 型を切替。`forward(input_ids | inputs_embeds)` を受けられる形にする(Phase 12 のアダプタ用 Interface)。
-- [ ] `myllm/model/mlx_impl/{attention,rope,norm,mlp,block,model}.py`:torch と同じファイル構成で MLX 実装。
-- [ ] `myllm/model/convert.py`:torch state_dict ↔ MLX パラメータ辞書の相互変換(numpy 経由、safetensors 保存)。
-- [ ] `tests/test_attention.py`:自作 attention と SDPA の一致、causal mask で未来を見ていないこと(未来トークンを変えても出力が変わらない)。
-- [ ] `tests/test_parity.py`:ランダム初期化した torch モデルの重みを MLX に移し、同じ入力で logits が atol 1e-4 で一致(fp32)。GPT-2 型 / Llama 型の両方。
-- [ ] `tests/test_model.py`:`n_params()` と実際のパラメータ数の一致、出力 shape。
-- [ ] `scripts/phase04_attention_viz.py`:小モデルの attention 重みをヒートマップに描く。
-- [ ] `configs/model/tiny.yaml`(約 10M:d_model 256、6 層、4 heads、kv 2、ctx 512、vocab 32K + 特殊トークン)。
-- [ ] `notes/phase04_transformer.md`:Attention の式と各テンソル shape の追跡、RoPE の導出、RMSNorm・SwiGLU・GQA を採用する理由、torch と MLX で書き方が違った箇所。
+- [x] `myllm/model/config.py`:`ModelConfig` dataclass。`vocab_size, d_model, n_layers, n_heads, n_kv_heads, d_ff, max_seq_len, norm_type("layernorm"|"rmsnorm"), activation("gelu"|"swiglu"), pos_encoding("learned"|"rope"), rope_theta, tie_embeddings, dropout`。YAML 読み書き。`n_params()` 推定。
+- [x] `myllm/model/torch_ref/attention.py`:単頭 → 多頭 → causal → GQA を段階的に。自作版と `F.scaled_dot_product_attention` の一致テスト。
+- [x] `myllm/model/torch_ref/rope.py`:回転行列の事前計算、適用関数。「位置 m と n の内積が m−n だけに依存する」性質のテスト。
+- [x] `myllm/model/torch_ref/norm.py`:`LayerNorm`、`RMSNorm`(自作)。
+- [x] `myllm/model/torch_ref/mlp.py`:`GELUMLP`、`SwiGLU`。
+- [x] `myllm/model/torch_ref/block.py`:Pre-Norm Transformer Block。
+- [x] `myllm/model/torch_ref/model.py`:`MyLLM` 本体。config のフラグで GPT-2 型 / Llama 型を切替。`forward(input_ids | inputs_embeds)` を受けられる形にする(Phase 12 のアダプタ用 Interface)。
+- [x] `myllm/model/mlx_impl/{attention,rope,norm,mlp,block,model}.py`:torch と同じファイル構成で MLX 実装。
+- [x] `myllm/model/convert.py`:torch state_dict ↔ MLX パラメータ辞書の相互変換(numpy 経由、safetensors 保存)。
+- [x] `tests/test_attention.py`:自作 attention と SDPA の一致、causal mask で未来を見ていないこと(未来トークンを変えても出力が変わらない)。
+- [x] `tests/test_parity.py`:ランダム初期化した torch モデルの重みを MLX に移し、同じ入力で logits が atol 1e-4 で一致(fp32)。GPT-2 型 / Llama 型の両方。
+- [x] `tests/test_model.py`:`n_params()` と実際のパラメータ数の一致、出力 shape。
+- [x] `scripts/phase04_attention_viz.py`:小モデルの attention 重みをヒートマップに描く。
+- [x] `configs/model/tiny.yaml`(約 10M:d_model 256、6 層、4 heads、kv 2、ctx 512、vocab 32K + 特殊トークン)。
+- [x] `notes/phase04_transformer.md`:Attention の式と各テンソル shape の追跡、RoPE の導出、RMSNorm・SwiGLU・GQA を採用する理由、torch と MLX で書き方が違った箇所。
 
 ## 実行と確認
 
@@ -53,10 +53,10 @@ uv run python scripts/phase04_attention_viz.py
 
 ## 完了条件
 
-- [ ] `tests/test_parity.py` を含む全テストが通る。
-- [ ] `configs/model/tiny.yaml` が定義され、n_params が記録されている。
-- [ ] attention ヒートマップと考察が notes にある。
-- [ ] `myllm/model/torch_ref/` を凍結し、以降は参照実装として扱う旨を notes に記載。
+- [x] `tests/test_parity.py` を含む全テストが通る。
+- [x] `configs/model/tiny.yaml` が定義され、n_params が記録されている。
+- [x] attention ヒートマップと考察が notes にある。
+- [x] `myllm/model/torch_ref/` を凍結し、以降は参照実装として扱う旨を notes に記載。
 
 ## 次の Phase への引き継ぎ
 
@@ -66,3 +66,4 @@ uv run python scripts/phase04_attention_viz.py
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-04:完了。パリティ:3 構成で logits 差 4e-7 以内。文字コーパス(英、0.8M params、1000 步)で GPT-2 型 1.78 / Llama 型 1.61(Phase 2 MLP 1.93)。実験:heads 1/4/8 = 1.641/1.610/1.607。RoPE は学習長 64 → 評価長 128 で +0.07、学習位置埋め込みは +0.96。theta 10 倍は外挿を改善しない。tiny.yaml は 12.8M(Embedding 8.4M 込み。計画の「約 10M」は Embedding を軽く見ていた)。MLX 移植は sonnet に委任(名前一致・tie・RoPE buffer の 3 点を指示)し、パリティテストで受け入れ。`scripts/phase04_attention_viz.py` は `phase04_char_transformer.py` に統合。
