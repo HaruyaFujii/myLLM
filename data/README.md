@@ -48,6 +48,10 @@
 | 日本語 Wikipedia(20231101.ja の先頭、v0.1 用) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 1,090 文書 / 25MB / 5.6M tokens | 改行 LF 統一、短文除外、BPE 32K で uint16 .bin 化(val 1%) | 05 | `myllm/data/pretrain_corpus.py`、`data/processed/v0_1/` |
 | FineWeb-Edu(sample-10BT の先頭 5GB、v1.0 用) | https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu | ODC-By 1.0 (FineWeb-Edu) | 2026-09-04 | 1,050,956 文書 / 5.1GB / 1,080M tokens | clean(採用 99.5%)→ dedup(exact 3,743 / near 1,767)→ BPE 32K、val 1% | 06 | `scripts/phase06_data.py`、`data/processed/v1_0/` |
 | 日本語 Wikipedia(20231101.ja 全体 1.4GB、v1.0 用) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 123,642 文書 / 1.4GB / 332M tokens | clean(採用 99.5%)→ dedup(near 1)→ BPE 32K、val 1% | 06 | `scripts/phase06_data.py`、`data/processed/v1_0/` |
+| SFT: en_smoltalk | https://huggingface.co/datasets/HuggingFaceTB/smoltalk | Apache-2.0 | 2026-09-04 | 50,000 会話 / 105.0M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
+| SFT: en_oasst2 | https://huggingface.co/datasets/OpenAssistant/oasst2 | Apache-2.0 | 2026-09-04 | 3,297 会話 / 6.5M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
+| SFT: ja_oasst2 | https://huggingface.co/datasets/llm-jp/oasst2-33k-ja | Apache-2.0 | 2026-09-04 | 32,582 会話 / 26.0M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
+| SFT: ja_dolly | https://huggingface.co/datasets/kunishou/databricks-dolly-15k-ja | CC-BY-SA-3.0 | 2026-09-04 | 14,926 会話 / 5.3M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
 
 ## 合成データの記録
 
