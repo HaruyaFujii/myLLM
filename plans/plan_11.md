@@ -20,7 +20,7 @@ MyTokenizer / MyDataset / MyArchitecture / MyTrainingRecipe / MyPostTraining / M
 
 - [ ] `scripts/phase11_ablation.py`:`configs/ablation/*.yaml` を順に v0.2 規模(約 30M、300M トークン)で学習し、val loss と Phase 7 の評価を並べる。seed 2 本ずつ。
   - アーキテクチャ:RoPE vs 学習位置埋め込み、RMSNorm vs LayerNorm、SwiGLU vs GELU、GQA(kv 4)vs MHA、tie_embeddings あり / なし。
-  - Tokenizer:語彙 16K / 32K / 64K、数字 1 桁分割あり / なし(Phase 10 の算術で評価)。
+  - Tokenizer:語彙 16K / 32K / 64K、数字 1 桁分割あり / なし(Phase 10 の算術で評価)、CJK 1 文字分割あり / なし(Phase 3 §5 で held-out にわずかに有利だった)。
   - データ:日英比率 0.9/0.1、0.8/0.2、0.7/0.3。重複除去あり / なし。
   - 学習:lr、warmup、batch、weight decay。
 - [ ] `scripts/phase11_scaling.py`:10M / 30M / 60M / 125M を同じデータで学習し、パラメータ数 vs 最終 loss を対数プロット、べき乗則をフィット。トークン数を変えた等 compute 曲線も 1 本。
@@ -63,3 +63,4 @@ uv run python -m myllm.evaluation.ablation_report experiments/ablation_*
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-04:Tokenizer のアブレーションに CJK 分割規則を追加(Phase 3 の結果より)。

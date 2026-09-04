@@ -1,0 +1,12 @@
+vocab_size: 32768
+langs:
+- en
+- ja
+pattern: gpt4
+max_bytes: null
+out: data/tokenizer/myllm-32k.json
+name: phase03_train_tokenizer
+corpus_bytes: 15023506
+per_lang_bytes:
+  en: 12004433
+  ja: 3013963

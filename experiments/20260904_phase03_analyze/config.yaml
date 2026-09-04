@@ -1,0 +1,4 @@
+tokenizer: data/tokenizer/myllm-32k.json
+vocab_sizes: 4096,8192,16384,32768
+skip_hf_train: false
+name: phase03_analyze

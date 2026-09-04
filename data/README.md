@@ -42,6 +42,8 @@
 | 青空文庫『吾輩は猫である』(夏目漱石) | https://www.aozora.gr.jp/cards/000148/card789.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 321,138 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
 | 青空文庫『坊っちゃん』(夏目漱石) | https://www.aozora.gr.jp/cards/000148/card752.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 88,997 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
 | 青空文庫『銀河鉄道の夜』(宮沢賢治) | https://www.aozora.gr.jp/cards/000081/card456.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 38,916 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
+| FineWeb-Edu(sample-10BT の先頭) | https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu | ODC-By 1.0 (FineWeb-Edu) | 2026-09-04 | 2,443 文書 / 11,962,712 文字 / 12.2MB | 改行 LF 統一、en 200 文字未満を除外 | 03 | Tokenizer 学習用。`myllm/data/tokenizer_corpus.py` |
+| 日本語 Wikipedia(20231101.ja の先頭) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 113 文書 / 1,109,442 文字 / 3.0MB | 改行 LF 統一、ja 300 文字未満を除外 | 03 | Tokenizer 学習用。`myllm/data/tokenizer_corpus.py` |
 
 ## 合成データの記録
 

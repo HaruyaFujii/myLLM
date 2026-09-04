@@ -1,0 +1,10 @@
+vocab_size: 8192
+langs:
+- ja
+pattern: cjk
+max_bytes: null
+out: data/tokenizer/exp_ja_cjk_8k.json
+name: phase03_exp_ja_cjk
+corpus_bytes: 3014187
+per_lang_bytes:
+  ja: 3013963
