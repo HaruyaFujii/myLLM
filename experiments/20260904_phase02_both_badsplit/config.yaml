@@ -1,0 +1,17 @@
+model: all
+lang: both
+context: 8
+emb: 24
+hidden: 256
+batch: 512
+steps: 3000
+lr: 0.01
+eval_every: 500
+temperature: 0.8
+gen_chars: 300
+device: mps
+seed: 0
+name: null
+n_chars: 1564451
+vocab_size: 3229
+ln_v: 8.079927770758275

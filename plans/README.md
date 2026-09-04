@@ -1,7 +1,7 @@
 # MyLLM 計画一覧と進捗ボード
 
 作成日:2026-09-04
-現在地:**Phase 1 完了、Phase 2 未着手**(自律進行モード)。
+現在地:**Phase 2 完了、Phase 3 進行中**(自律進行モード)。
 
 ## Phase 一覧
 
@@ -9,8 +9,8 @@
 |---|---|---|---|---|
 | [00](plan_00.md) | 開発環境 | uv プロジェクト、Makefile、骨格ディレクトリ、ハードウェア実測 | 完了 | 2026-09-04 |
 | [01](plan_01.md) | ニューラルネットの基礎 | スカラー autograd、MLP を autograd / torch / mlx の 3 実装で学習 | 完了 | 2026-09-04 |
-| [02](plan_02.md) | 文字レベル言語モデル | bigram → MLP LM、自作 softmax / cross-entropy、サンプリング | 未着手 | — |
-| [03](plan_03.md) | Tokenizer | byte-level BPE 自作、32K 語彙、日英圧縮率 | 未着手 | — |
+| [02](plan_02.md) | 文字レベル言語モデル | bigram → MLP LM、自作 softmax / cross-entropy、サンプリング | 完了 | 2026-09-04 |
+| [03](plan_03.md) | Tokenizer | byte-level BPE 自作、32K 語彙、日英圧縮率 | 進行中 | — |
 | [04](plan_04.md) | Transformer | GPT-2 型 → Llama/Qwen 型、torch と mlx の両実装とパリティテスト | 未着手 | — |
 | [05](plan_05.md) | MyLLM v0.1 | MLX 学習ループ、10M モデル学習、KV Cache 付き生成 | 未着手 | — |
 | [06](plan_06.md) | Pre-training パイプライン | データ処理、v0.2(30M)→ v1.0(125M)学習 | 未着手 | — |
@@ -74,3 +74,4 @@
 - 2026-09-04:初版作成。
 - 2026-09-04:Phase 0 完了。実測値は `notes/phase00_env.md`。
 - 2026-09-04:Phase 1 完了。3 実装の勾配一致を確認(`notes/phase01_backprop.md`)。
+- 2026-09-04:Phase 2 完了。英語 MLP val 1.93(bigram 2.48)、日英混在 2.50(2.99)。`notes/phase02_charlm.md`。

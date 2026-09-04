@@ -38,7 +38,10 @@
 
 | データセット名 | 出典 URL | ライセンス | 取得日 | サイズ(文書数・トークン数) | 前処理 | 使用 Phase | 備考 |
 |---|---|---|---|---|---|---|---|
-| TinyShakespeare | https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt | パブリックドメイン(Shakespeare 作品) | (記入) | (記入) | 文字語彙化のみ | 02 | 文字レベル LM 用の小規模テキスト |
+| TinyShakespeare | https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt | Public domain (Shakespeare) | 2026-09-04 | 1,115,394 文字 / 語彙 65 | 改行を LF に統一のみ | 02 | 文字レベル LM 用 |
+| 青空文庫『吾輩は猫である』(夏目漱石) | https://www.aozora.gr.jp/cards/000148/card789.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 321,138 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
+| 青空文庫『坊っちゃん』(夏目漱石) | https://www.aozora.gr.jp/cards/000148/card752.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 88,997 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
+| 青空文庫『銀河鉄道の夜』(宮沢賢治) | https://www.aozora.gr.jp/cards/000081/card456.html | Public domain (著作権保護期間満了、青空文庫) | 2026-09-04 | 38,916 文字 | ルビ・注記・凡例・底本情報を除去 | 02 | `myllm/data/char_corpus.py` |
 
 ## 合成データの記録
 
