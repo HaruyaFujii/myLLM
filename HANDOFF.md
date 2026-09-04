@@ -58,7 +58,7 @@
 - [x] `notes/phase07_evaluation.md` は作成済み(設計・バイアス対策・v0.1 結果)。v0.2 / v1.0 の結果と Judge 勝率を §1 に追記する。元の予定内容:3 層評価の設計、Judge のバイアス対策、v0.1 のプローブ結果(事実 51% / 日本語文法 49% / コード 20% / 算術 5%。Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)、v0.2・v1.0 の結果、Qwen との差の分析。
 - [ ] Phase 7 の実験項目:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)、位置スワップなしの位置バイアス測定、応答長と勝率の相関。
 - [ ] `plans/plan_06.md` の完了条件チェック(v1.0 完了後)。`data/README.md` は v1.0 分まで記録済み。
-- [~] Phase 8 準備(v1.0 学習中に進行):`myllm/posttrain/chat_template.py`(ChatML + loss マスク)、`sft_dataset.py`、`scripts/train.py` の `data_format: chat` / `init_from`、`configs/train/sft_v1_0.yaml` は実装済み・テスト済み。SFT データ取得(`scripts/phase08_data.py`、sonnet に委任)は完了を確認して `data/README.md` に記録すること。Qwen による合成データ(`phase08_synth.py`)は 27B が必要なので **v1.0 完了後**。SFT の本番は v1.0 完了後に `uv run python scripts/train.py --config configs/train/sft_v1_0.yaml`(約 1〜2 時間)。
+- [~] Phase 8 準備(v1.0 学習中に進行):`myllm/posttrain/chat_template.py`(ChatML + loss マスク)、`sft_dataset.py`、`scripts/train.py` の `data_format: chat` / `init_from`、`configs/train/sft_v1_0.yaml` は実装済み・テスト済み。SFT データ取得は完了・検証済み(`data/raw/sft/`、4 データセット 100,805 会話、`data/README.md` 記録済み)。Qwen による合成データ(`phase08_synth.py`)は 27B が必要なので **v1.0 完了後**。SFT の本番は v1.0 完了後に `uv run python scripts/train.py --config configs/train/sft_v1_0.yaml`(約 1〜2 時間)。
 - [ ] Phase 9 以降は `plans/plan_09.md` 〜 `plan_12.md` のとおり。Constitution(`configs/constitution.yaml`)はまだない。
 
 ## 5. 数字の早見表(ノートを開かずに済むように)

@@ -19,14 +19,14 @@ MyLLM v1.0(base)をチャット形式のデータで SFT し、MyLLM v1.0-Chat �
 
 ## 実装タスク
 
-- [ ] `myllm/posttrain/chat_template.py`:Phase 3 の特殊トークンで ChatML 形式を組む。`render(messages) -> str`、`tokenize_with_mask(messages) -> (ids, loss_mask)`。assistant 部分のみ loss_mask = 1。
-- [ ] `myllm/posttrain/sft_dataset.py`:JSONL(messages 形式)を読み、トークン化、packing(複数会話を 1 系列に詰め、文書境界で attention をリセットするか、まずは padding 方式で始める)。
+- [x] `myllm/posttrain/chat_template.py`:Phase 3 の特殊トークンで ChatML 形式を組む。`render(messages) -> str`、`tokenize_with_mask(messages) -> (ids, loss_mask)`。assistant 部分のみ loss_mask = 1。
+- [x] `myllm/posttrain/sft_dataset.py`:JSONL(messages 形式)を読み、トークン化、packing(複数会話を 1 系列に詰め、文書境界で attention をリセットするか、まずは padding 方式で始める)。
 - [ ] `myllm/posttrain/sft.py`:`Trainer` を継承し、loss マスクを適用。lr 小(1e-5〜5e-5)、epoch 2〜3。
-- [ ] `scripts/phase08_data.py`:英語は SmolTalk(HuggingFaceTB)から 50K 会話、OASST2 から 10K。日本語は `llm-jp/oasst2-33k-ja` と `kunishou/databricks-dolly-15k-ja`。ライセンスを `data/README.md` に記録。
+- [x] `scripts/phase08_data.py`:英語は SmolTalk(HuggingFaceTB)から 50K 会話、OASST2 から 10K。日本語は `llm-jp/oasst2-33k-ja` と `kunishou/databricks-dolly-15k-ja`。ライセンスを `data/README.md` に記録。
 - [ ] `scripts/phase08_synth.py`:Qwen3.8-27B(Ollama)で Self-Instruct 風に日英の指示と応答を生成(各 5K)。Phase 7 の Judge で品質スコアの低いものを除外。生成プロンプトとモデルを記録。
-- [ ] `configs/train/sft_v1_0.yaml`。
-- [ ] `myllm/inference/chat.py`:対話 CLI(`scripts/chat.py`)。テンプレートを適用し `<|im_end|>` で停止。
-- [ ] `tests/test_chat_template.py`:render → tokenize → decode の roundtrip、loss_mask が assistant 部分だけ 1。
+- [x] `configs/train/sft_v1_0.yaml`。
+- [x] `myllm/inference/chat.py`:対話 CLI(`scripts/chat.py`)。テンプレートを適用し `<|im_end|>` で停止。
+- [x] `tests/test_chat_template.py`:render → tokenize → decode の roundtrip、loss_mask が assistant 部分だけ 1。
 - [ ] `notes/phase08_sft.md`:SFT の目的と限界、loss マスクの理由、データ構成、SFT 前後の評価比較。
 
 ## 実行と確認
@@ -62,3 +62,4 @@ uv run python scripts/eval.py --run experiments/<日付>_sft_v1_0
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-05:v1.0 学習中に準備を先行。`posttrain/sft.py` は作らず、`SFTDataset` が y に ignore_index(−1)を入れることで既存 `Trainer` をそのまま使う設計に変更(train.py の `data_format: chat`、`init_from`)。SFT データ:SmolTalk 50,000 / OASST2 英 3,297(検証規則で絞られ目標 10,000 に届かず)/ oasst2-ja 32,582 / dolly-ja 14,926 会話。tiny での smoke で 77,674 会話・19.2M 学習対象トークン。合成データ(Qwen 27B)と本番 SFT は v1.0 完了後。
