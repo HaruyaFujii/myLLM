@@ -7,8 +7,8 @@ val_sources:
   - {name: en_fineweb_edu, path: data/processed/v1_0/en_fineweb_edu_val.bin}
   - {name: ja_wikipedia, path: data/processed/v1_0/ja_wikipedia_val.bin}
 seq_len: 1024
-batch_size: 16
-grad_accum_steps: 4          # 実効 65,536 tokens/step
+batch_size: 8
+grad_accum_steps: 8          # 実効 8 × 8 × 1024 = 65,536 tokens/step。batch 16 は base で 21GB → スワップ(Phase 6 ノート §8)
 total_tokens: 400_000_000    # 約 6,100 ステップ
 peak_lr: 8.0e-4
 min_lr_ratio: 0.1

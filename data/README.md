@@ -46,6 +46,8 @@
 | 日本語 Wikipedia(20231101.ja の先頭) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 113 文書 / 1,109,442 文字 / 3.0MB | 改行 LF 統一、ja 300 文字未満を除外 | 03 | Tokenizer 学習用。`myllm/data/tokenizer_corpus.py` |
 | TinyStories(train の先頭) | https://huggingface.co/datasets/roneneldan/TinyStories | CDLA-Sharing-1.0 (TinyStories) | 2026-09-04 | 444,147 文書 / 419MB / 101.1M tokens | 改行 LF 統一、短文除外、BPE 32K で uint16 .bin 化(val 1%) | 05 | `myllm/data/pretrain_corpus.py`、`data/processed/v0_1/` |
 | 日本語 Wikipedia(20231101.ja の先頭、v0.1 用) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 1,090 文書 / 25MB / 5.6M tokens | 改行 LF 統一、短文除外、BPE 32K で uint16 .bin 化(val 1%) | 05 | `myllm/data/pretrain_corpus.py`、`data/processed/v0_1/` |
+| FineWeb-Edu(sample-10BT の先頭 5GB、v1.0 用) | https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu | ODC-By 1.0 (FineWeb-Edu) | 2026-09-04 | 1,050,956 文書 / 5.1GB / 1,080M tokens | clean(採用 99.5%)→ dedup(exact 3,743 / near 1,767)→ BPE 32K、val 1% | 06 | `scripts/phase06_data.py`、`data/processed/v1_0/` |
+| 日本語 Wikipedia(20231101.ja 全体 1.4GB、v1.0 用) | https://huggingface.co/datasets/wikimedia/wikipedia | CC BY-SA 4.0 / GFDL (Wikipedia) | 2026-09-04 | 123,642 文書 / 1.4GB / 332M tokens | clean(採用 99.5%)→ dedup(near 1)→ BPE 32K、val 1% | 06 | `scripts/phase06_data.py`、`data/processed/v1_0/` |
 
 ## 合成データの記録
 

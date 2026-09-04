@@ -48,6 +48,7 @@ class TrainConfig:
         0.0  # 0 なら無効。長時間学習では 30 分ごとなどに時間ベースでも保存する
     )
     keep_last_checkpoints: int = 2
+    sampling: str = "random"  # "random"(復元抽出、Phase 5)| "epoch"(重複なく 1 周ずつ、Phase 6)
     seed: int = 0
 
     @property
