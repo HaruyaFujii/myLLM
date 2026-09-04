@@ -53,7 +53,7 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 
 ## 完了条件
 
-- [ ] `make eval` が 1 コマンドで Markdown レポートを生成する。
+- [x] `make eval` が 1 コマンドで Markdown レポートを生成する。
 - [ ] MyLLM v1.0 vs Qwen3.5-0.8B / 2B の勝率とレーティングが数値で出ている。
 - [x] Judge のキャッシュと位置スワップがテストで保証されている。
 - [ ] 評価結果と考察が notes にある。
@@ -68,3 +68,4 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 - 2026-09-04:初版。
 - 2026-09-04:先行実装(Phase 6 の学習待ちの間)。Judge は `ChatBackend`(Ollama / Claude)と `LLMJudge`(プロンプト組立と JSON 解釈)に分離。Ollama は任意の続きの log 確率を返さないため、比較対象モデルの多肢選択は記号を生成させる方式(`format_mc_prompt`)。テストは `tests/test_judge_rating.py`、`tests/test_evaluation.py` に統合。プローブタスクの問題作成(`scripts/phase07_make_tasks.py`)は sonnet に委任中。Ollama 導入・Qwen 取得・Claude 課金はユーザー確認後。
 - 2026-09-05:Ollama 導入(承認済み、モデルは `data/.ollama`)。プローブタスク 450 問を作成し v0.1 を評価(事実 51% / 文法 49% / コード 20% / 算術 5%、Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)。Judge のペア比較は 27B がメモリを食うため学習の合間に実行。
+- 2026-09-05:v0.2 を評価(プローブ 59 / 62 / 22 / 0%、Judge 勝率 vs 0.8B 2%、vs 2B 1%)。生成方式の多肢選択は答えの形式崩れで採点不能になる弱点あり(Qwen 2B の日本語文法 54%)。完了条件の残りは v1.0 の評価と考察。

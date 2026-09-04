@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-05 07:30 JST(v0.2 完了。評価中。次は v1.0 起動)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-05 08:30 JST(v1.0 学習中。約 2.5〜3 日、完了見込み 2026-09-07〜08)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -28,32 +28,27 @@
 
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
-| v0.2 学習 | **完了**(val 英 3.662 / 日 3.458、6h42m) | `experiments/20260905_v0_2/`(checkpoints/final) |
-| **v0.2 評価**(perplexity + タスク + 27B Judge) | `tail -5 .tmp/eval_v0_2.log`(`EVAL EXIT 0` で完了) | `experiments/20260905_v0_2/eval/<日時>/report.md` |
+| v0.2 | **完了・評価済み**(val 英 3.662 / 日 3.458、Judge 勝率 vs 0.8B 2%) | `experiments/20260905_v0_2/`(checkpoints/final、eval/) |
+| **v1.0 学習**(base 100.7M、1.5B tok、22,888 step、2026-09-05 08:25 JST 開始) | `pgrep -fl "train.py --config configs/train/v1_0"`、`tail -3 .tmp/train_v1_0.log`、`python3 -c "import json;print(json.loads(open('experiments/20260905_v1_0/metrics.jsonl').readlines()[-1]))"` | `experiments/20260905_v1_0/`(checkpoints/latest は 1000 step または 30 分ごと) |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull(0.8b 済、2b / 27b 進行中の可能性) | `ollama list`、`tail -2 .tmp/ollama_pull.log` | 足りなければ `ollama pull qwen3.5:2b` / `ollama pull qwen3.8:27b` |
 
 学習が止まっていたら(プロセスがない・ログに Traceback):
 ```
-(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/v0_2.yaml --resume experiments/20260905_v0_2 > .tmp/train_v0_2.log 2>&1 < /dev/null &)
+(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/v1_0.yaml --resume experiments/20260905_v1_0 > .tmp/train_v1_0.log 2>&1 < /dev/null &)
 ```
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
-## 3. v0.2 が終わったらやること(順番どおり)
+## 3. v1.0 が終わったらやること(v0.2 では 1〜3 を実施済み。同じ手順)
 
-1. 結果確認:`grep "final eval" .tmp/train_v0_2.log`、`uv run python scripts/plot_metrics.py experiments/20260905_v0_2`、生成 `uv run python scripts/generate.py --run experiments/20260905_v0_2 --prompt "Once upon a time" --prompt "東京は日本の"`。
+1. 結果確認:`grep "final eval" .tmp/train_v1_0.log`、`uv run python scripts/plot_metrics.py experiments/20260905_v1_0`、生成 `uv run python scripts/generate.py --run experiments/20260905_v1_0 --prompt "The history of the printing press begins with" --prompt "東京は日本の"`。
 2. 評価(学習が止まっている間に Judge を回す唯一の窓):
    ```
-   uv run python scripts/eval.py --run experiments/20260905_v0_2 --compare qwen3.5:0.8b --compare qwen3.5:2b --judge ollama
+   uv run python scripts/eval.py --run experiments/20260905_v1_0 --compare qwen3.5:0.8b --compare qwen3.5:2b --judge ollama   # 実行前に Ollama のモデルを keep_alive:0 で降ろす必要はない(学習が止まっていれば空いている)
    ```
-   `--judge ollama` は `qwen3.8:27b`(pull 済みが前提、約 18GB)で 50 プロンプト × 2 モデル × 位置スワップ 2 回 = 200 回の判定。30〜60 分。結果は `experiments/20260905_v0_2/eval/<日時>/report.md`。
-3. `notes/phase06_pretraining.md` §1 の「学習(v0.2 / v1.0)」に val loss・ppl・生成例・時間を記入。`plans/plan_06.md` の変更履歴に追記。コミット・push。
-4. **v1.0 を開始**(承認済み。base 100.7M、1.5B tok、22,888 step、約 2.5〜3 日):
-   ```
-   (PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/v1_0.yaml > .tmp/train_v1_0.log 2>&1 < /dev/null &)
-   ```
-   起動後 1〜2 分でログに `step 20/22888 ... tok/s` が出ること、`tokens_per_sec` が 6,500 以上であることを確認(それ以下ならメモリのスワップを疑い、`mx.get_peak_memory` を確認。batch 8 × 累積 8 が既定)。
-   Monitor ツールで `tail -F .tmp/train_v1_0.log | grep -E --line-buffered "final eval|Traceback|Error|中断|Killed|nan"` を persistent で張る(`eval:` を含めると 500 step ごとに起きて無駄)。
+   `--judge ollama` は `qwen3.8:27b`(pull 済み、17GB)で 200 回の判定、約 40 分。結果は `experiments/20260905_v1_0/eval/<日時>/report.md`。**学習中は 27B を動かさない**(メモリ)。評価の前後で `curl -s localhost:11434/api/generate -d '{"model":"qwen3.8:27b","keep_alive":0}'` で降ろす。
+3. `notes/phase06_pretraining.md` §1 の「v1.0」と `notes/phase07_evaluation.md` §1 の表に記入。`plans/plan_06.md` の完了条件をチェック、`plans/plan_07.md` の完了条件(v1.0 vs Qwen の勝率)をチェックし両 Phase を完了に。`plans/README.md` 更新。コミット・push。
+4. (v1.0 は 2026-09-05 08:25 JST に起動済み。再起動が要る場合は §2 の `--resume` コマンド。)
 5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
 6. v1.0 完了後:上の 1〜3 と同じ手順で評価・記録・コミット。`plans/plan_06.md` の完了条件をチェックし `plans/README.md` を更新。Phase 7 の完了条件(v1.0 vs Qwen の勝率)を満たして Phase 7 を完了にし、Phase 8 へ。
 

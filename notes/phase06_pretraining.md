@@ -34,7 +34,7 @@ FineWeb-Edu は配布元で品質分類器と重複除去を通っているの�
 - 日本語の loss が英語より低いのは、Wikipedia が FineWeb-Edu(雑多な Web 文)より予測しやすい文体だから。v0.1(TinyStories 1.77 / Wikipedia 4.95)と数字を直接比べてはいけない:データが違う。
 - 終盤も下がり続けており、400M トークン(パラメータの 10 倍、Chinchilla 目安 20 倍の半分)ではまだ収束していない。v1.0 は 1.5B トークン(15 倍)。
 - 生成(T=0.8):英語は話題に沿った語彙(printing press → newspaper、photosynthesis → plants / food / energy)で文法も整うが、内容はつながらない。日本語は Wikipedia 風の文体を保つが意味は通らない。40M・400M トークンの限界で、v0.1 の TinyStories(語彙が小さく文が単純)で見えた「一貫した物語」は、Web 文書では同じ規模では出ない。
-- 評価(Phase 7 のプローブ・Judge)は完了後に §1 と `notes/phase07_evaluation.md` に追記。
+- 評価(Phase 7):プローブ 事実 59% / 日本語文法 62% / コード 22% / 算術 0%(v0.1 は 51 / 49 / 20 / 5)。27B Judge のペア比較は Qwen3.5-0.8B に 2%、2B に 1% の勝率。詳細は `notes/phase07_evaluation.md` §1。
 
 v1.0:(開始後に記入)
 
