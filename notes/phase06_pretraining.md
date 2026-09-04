@@ -1,0 +1,89 @@
+# Phase 06 — Pre-training パイプラインと v0.2 / v1.0
+
+作成日:2026-09-04(進行中)。コードは `myllm/data/{hf_corpus,pretrain_corpus,clean,dedup,tokenize,dataset}.py`、`scripts/{phase06_data,train,plot_metrics}.py`。
+
+## 1. 結果サマリ
+
+### データ(2026-09-04 のパイプライン実行)
+
+| 段階 | 英語 FineWeb-Edu | 日本語 Wikipedia |
+|---|---|---|
+| download | 5.0GB、1,050,956 文書(約 5MB/s、17 分) | 1.4GB、123,642 文書 |
+| clean | 1,045,411 採用(99.5%)。除外:bullets 0.3%、long_line 0.2%、symbols / too_long 各 0.02% | 123,070 採用(99.5%)。除外:duplicate_lines 0.2%、digits 0.1%、symbols 0.1% |
+| dedup | (記入) | (記入) |
+| tokenize | (記入) | (記入) |
+
+FineWeb-Edu は配布元で品質分類器と重複除去を通っているので、自作フィルタで落ちるのは箇条書きだけの文書と改行のない長い行(表・コードの残骸)がほとんど。Wikipedia は「同じ行の繰り返し」(一覧記事のテンプレート)と数字ばかりの記事(年表・統計)が主な除外理由。どちらも除外率 0.5% で、**フィルタは「まともなコーパスでは静か」であるべき**という確認になった。閾値の厳しさを試すのは、もっと雑な Web データ(Common Crawl 生)を使うときの話。
+
+### 学習(v0.2 / v1.0)
+
+(学習完了後に記入。開始はユーザー確認後)
+
+## 2. データパイプライン
+
+```
+HF Hub(streaming) → raw JSONL → clean → dedup → tokenize(uint16 .bin) → EpochTokenDataset
+```
+
+| 段階 | 実装 | 目的 |
+|---|---|---|
+| download | `hf_corpus.download_specs` | 目標バイト数に達するまで先頭から読む。全量は読まない |
+| clean | `clean.py` | ゴミ文書を落とす(§3) |
+| dedup | `dedup.py` | 完全一致(SHA-1)と近似重複(MinHash + LSH)を落とす(§4) |
+| tokenize | `tokenize.py` | HF ブリッジで符号化し、文書境界に `<|endoftext|>`、文書単位で 1% を val に |
+| dataset | `EpochTokenDataset` | 重複なく 1 周ずつ(§5) |
+
+データ源:英語 FineWeb-Edu(sample-10BT の先頭 5GB ≈ 1.2B トークン)、日本語 Wikipedia(20231101.ja、1.4GB ≈ 300M トークン)。混合比 0.8 : 0.2。
+
+## 3. クリーニング規則(`clean.py`)
+
+FineWeb / Gopher / C4 で使われている規則の簡略版。各規則が何を落とすか:
+
+| 規則 | 落とすもの |
+|---|---|
+| too_short / too_long | ナビゲーションの断片、ログやデータのダンプ |
+| long_line | 改行のない巨大な 1 行(ミニファイされたコードなど) |
+| duplicate_lines | 同じ行の繰り返し(メニュー、テンプレート) |
+| bullets | ほぼ全行が箇条書き記号で始まる(リンク一覧) |
+| symbols / digits / low_alpha | 記号・数字ばかり(表、座標、ID の列挙) |
+| short_words / long_words(英のみ) | 平均語長が極端(記号の羅列、URL・ハッシュの列挙) |
+| boilerplate | cookie・利用規約・著作権表記などの定型文が複数回 |
+
+日本語は句読点・括弧が多く空白がないので、`low_alpha` と `symbols` の閾値を緩める(`JA_CONFIG`)。除外理由ごとの件数を集計して閾値を見直す(結果は §1 に記入)。
+
+## 4. 重複除去(`dedup.py`)
+
+**なぜ**:Web には同じ文章のコピーが大量にある。重複を学ぶと丸暗記と実効データ量の減少が起きる。
+
+**MinHash**(Broder 1997):文書を 5-gram の集合 S とみなす。ハッシュ関数 h をランダムに選ぶと、min_{s∈S} h(s) が 2 文書で一致する確率は Jaccard 類似度 |A∩B|/|A∪B| に等しい。k = 128 個のハッシュで min を取り、一致した割合が Jaccard の推定値になる(`test_minhash_estimates_jaccard`:真値 0.333 に対し推定 ±0.08)。
+
+**LSH(banding)**:128 個の署名を 16 バンド × 8 行に分け、どれかのバンドが完全一致した文書対だけを候補にする。候補になる確率は 1 − (1 − J^8)^16 で、J = 0.9 なら 0.99、J = 0.3 なら 0.001。全対比較 O(N²) がバケット参照 O(N) になる。候補には署名の一致率で Jaccard を推定し、0.8 以上なら近似重複とする(2 段階にして偽陽性を抑える)。
+
+日本語は空白で区切れないので、単語 5-gram ではなく文字 5-gram を使う(`shingles` が自動で切り替える)。
+
+## 5. エポック管理(`EpochTokenDataset`)
+
+Phase 5 の `TokenDataset` は復元抽出(ランダムな開始位置)。1 エポック分を引いても、ユニークな窓の約 63%(1 − 1/e)しか見ない。データ量が学習トークン数と同程度の Phase 6 ではもったいないので、各ソースを重複しない窓に切り、エポックごとにシャッフルして順に使う。
+
+- ソースごとに独立したカーソルとエポック番号。バッチ内のソース選択は重み(0.8 : 0.2)。日本語(300M)は英語(1.2B)より先に 2 周目に入る。
+- エポックが変わるたびに窓の切り出し開始位置をずらす(毎エポック同じ境界にならないように)。
+- 順序は (seed, ソース, エポック) から決定的に再生成するので、保存する状態はエポックとカーソルだけ。中断・再開しても続きから読める(`test_epoch_dataset_mixing_and_resume`)。
+
+## 6. 長時間学習の運用
+
+- checkpoint はステップ数(1000)と時間(30 分)の両方で保存。最新 3 つを残す。
+- Ctrl-C / SIGTERM で現在のステップを終えてから保存して終了。`--resume` で optimizer 状態・データの位置・乱数まで復元し、中断なしと同じ軌道になる(`test_resume_reproduces_uninterrupted_run`)。
+- 実行:`caffeinate -i uv run python scripts/train.py --config configs/train/v1_0.yaml`(スリープ抑止)。tmux 内で動かすとターミナルを閉じても続く。
+- 監視:`uv run python scripts/plot_metrics.py experiments/<run>` で loss / lr / 勾配ノルム / tok/s の図。
+
+## 7. 実験
+
+(記入)
+
+## 8. ハマった点
+
+(記入)
+
+## 9. 次の Phase へ
+
+(記入)
