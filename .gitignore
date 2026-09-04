@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 環境変数・秘密情報
+.env
+
+# データ(README.md 以外は git 管理外)
+data/*
+!data/README.md
+
+# 実験の checkpoint と大きな成果物
+experiments/**/checkpoints/
+experiments/**/samples/*.bin
+*.safetensors
+*.npz
+
+# macOS
+.DS_Store

@@ -1,0 +1,75 @@
+# MyLLM 計画一覧と進捗ボード
+
+作成日:2026-09-04
+現在地:**Phase 0 完了、Phase 1 未着手**。「MyLLM Phase 1 を開始」で `plan_01.md` から始める。
+
+## Phase 一覧
+
+| Phase | 名前 | 主な成果物 | 状態 | 完了日 |
+|---|---|---|---|---|
+| [00](plan_00.md) | 開発環境 | uv プロジェクト、Makefile、骨格ディレクトリ、ハードウェア実測 | 完了 | 2026-09-04 |
+| [01](plan_01.md) | ニューラルネットの基礎 | スカラー autograd、MLP を autograd / torch / mlx の 3 実装で学習 | 未着手 | — |
+| [02](plan_02.md) | 文字レベル言語モデル | bigram → MLP LM、自作 softmax / cross-entropy、サンプリング | 未着手 | — |
+| [03](plan_03.md) | Tokenizer | byte-level BPE 自作、32K 語彙、日英圧縮率 | 未着手 | — |
+| [04](plan_04.md) | Transformer | GPT-2 型 → Llama/Qwen 型、torch と mlx の両実装とパリティテスト | 未着手 | — |
+| [05](plan_05.md) | MyLLM v0.1 | MLX 学習ループ、10M モデル学習、KV Cache 付き生成 | 未着手 | — |
+| [06](plan_06.md) | Pre-training パイプライン | データ処理、v0.2(30M)→ v1.0(125M)学習 | 未着手 | — |
+| [07](plan_07.md) | 評価 | perplexity、プローブタスク、Judge 基盤、対 Qwen 比較 | 未着手 | — |
+| [08](plan_08.md) | Instruction Tuning | チャットテンプレート、SFT、v1.0-Chat | 未着手 | — |
+| [09](plan_09.md) | 選好学習(RLAIF) | Constitution、AI 選好ラベル、DPO 自作 | 未着手 | — |
+| [10](plan_10.md) | Reasoning | 検証可能タスク、CoT 蒸留、GRPO 自作 | 未着手 | — |
+| [11](plan_11.md) | 自分だけのレシピ | アブレーション、簡易スケーリング則、MyArchitecture | 未着手 | — |
+| [12](plan_12.md) | 拡張性 | OpenAI 互換サーバ、tool calling、RAG、量子化、アダプタ Interface | 未着手 | — |
+
+状態は 未着手 / 進行中 / 完了 の 3 値。完了時は各 plan の「完了条件」をすべてチェックしてから更新する。
+
+## 依存関係
+
+```
+00 環境
+ └→ 01 NN基礎 ──→ 02 文字LM ──→ 03 Tokenizer ──→ 04 Transformer(torch→mlx)
+                                                        │
+                                                        ↓
+                                                  05 MyLLM v0.1(MLX)
+                                                        │
+                                                        ↓
+                                                  06 Pre-training v1.0
+                                                        │
+                                                        ↓
+                                                  07 評価 + Judge 基盤 ←── Ollama / Qwen 導入
+                                                        │
+                                                        ↓
+                                                  08 SFT(v1.0-Chat)
+                                                        │
+                                                        ↓
+                                                  09 選好学習(DPO / RLAIF)
+                                                        │
+                                                        ↓
+                                                  10 Reasoning(GRPO / RLVR)
+                                                        │
+                                          ┌─────────────┴─────────────┐
+                                          ↓                           ↓
+                                  11 自分だけのレシピ           12 拡張性
+                                  (06 に戻って再学習可)
+```
+
+- 07 の Judge 基盤は 09・10 の報酬・ラベルにも使う。
+- 11 の結果で v1.0 のレシピを変える場合は 06 → 08 → 09 → 10 を再実行する。
+- 12 は 08 以降なら並行して始められる(サーバ・量子化は base モデルでも動く)。
+
+## 全体のモデルロードマップ
+
+| バージョン | パラメータ | 学習トークン | Phase | 役割 |
+|---|---|---|---|---|
+| v0.1 | 約 10M | 50M〜100M | 05 | 自作 Transformer が言語を学ぶことの確認 |
+| v0.2 | 約 30M | 300M〜500M | 06 | パイプラインと評価の確立 |
+| v1.0 | 約 125M | 1B〜2B | 06 | 本番ベース。08〜10 の土台 |
+| v1.0-Chat | 同 | +SFT | 08 | チャットモデル |
+| v1.0-DPO | 同 | +選好学習 | 09 | 性格・方針を持ったモデル |
+| v1.0-R | 同 | +Reasoning | 10 | 思考してから答えるモデル |
+| v1.5(任意) | 約 300M | 3B〜5B | 06/11 | 余力があれば |
+
+## 変更履歴
+
+- 2026-09-04:初版作成。
+- 2026-09-04:Phase 0 完了。実測値は `notes/phase00_env.md`。

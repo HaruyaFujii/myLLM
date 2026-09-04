@@ -1,0 +1,59 @@
+# data/ — データセットの記録
+
+## 注意
+
+このディレクトリ配下の **README.md 以外のすべてのファイルは git 管理外**(`.gitignore` で除外)です。
+
+生データ・トークン化済みデータ・学習済み Tokenizer は、いずれも再取得・再生成できるようにスクリプト化されています。必要に応じて `scripts/` の下のダウンロード・前処理スクリプトを実行して復元してください。
+
+## サブディレクトリ
+
+### `raw/`
+
+**ダウンロードした生データ**をそのまま保管します。
+
+- 形式：テキスト、CSV、JSON など様々
+- 例：`raw/char/tinyshakespeare.txt`、`raw/fineweb_edu/*.parquet`
+- 管理：git 外。各 Phase のスクリプト(`scripts/phase02_data.py`、`myllm/data/download.py` など)で再取得可能
+
+### `processed/`
+
+**クリーニング・重複除去・トークン化済みのデータセット**を保管します。
+
+- 形式：JSONL(テキスト・会話・選好データ)、uint16 の `.bin`(トークン ID の memmap)
+- 例：`processed/tinystories/train.bin`、`processed/preference/dpo_v1.jsonl`
+- 管理：git 外。`myllm/data/{clean,dedup,tokenize}.py` で再生成可能
+
+### `tokenizer/`
+
+**学習済み Tokenizer**(語彙とマージ規則)を 1 つの JSON で保管します。
+
+- 形式：JSON(vocab と merges を含む自作形式。Phase 3 で定義)
+- 例：`tokenizer/myllm-32k.json`
+- 管理：git 外。`scripts/phase03_train_tokenizer.py` で再学習可能
+
+## 記録テンプレート
+
+新しいデータセットを追加するたびに、以下の表に 1 行追加してください。スクリプト実行後、サイズ・取得日などを記入します。
+
+| データセット名 | 出典 URL | ライセンス | 取得日 | サイズ(文書数・トークン数) | 前処理 | 使用 Phase | 備考 |
+|---|---|---|---|---|---|---|---|
+| TinyShakespeare | https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt | パブリックドメイン(Shakespeare 作品) | (記入) | (記入) | 文字語彙化のみ | 02 | 文字レベル LM 用の小規模テキスト |
+
+## 合成データの記録
+
+Qwen・Claude・その他の LLM で生成したデータセットについては、以下の表に記録してください。生成元モデル・バージョン・生成プロンプト・生成日・フィルタ条件(Judge のスコア閾値など)は必須です。
+
+| データセット名 | 生成元モデル | プロンプトのパス | 生成日 | 件数 | フィルタ条件 | 使用 Phase | 備考 |
+|---|---|---|---|---|---|---|---|
+| (例) sft_synth_ja_v1 | Qwen3.8-27B(Ollama) | `scripts/phase08_synth.py` 内のプロンプト | 2026-XX-XX | 5,000 | Judge score >= 7/10 | 08 | 日本語 SFT の合成データ |
+
+## 使わないデータ
+
+以下のようなデータセットは**使用しません**：
+
+- **申請制・利用契約が必要**なデータセット(例：ichikara-instruction)
+- **再配布が禁止**されているデータセット
+- **個人情報・著作権**の扱いが不明なデータセット
+
+必要なデータは、ライセンスと配布条件を確認した上で明示的に許可されたもののみを使用します。

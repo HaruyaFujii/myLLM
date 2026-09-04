@@ -1,0 +1,67 @@
+# Phase 09 — 選好学習(RLAIF / Constitutional AI)
+
+## 目的
+
+「どういう回答を良い回答とするか」を Constitution(原則集)として自分で書き、AI フィードバック(Qwen Judge)で選好ラベルを作り、DPO を自作して MyLLM v1.0-DPO を作る。ここで「自分の AI の性格」を作る。
+
+## なぜ今これをやるか
+
+ユーザーが最も興味を持っている部分。Anthropic の Constitutional AI / RLAIF を小規模に再現し、原則 → ラベル → 学習 → 評価の一巡を自分の手で回す。Phase 7 の Judge 基盤があるので、ラベル付けは無料・無制限で回せる。
+
+## 理論キーワードと読むもの
+
+- RLHF(Christiano et al. 2017、Ouyang et al. 2022)、報酬モデルと Bradley-Terry。
+- Constitutional AI(Bai et al. 2022):critique → revision による SFT データ改善と、原則に基づく AI 選好ラベル(RLAIF)。
+- RLAIF(Lee et al. 2023)、AI ラベルと人手ラベルの一致率。
+- DPO(Rafailov et al. 2023):報酬モデルなしで選好を直接最適化。損失の導出、β の意味、暗黙報酬。
+- RLOO(Ahmadian et al. 2024)などの軽量 RL(任意)。
+- 報酬ハッキング、長さバイアス、KL 制約。
+- 読むもの:Bai et al. 2022 §1〜4、Rafailov et al. 2023 §4、Lee et al. 2023 §3。
+
+## 実装タスク
+
+- [ ] `configs/constitution.yaml`:原則を 10〜15 個、日英で書く。例:「正確でない場合は分からないと言う」「日本語の質問には日本語で答える」「簡潔さを優先し、求められたら詳しく」「有害な要求は断り、代替を示す」。各原則に critique 用と比較用の質問文を付ける。
+- [ ] `myllm/posttrain/constitution.py`:YAML を読み、Judge 用プロンプト(critique / revise / compare)を生成。
+- [ ] `myllm/posttrain/sample.py`:v1.0-Chat から各プロンプトに N=4 サンプル(temperature 0.8)を生成。プロンプトは Phase 8 の held-out と Qwen で生成した多様な指示 5K 件。
+- [ ] `scripts/phase09_label.py`:Qwen Judge で、原則を根拠にペア比較(位置スワップ付き)。`(prompt, chosen, rejected)` の選好データ 10K〜20K 件。ラベル理由も保存。
+- [ ] `scripts/phase09_cai_sft.py`(任意):critique → revision で SFT データを改善し、SFT を 1 回追加する(CAI の第 1 段階)。
+- [ ] `myllm/posttrain/dpo.py`:DPO loss を自作。参照モデル(v1.0-Chat、凍結)の log-prob を事前計算してキャッシュ。β、暗黙報酬マージン、chosen / rejected の log-prob 推移をログ。
+- [ ] `configs/train/dpo_v1_0.yaml`(β 0.1、lr 5e-7〜5e-6、epoch 1〜2)。
+- [ ] `myllm/posttrain/reward_model.py`(任意):MyLLM に線形ヘッドを付けた Bradley-Terry 報酬モデル。RLOO へ発展させる場合の土台。
+- [ ] `tests/test_dpo.py`:DPO loss の勾配方向(chosen の確率が上がり rejected が下がる)、参照モデル一致時に loss = ln 2。
+- [ ] `notes/phase09_preference.md`:Constitution の設計意図、AI ラベルの一致率(Qwen vs Claude、任意)、DPO の式と挙動、勝率の変化、観察された報酬ハッキング(長くなる等)。
+
+## 実行と確認
+
+```
+uv run python -m myllm.posttrain.sample --run experiments/<日付>_sft_v1_0 --n 4
+uv run python scripts/phase09_label.py --judge ollama --constitution configs/constitution.yaml
+uv run python scripts/train.py --config configs/train/dpo_v1_0.yaml
+uv run python scripts/eval.py --run experiments/<日付>_dpo_v1_0 --judge claude   # 任意。キーがなければ ollama
+uv run pytest tests/test_dpo.py -v
+```
+
+期待:DPO 後の勝率(vs v1.0-Chat)が 55〜70%。**学習ラベルは Qwen、評価は Claude(任意)または別プロンプトの Qwen** で行い、同一 Judge による自己バイアスを避ける。暗黙報酬マージンが学習中に単調増加する。
+
+## 実験
+
+- β を 0.05 / 0.1 / 0.5 で比較し、参照モデルからの乖離と勝率の関係を見る。
+- 原則を 1 つ削除・追加して再ラベルし、モデルの挙動がどう変わるかを見る(「性格」を作る実験)。
+- 応答長の分布が DPO 前後でどう変わるかを見る(長さバイアス)。
+- AI ラベルの一部(100 件)を自分で人手ラベルし、Qwen Judge との一致率を測る。
+
+## 完了条件
+
+- [ ] `configs/constitution.yaml` が書かれ、ラベル付けに使われている。
+- [ ] 選好データ 10K 件以上が `data/processed/preference/` にある(生成元・Judge・理由付き)。
+- [ ] v1.0-DPO の勝率が v1.0-Chat より改善し、`report.py` に記録されている。
+- [ ] `tests/test_dpo.py` が通る。
+
+## 次の Phase への引き継ぎ
+
+- v1.0-DPO を Phase 10 の Reasoning SFT / GRPO の初期値にする。
+- 選好ラベル・報酬モデルの仕組みを Phase 10 の補助報酬に流用する。
+
+## 変更履歴
+
+- 2026-09-04:初版。

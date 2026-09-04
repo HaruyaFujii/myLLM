@@ -1,0 +1,23 @@
+bench:
+  matmul_n: 4096
+  matmul_iters: 20
+  copy_bytes: 1073741824
+  copy_iters: 10
+  vocab_size: 32000
+  d_model: 512
+  n_layers: 4
+  n_heads: 8
+  seq_len: 512
+  batch_size: 16
+  train_steps: 20
+  warmup_steps: 3
+  learning_rate: 0.0001
+hardware:
+  chip: Apple M1 Max
+  total_memory_gb: 32.0
+  cpu_count: 10
+  platform: Darwin 25.5.0 arm64
+seed: 0
+frameworks:
+- torch
+- mlx

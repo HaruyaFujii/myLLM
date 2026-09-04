@@ -1,0 +1,68 @@
+# Phase 07 — 評価
+
+## 目的
+
+MyLLM の成長を数字で追える評価基盤を作る。ドメイン別 perplexity、自作プローブタスク、LLM-as-judge の 3 層で評価し、同規模の Qwen3.5-0.8B / 2B と比較する。Judge 基盤は Phase 9・10 のラベル付け・報酬にも使う。
+
+## なぜ今これをやるか
+
+「なんとなく賢くなった」を排除する。SFT・DPO・GRPO の効果は Judge なしでは測れないため、post-training に入る前に評価を固める。ここで初めて Ollama と Qwen を導入する。
+
+## 理論キーワードと読むもの
+
+- perplexity の定義と限界、ドメイン別・言語別評価。
+- 尤度ベースの多肢選択評価(選択肢の log-prob 比較)、exact match、正規化。
+- LLM-as-judge(Zheng et al. 2023「Judging LLM-as-a-Judge with MT-Bench」)、位置バイアス、冗長性バイアス、自己選好バイアス。
+- ペア比較の集約:勝率、Bradley-Terry、Elo。
+- 読むもの:Zheng et al. 2023 §3、lm-evaluation-harness の README、Bradley-Terry モデルの解説。
+
+## 実装タスク
+
+- [ ] Ollama を導入(`brew install ollama`)。`qwen3.8:27b`(Judge)、`qwen3.5:0.8b` と `qwen3.5:2b`(同規模比較)を pull。タグ名は導入時に `ollama.com/library` で確認。
+- [ ] `myllm/evaluation/perplexity.py`:held-out を EN / JA / コード(小量)で分け、perplexity と bits/byte を出す。
+- [ ] `myllm/evaluation/tasks/`:JSONL 形式のプローブタスクとスコアラ。`en_facts`(常識・事実 100 問、多肢選択)、`ja_grammar`(助詞・活用の穴埋め 100 問)、`arithmetic`(1〜3 桁の加減乗 200 問、exact match)、`code_completion`(Python 1 行補完 50 問)。日英で用意。
+- [ ] `myllm/evaluation/runner.py`:MyLLM(MLX)と Ollama モデルを同じタスクで走らせる抽象化(`LanguageModel` Protocol:`logprobs`、`generate`)。
+- [ ] `myllm/evaluation/judge/base.py`:`Judge` Protocol。`compare(prompt, a, b) -> Preference`、`score(prompt, response, rubric) -> Score`、`critique_revise(prompt, response, principles) -> Revised`。
+- [ ] `myllm/evaluation/judge/ollama.py`:Ollama の OpenAI 互換エンドポイント経由。構造化出力(JSON)を要求し、パースに失敗したら再試行。
+- [ ] `myllm/evaluation/judge/claude.py`:`anthropic` SDK。実装前に `claude-api` スキルを読む。`ANTHROPIC_API_KEY` 未設定なら明示的に無効化。
+- [ ] `myllm/evaluation/judge/cache.py`:sqlite。キーは(judge 名、モデル、プロンプト、a、b、ルーブリック)のハッシュ。
+- [ ] `myllm/evaluation/judge/debias.py`:位置スワップ 2 回問い合わせ、不一致は引き分け、多数決(n 回サンプル)。
+- [ ] `myllm/evaluation/rating.py`:Bradley-Terry / Elo で複数モデルのレーティングを計算。
+- [ ] `myllm/evaluation/report.py`:perplexity・タスク正答率・Judge 勝率・レーティングを 1 枚の Markdown レポートに。
+- [ ] `scripts/eval.py`(`make eval RUN=...`)。
+- [ ] `configs/eval/default.yaml`:タスク一覧、比較対象、Judge 設定。
+- [ ] `tests/test_judge.py`:モック Judge で位置スワップとキャッシュの動作。`tests/test_tasks.py`:スコアラの正しさ。
+- [ ] `notes/phase07_evaluation.md`:3 層評価の設計理由、Judge のバイアスと対策、v1.0 vs Qwen3.5-0.8B の初回比較と考察(「なぜ差があるか」)。
+
+## 実行と確認
+
+```
+brew install ollama && ollama serve &
+ollama pull qwen3.8:27b && ollama pull qwen3.5:0.8b
+uv run python scripts/eval.py --run experiments/<日付>_v1_0 --config configs/eval/default.yaml
+uv run pytest tests/test_judge.py tests/test_tasks.py -v
+```
+
+期待:v1.0(base)の勝率は Qwen3.5-0.8B に対して低い(数 % 〜 20% 程度)。差の要因を perplexity・タスク別正答率から分析できる状態になる。
+
+## 実験
+
+- 同じペアを Qwen Judge と Claude Judge(任意)で判定し、一致率を測る。
+- 位置スワップなしで判定し、位置バイアスの大きさを数値化する。
+- 応答の長さと Judge 勝率の相関を見る(冗長性バイアス)。
+
+## 完了条件
+
+- [ ] `make eval` が 1 コマンドで Markdown レポートを生成する。
+- [ ] MyLLM v1.0 vs Qwen3.5-0.8B / 2B の勝率とレーティングが数値で出ている。
+- [ ] Judge のキャッシュと位置スワップがテストで保証されている。
+- [ ] 評価結果と考察が notes にある。
+
+## 次の Phase への引き継ぎ
+
+- `Judge` を Phase 8 のデータフィルタ、Phase 9 の選好ラベル、Phase 10 の補助報酬に使う。
+- `report.py` を各バージョン(Chat / DPO / R)で再実行し、成長を追う。
+
+## 変更履歴
+
+- 2026-09-04:初版。

@@ -1,0 +1,68 @@
+# Phase 10 — Reasoning
+
+## 目的
+
+「問題 → 思考 → 検証 → 回答」を学習させる。検証可能なタスク(算術・カウント・簡単な論理)を自作生成し、Qwen の思考過程を蒸留した reasoning SFT から始め、GRPO を自作して検証可能報酬(RLVR)で学習する。MyLLM v1.0-R を作る。
+
+## なぜ今これをやるか
+
+post-training の最終段階。小型モデルで RL がどう振る舞うか(報酬曲線、応答長の変化、形式の獲得)を自分の目で見る。巨大な RL は不要で、報酬が自動計算できるタスクから始める。
+
+## 理論キーワードと読むもの
+
+- Chain-of-Thought(Wei et al. 2022)、STaR(Zelikman et al. 2022)。
+- 蒸留による reasoning SFT(DeepSeek-R1 の蒸留、s1 の少量高品質データ)。
+- GRPO(Shao et al. 2024「DeepSeekMath」§4):グループ内の相対アドバンテージ、clipped 目的関数、KL ペナルティ。Dr. GRPO の長さバイアス補正。
+- RLVR(Tulu 3):検証可能報酬、形式報酬。
+- 報酬ハッキング、応答長の暴走、エントロピー崩壊。
+- 読むもの:DeepSeekMath 論文 §4、DeepSeek-R1 論文 §2、Tulu 3 論文の RLVR 節、Wei et al. 2022。
+
+## 実装タスク
+
+- [ ] `myllm/posttrain/tasks/`:検証可能タスク生成器。`arithmetic`(1〜3 桁の加減乗、桁上がり)、`counting`(文字数・単語数・特定文字の出現回数)、`sorting`(数列・単語の並べ替え)、`logic`(三段論法・真偽表のテンプレート)。日英両方。各タスクに `verify(answer) -> bool`。
+- [ ] `myllm/posttrain/format.py`:`<|think|>...<|/think|>` に思考、その後に最終回答という形式。形式チェッカと最終回答の抽出。
+- [ ] `scripts/phase10_distill.py`:Qwen3.8-27B(thinking 有効)に各タスク 2K 問を解かせ、正答したものだけ思考過程と回答を保存(rejection sampling)。日英で計 8K 件目標。
+- [ ] `configs/train/rsft_v1_0.yaml`:reasoning SFT(v1.0-DPO 初期値、Phase 8 の SFT データ 20% を混ぜて忘却防止)。
+- [ ] `myllm/posttrain/rewards.py`:`correctness`(verify)、`format`(タグの整合)、`length_penalty`(任意)、`judge_reward`(Phase 7 の Judge。開放的な問題向け、補助)。合成関数。
+- [ ] `myllm/posttrain/grpo.py`:GRPO を自作。グループサイズ G=8、アドバンテージ = (r − mean) / std、clipped ratio、KL(参照 = reasoning SFT モデル)、生成と学習の分離、`mx.eval` の位置に注意。
+- [ ] `configs/train/grpo_v1_0.yaml`(lr 1e-6、G 8、batch 16 問、KL 係数 0.01〜0.04、最大生成長 512)。
+- [ ] `scripts/eval.py` に reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率を追加。
+- [ ] `tests/test_rewards.py`:各 verify とフォーマット判定。`tests/test_grpo.py`:アドバンテージ計算、全報酬同一時に勾配ゼロ。
+- [ ] `notes/phase10_reasoning.md`:GRPO の式と実装対応、報酬曲線、応答長の推移、正答率の変化、小型モデルで起きた現象(形式だけ学ぶ、長さの暴走、特定タスクへの過適合など)の考察。
+
+## 実行と確認
+
+```
+uv run python -m myllm.posttrain.tasks.generate --n 2000 --out data/processed/reasoning/
+uv run python scripts/phase10_distill.py --judge ollama --thinking
+uv run python scripts/train.py --config configs/train/rsft_v1_0.yaml
+uv run python scripts/train.py --config configs/train/grpo_v1_0.yaml
+uv run python scripts/eval.py --run experiments/<日付>_grpo_v1_0 --tasks reasoning
+uv run pytest tests/test_rewards.py tests/test_grpo.py -v
+```
+
+期待:reasoning SFT で形式遵守率が 90% 以上。GRPO で報酬平均が上昇し、held-out 正答率が SFT 比で改善(算術 1〜2 桁で顕著、3 桁は限定的)。応答長が増えすぎる場合は length_penalty か Dr. GRPO 補正を入れる。
+
+## 実験
+
+- G を 4 / 8 / 16 で比較し、学習の安定性と速度を見る。
+- KL 係数 0 で学習し、参照からの乖離と報酬ハッキングを観察する。
+- 形式報酬のみ・正答報酬のみ・両方で比較する。
+- Phase 3 の仮説「数字を 1 桁ずつ分割する Tokenizer は算術に有利か」を、Tokenizer を変えた v0.2 で検証する(Phase 11 と連携)。
+- 学習に使っていない `logic` タスクへの汎化を測る。
+
+## 完了条件
+
+- [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。
+- [ ] 報酬曲線・応答長・形式遵守率のグラフが `experiments/` にある。
+- [ ] `tests/test_rewards.py`、`tests/test_grpo.py` が通る。
+- [ ] 「小型モデルで何が起きたか」の考察が notes にある。
+
+## 次の Phase への引き継ぎ
+
+- Phase 11 のアブレーション対象に post-training レシピ(DPO β、GRPO 設定)を含める。
+- Phase 12 の tool calling は `format.py` の思考タグと同じ仕組みで実装する。
+
+## 変更履歴
+
+- 2026-09-04:初版。
