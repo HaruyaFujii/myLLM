@@ -1,0 +1,9 @@
+optimizer: adam
+lr: 0.05
+steps: 300
+hidden: 8
+depth: 1
+nonlin: tanh
+seed: 0
+name: phase01_xor
+n_params: 33

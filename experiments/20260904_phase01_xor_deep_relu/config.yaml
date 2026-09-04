@@ -1,0 +1,9 @@
+optimizer: adam
+lr: 0.05
+steps: 300
+hidden: 8
+depth: 8
+nonlin: relu
+seed: 0
+name: phase01_xor_deep_relu
+n_params: 537

@@ -1,0 +1,9 @@
+optimizer: sgd
+lr: 0.5
+steps: 300
+hidden: 8
+depth: 1
+nonlin: tanh
+seed: 0
+name: phase01_xor_sgd
+n_params: 33

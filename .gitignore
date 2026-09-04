@@ -22,5 +22,9 @@ experiments/**/samples/*.bin
 *.safetensors
 *.npz
 
+# プロジェクト内の一時ファイル・キャッシュ
+.tmp/
+data/.hf_cache/
+
 # macOS
 .DS_Store

@@ -18,14 +18,14 @@ Transformer の学習ループはこの Phase のループと同型である。�
 
 ## 実装タスク
 
-- [ ] `myllm/autograd/value.py`:`Value` クラス。`+ - * / ** exp log tanh relu`、`backward()`(トポロジカルソート)。
-- [ ] `myllm/autograd/nn.py`:`Neuron`、`Layer`、`MLP`、`parameters()`、`zero_grad()`。
-- [ ] `myllm/autograd/optim.py`:`SGD`、`Adam`、`AdamW`(スカラー版)。
-- [ ] `myllm/autograd/loss.py`:`mse`、`binary_cross_entropy`。
-- [ ] `scripts/phase01_xor.py`:XOR を autograd 版で学習、loss 曲線を PNG 保存。
-- [ ] `scripts/phase01_compare.py`:同じ MLP・同じ初期重みで autograd / torch / mlx を学習し、各ステップの loss と勾配を突き合わせる。
-- [ ] `tests/test_autograd.py`:ランダム式の勾配を torch と比較(atol 1e-6)、有限差分との比較。
-- [ ] `notes/phase01_backprop.md`:連鎖律の導出、なぜトポロジカル順序が必要か、Adam の各項の意味、MLX の `value_and_grad` と torch の `backward()` の作法の違い。
+- [x] `myllm/autograd/value.py`:`Value` クラス。`+ - * / ** exp log tanh relu`、`backward()`(トポロジカルソート)。
+- [x] `myllm/autograd/nn.py`:`Neuron`、`Layer`、`MLP`、`parameters()`、`zero_grad()`。
+- [x] `myllm/autograd/optim.py`:`SGD`、`Adam`、`AdamW`(スカラー版)。
+- [x] `myllm/autograd/loss.py`:`mse`、`binary_cross_entropy`。
+- [x] `scripts/phase01_xor.py`:XOR を autograd 版で学習、loss 曲線を PNG 保存。
+- [x] `scripts/phase01_compare.py`:同じ MLP・同じ初期重みで autograd / torch / mlx を学習し、各ステップの loss と勾配を突き合わせる。
+- [x] `tests/test_autograd.py`:ランダム式の勾配を torch と比較(atol 1e-6)、有限差分との比較。
+- [x] `notes/phase01_backprop.md`:連鎖律の導出、なぜトポロジカル順序が必要か、Adam の各項の意味、MLX の `value_and_grad` と torch の `backward()` の作法の違い。
 
 ## 実行と確認
 
@@ -45,9 +45,9 @@ uv run pytest tests/test_autograd.py -v
 
 ## 完了条件
 
-- [ ] `tests/test_autograd.py` が通る。
-- [ ] `experiments/<日付>_phase01/` に 3 実装の loss 曲線 PNG と metrics.jsonl がある。
-- [ ] `notes/phase01_backprop.md` が書かれている。
+- [x] `tests/test_autograd.py` が通る。
+- [x] `experiments/<日付>_phase01/` に 3 実装の loss 曲線 PNG と metrics.jsonl がある。
+- [x] `notes/phase01_backprop.md` が書かれている。
 
 ## 次の Phase への引き継ぎ
 
@@ -57,3 +57,4 @@ uv run pytest tests/test_autograd.py -v
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-04:完了。勾配は PyTorch と 4.4e-16、MLX と 6.4e-8 で一致。AdamW 200 ステップ後のパラメータも一致(2e-15 / 6.6e-6)。追加実装:`Value.sigmoid`、`SGD(momentum)`、`binary_cross_entropy`、`MLP.export_weights / flat_grads / flat_params`(他フレームワークとの比較用)。教訓:比較時はパラメータの平坦化順序を先に揃える(§9 in notes)。
