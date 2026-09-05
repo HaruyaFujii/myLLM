@@ -76,6 +76,12 @@ def main() -> None:
         help="比較対象にする別の MyLLM の run(複数可)。実力の近いペアで位置バイアスを測るときや、版ごとの成長を追うときに使う",
     )
     parser.add_argument("--judge", choices=["none", "ollama", "claude"], default=None)
+    parser.add_argument(
+        "--mc-scoring",
+        choices=["sum", "mean"],
+        default=None,
+        help="多肢選択の尤度採点。sum = log 確率の和(既定)、mean = トークン数で割る(長さ正規化)",
+    )
     parser.add_argument("--skip-tasks", action="store_true")
     parser.add_argument("--skip-perplexity", action="store_true")
     args = parser.parse_args()
@@ -150,10 +156,11 @@ def main() -> None:
                     lms += [OllamaRunner(m) for m in compare_models]
                 else:
                     print("[tasks] Ollama に接続できないため比較対象を省く")
+            mc_scoring = args.mc_scoring or cfg.get("mc_scoring", "sum")
             reports = []
             for lm in lms:
                 t0 = time.perf_counter()
-                rep = run_tasks(lm, tasks)
+                rep = run_tasks(lm, tasks, mc_scoring)
                 rep["seconds"] = time.perf_counter() - t0
                 reports.append(rep)
                 print(f"\n[tasks] {lm.name} ({rep['seconds']:.0f}s)")
@@ -173,7 +180,7 @@ def main() -> None:
             ]
             sections.append(
                 (
-                    "プローブタスク(正答率)",
+                    f"プローブタスク(正答率、多肢選択の採点 = {mc_scoring})",
                     md_table(["category", "n", "chance", *[r["model"] for r in reports]], rows),
                 )
             )

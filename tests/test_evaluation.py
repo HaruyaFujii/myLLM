@@ -11,7 +11,7 @@ import pytest
 
 from myllm.data.tokenize import TOKEN_DTYPE
 from myllm.evaluation.perplexity import evaluate_bin
-from myllm.evaluation.runner import MyLLMRunner, run_tasks
+from myllm.evaluation.runner import MyLLMRunner, mc_score, run_tasks
 from myllm.evaluation.tasks.base import Task, load_tasks, normalize_answer, save_tasks, score_exact
 from myllm.model.config import ModelConfig
 from myllm.model.mlx_impl.model import MyLLM
@@ -89,6 +89,15 @@ def test_runner_logprob_and_tasks(tok: BPETokenizer, model: MyLLM) -> None:
     assert set(report["accuracy"]) == {"probe", "arith"}
     assert report["chance"]["probe"] == 0.5
     assert len(report["results"]) == 2
+    assert report["mc_scoring"] == "sum"
+    # 長さ正規化:分母のトークン数は続きが長いほど大きい
+    n1 = lm.n_continuation_tokens("hello", " world")
+    n3 = lm.n_continuation_tokens("hello", " world world world")
+    assert 1 <= n1 < n3
+    assert lm.logprob_continuation("hello", " world world world") / n3 == pytest.approx(
+        mc_score(lm, "hello", " world world world", "mean")
+    )
+    assert run_tasks(lm, tasks, mc_scoring="mean")["mc_scoring"] == "mean"
 
 
 def test_mc_prompt_and_letter_parsing() -> None:

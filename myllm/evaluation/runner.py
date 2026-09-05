@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Literal, Protocol
 
 import mlx.core as mx
 
@@ -26,6 +26,10 @@ class LanguageModel(Protocol):
 
     def logprob_continuation(self, prompt: str, continuation: str) -> float:
         """prompt の続きとして continuation が出る log 確率(トークンの和)。"""
+        ...
+
+    def n_continuation_tokens(self, prompt: str, continuation: str) -> int:
+        """logprob_continuation が足し合わせたトークン数(長さ正規化の分母)。"""
         ...
 
     def generate(
@@ -46,11 +50,18 @@ class MyLLMRunner:
         self.name = name
         self.eot = tokenizer.special_tokens[ENDOFTEXT]
 
-    def logprob_continuation(self, prompt: str, continuation: str) -> float:
+    def _continuation_ids(self, prompt: str, continuation: str) -> tuple[list[int], int]:
+        """prompt + continuation のトークン列(max_seq_len に切り詰め)と、採点対象のトークン数。"""
         p_ids = self.tok.encode(prompt)
         c_ids = self.tok.encode(continuation)
         ids = (p_ids + c_ids)[-self.model.config.max_seq_len :]
-        n_c = min(len(c_ids), len(ids) - 1)
+        return ids, min(len(c_ids), len(ids) - 1)
+
+    def n_continuation_tokens(self, prompt: str, continuation: str) -> int:
+        return self._continuation_ids(prompt, continuation)[1]
+
+    def logprob_continuation(self, prompt: str, continuation: str) -> float:
+        ids, n_c = self._continuation_ids(prompt, continuation)
         logits = self.model(mx.array([ids[:-1]]))[0]  # 位置 t の logits は位置 t+1 の予測
         lp = log_softmax(logits.astype(mx.float32), axis=-1)
         targets = mx.array(ids[1:])
@@ -77,11 +88,22 @@ class TaskResult:
     prediction: str
 
 
-def run_task(lm: LanguageModel, task: Task) -> TaskResult:
+MCScoring = Literal["sum", "mean"]  # sum: log 確率の和(既定)、mean: トークン数で割る(長さ正規化)
+
+
+def mc_score(lm: LanguageModel, prompt: str, choice: str, scoring: MCScoring) -> float:
+    """1 つの選択肢の尤度スコア。mean は長い選択肢が不利にならないようトークン数で割る。"""
+    lp = lm.logprob_continuation(prompt, choice)
+    if scoring == "sum":
+        return lp
+    return lp / max(1, lm.n_continuation_tokens(prompt, choice))
+
+
+def run_task(lm: LanguageModel, task: Task, mc_scoring: MCScoring = "sum") -> TaskResult:
     if task.kind == "mc":
         if getattr(lm, "supports_logprobs", True):
             # 尤度ベース:各選択肢の log 確率を比べる(小さなモデルでも安定)
-            scores = [lm.logprob_continuation(task.prompt, c) for c in task.choices]
+            scores = [mc_score(lm, task.prompt, c, mc_scoring) for c in task.choices]
             best = task.choices[max(range(len(scores)), key=lambda i: scores[i])]
         else:
             # 生成ベース:記号を選ばせる(log 確率が取れない API 経由のモデル)
@@ -101,9 +123,9 @@ def run_task(lm: LanguageModel, task: Task) -> TaskResult:
     return TaskResult(task.id, task.category, score_exact(pred, task.answer), pred)
 
 
-def run_tasks(lm: LanguageModel, tasks: list[Task]) -> dict:
+def run_tasks(lm: LanguageModel, tasks: list[Task], mc_scoring: MCScoring = "sum") -> dict:
     """カテゴリ別の正答率と、全結果を返す。"""
-    results = [run_task(lm, t) for t in tasks]
+    results = [run_task(lm, t, mc_scoring) for t in tasks]
     by_cat: dict[str, list[float]] = defaultdict(list)
     for r in results:
         by_cat[r.category].append(r.correct)
@@ -111,6 +133,7 @@ def run_tasks(lm: LanguageModel, tasks: list[Task]) -> dict:
     n_choices = {t.category: len(t.choices) for t in tasks if t.kind == "mc"}
     return {
         "model": lm.name,
+        "mc_scoring": mc_scoring,
         "accuracy": acc,
         "chance": {c: (1.0 / n if n else 0.0) for c, n in n_choices.items()},
         "n": {c: len(v) for c, v in by_cat.items()},

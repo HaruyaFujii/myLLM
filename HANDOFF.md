@@ -72,7 +72,7 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 
 - [x] プローブタスク 4 種と v0.1 の評価結果はコミット済み(`3fe668b`)。
 - [x] `notes/phase07_evaluation.md` は作成済み(設計・バイアス対策・v0.1 結果)。v0.2 / v1.0 の結果と Judge 勝率を §1 に追記する。元の予定内容:3 層評価の設計、Judge のバイアス対策、v0.1 のプローブ結果(事実 51% / 日本語文法 49% / コード 20% / 算術 5%。Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)、v0.2・v1.0 の結果、Qwen との差の分析。
-- [~] Phase 7 の実験項目:位置バイアスの数値化は v0.2 で実施済み(`notes/phase07_evaluation.md` §5.1。先頭有利率 50.5〜51%)。応答長と勝率の相関は計測基盤(`judge.pairs` の保存、`scripts/phase07_judge_analysis.py`)を作成済みで **v1.0 の評価時に自動で出る**。残り:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)。
+- [~] Phase 7 の実験項目:位置バイアスの数値化は v0.2 で実施済み(`notes/phase07_evaluation.md` §5.1。先頭有利率 50.5〜51%)。多肢選択の長さ正規化も実施済み(§5.3。正規化で約 10 ポイント下がる。本線は sum のまま)。応答長と勝率の相関は計測基盤(`judge.pairs` の保存、`scripts/phase07_judge_analysis.py`)を作成済みで **v1.0 の評価時に自動で出る**。残り:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)。
 - [ ] `plans/plan_06.md` の完了条件チェック(v1.0 完了後)。`data/README.md` は v1.0 分まで記録済み。
 - [~] Phase 8 準備(v1.0 学習中に進行):`myllm/posttrain/chat_template.py`(ChatML + loss マスク)、`sft_dataset.py`、`scripts/train.py` の `data_format: chat` / `init_from`、`configs/train/sft_v1_0.yaml` は実装済み・テスト済み。SFT データ取得は完了・検証済み(`data/raw/sft/`、4 データセット 100,805 会話、`data/README.md` 記録済み)。Qwen による合成データ(`phase08_synth.py`)は 27B が必要なので **v1.0 完了後**。SFT の本番は v1.0 完了後に `uv run python scripts/train.py --config configs/train/sft_v1_0.yaml`(約 1〜2 時間)。
 - [ ] Phase 9 以降は `plans/plan_09.md` 〜 `plan_12.md` のとおり。Constitution(`configs/constitution.yaml`)はまだない。
@@ -96,3 +96,4 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 - `mx.compile` は `model.state` を inputs と outputs の両方に渡す(片方だけだとトレーサが残って eval が失敗)。
 - cross-entropy で logits 全体を float32 に実体化するとメモリが溢れて 1/30 の速度 → logsumexp 形式(`losses_mlx.py`)。
 - 背景ジョブの標準出力はバッファされる → `PYTHONUNBUFFERED=1` を付ける。進捗は `metrics.jsonl` を見れば確実。
+- 煙テストの後始末で `rm -rf experiments/xxx/eval/2026090[5-9]_*` とワイルドカードで消したら、既存の評価ディレクトリを巻き込んだ(git 管理下だったので `git checkout` で復旧)。**自分が作ったものだけを名前で消す。** 煙テストの出力は `--run` に本物の run を使わず、`.tmp/` 配下にコピーした run か `--out-dir` に出す。

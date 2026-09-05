@@ -6,6 +6,7 @@ val_sources:                            # v1.0 データの val(本線)+ v0.1 �
   - {name: ja_wikipedia, path: data/processed/v1_0/ja_wikipedia_val.bin}
   - {name: en_tinystories, path: data/processed/v0_1/en_tinystories_val.bin}
 tasks_dir: myllm/evaluation/tasks/data  # プローブタスク(JSONL)
+mc_scoring: sum                         # 多肢選択の尤度採点。sum = log 確率の和、mean = トークン数で割る(長さ正規化)
 compare_models: []                      # Ollama 上の比較対象。例 ["qwen3.5:0.8b", "qwen3.5:2b"]
 judge:
   backend: none                         # none | ollama | claude
