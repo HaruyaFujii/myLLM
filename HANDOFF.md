@@ -36,7 +36,7 @@
 | **v1.0 学習**(base 100.7M、1.5B tok、22,888 step、2026-09-05 08:25 JST 開始) | `pgrep -fl "train.py --config configs/train/v1_0"`、`tail -3 .tmp/train_v1_0.log`、`python3 -c "import json;print(json.loads(open('experiments/20260905_v1_0/metrics.jsonl').readlines()[-1]))"` | `experiments/20260905_v1_0/`(checkpoints/latest は 1000 step または 30 分ごと) |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
-| **Claude Judge(v0.2 のペア 150 件を Opus 5 で判定)** | `tail -3 .tmp/eval_claude_v0_2.log`、`pgrep -fl "judge claude-code"` | 2026-09-05 17:25 JST に自動起動を予約(利用上限のリセット待ち)。終わると `experiments/20260905_v0_2/eval/<日時>/`(judge.pairs 入り)ができる。止まっていたら同じコマンド(§3 の 2b)を再実行。キャッシュが効く |
+| Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |
 
 学習が止まっていたら(プロセスがない・ログに Traceback):
 ```
@@ -55,10 +55,9 @@
    `--judge ollama` は `qwen3.8:27b`(pull 済み、17GB)で 300 ペア × 2 順序 = 600 回の判定、1 回約 13 秒なので **約 2 時間強**(v0.2 は 200 回で 52 分)。`--compare-run` の v0.2 との比較は、実力の近いペアで位置バイアスを測るためのもの(`notes/phase07_evaluation.md` §5.1)。結果は `experiments/20260905_v1_0/eval/<日時>/report.md`(Judge バイアス分析の表も含む)、`judge_analysis.md`、`judge_length.png`。**学習中は 27B を動かさない**(メモリ)。評価の前後で `curl -s localhost:11434/api/generate -d '{"model":"qwen3.8:27b","keep_alive":0}'` で降ろす。生成は seed 固定(`configs/eval/default.yaml` の `judge.seed`)なので、やり直しても同じ応答が出て Judge キャッシュが効く。
    2b. Judge の一致率(Qwen 27B vs Claude Opus 5、`notes/phase07_evaluation.md` §5.4):
    ```
-   uv run python scripts/phase07_judge_agreement.py --eval experiments/20260905_v0_2/eval/<Claude 判定の日時>/eval.json --judge ollama      # v0.2 のペアを 27B で(300 回、約 65 分)
+   uv run python scripts/phase07_judge_agreement.py --eval experiments/20260905_v0_2/eval/20260905_180641/eval.json --judge ollama      # v0.2 のペアを 27B で(300 回、約 65 分)
    uv run python scripts/phase07_judge_agreement.py --eval experiments/20260905_v1_0/eval/<日時>/eval.json --judge claude-code            # v1.0 のペアを Claude で(600 回。利用枠に注意、2 回に分けてもよい)
    ```
-   Claude 判定の eval が無ければ先に `uv run python scripts/eval.py --run experiments/20260905_v0_2 --compare qwen3.5:0.8b --compare qwen3.5:2b --compare-run experiments/20260904_v0_1 --judge claude-code --skip-perplexity --skip-tasks`。
 3. `notes/phase06_pretraining.md` §1 の「v1.0」と `notes/phase07_evaluation.md` §1 の表に記入。`plans/plan_06.md` の完了条件をチェック、`plans/plan_07.md` の完了条件(v1.0 vs Qwen の勝率)をチェックし両 Phase を完了に。`plans/README.md` 更新。コミット・push。
 4. (v1.0 は 2026-09-05 08:25 JST に起動済み。再起動が要る場合は §2 の `--resume` コマンド。)
 5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
@@ -80,7 +79,7 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 
 - [x] プローブタスク 4 種と v0.1 の評価結果はコミット済み(`3fe668b`)。
 - [x] `notes/phase07_evaluation.md` は作成済み(設計・バイアス対策・v0.1 結果)。v0.2 / v1.0 の結果と Judge 勝率を §1 に追記する。元の予定内容:3 層評価の設計、Judge のバイアス対策、v0.1 のプローブ結果(事実 51% / 日本語文法 49% / コード 20% / 算術 5%。Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)、v0.2・v1.0 の結果、Qwen との差の分析。
-- [~] Phase 7 の実験項目:位置バイアスの数値化は v0.2 で実施済み(`notes/phase07_evaluation.md` §5.1。先頭有利率 50.5〜51%)。多肢選択の長さ正規化も実施済み(§5.3。正規化で約 10 ポイント下がる。本線は sum のまま)。応答長と勝率の相関は計測基盤(`judge.pairs` の保存、`scripts/phase07_judge_analysis.py`)を作成済みで **v1.0 の評価時に自動で出る**。Qwen vs Claude の一致率は Claude 側の判定を 17:25 JST に再実行予約、27B 側は v1.0 完了後(§3 の 2b)。
+- [~] Phase 7 の実験項目:位置バイアスの数値化は v0.2 で実施済み(`notes/phase07_evaluation.md` §5.1。先頭有利率 50.5〜51%)。多肢選択の長さ正規化も実施済み(§5.3。正規化で約 10 ポイント下がる。本線は sum のまま)。応答長と勝率の相関は計測基盤(`judge.pairs` の保存、`scripts/phase07_judge_analysis.py`)を作成済みで **v1.0 の評価時に自動で出る**。Qwen vs Claude の一致率は Claude 側の判定が完了(§5.4)、27B 側は v1.0 完了後(§3 の 2b)。
 - [ ] `plans/plan_06.md` の完了条件チェック(v1.0 完了後)。`data/README.md` は v1.0 分まで記録済み。
 - [~] Phase 8 準備(v1.0 学習中に進行):`myllm/posttrain/chat_template.py`(ChatML + loss マスク)、`sft_dataset.py`、`scripts/train.py` の `data_format: chat` / `init_from`、`configs/train/sft_v1_0.yaml` は実装済み・テスト済み。SFT データ取得は完了・検証済み(`data/raw/sft/`、4 データセット 100,805 会話、`data/README.md` 記録済み)。Qwen による合成データ(`phase08_synth.py`)は 27B が必要なので **v1.0 完了後**。SFT の本番は v1.0 完了後に `uv run python scripts/train.py --config configs/train/sft_v1_0.yaml`(約 1〜2 時間)。
 - [~] Phase 9 準備(v1.0 学習中に実装済み・テスト済み):`configs/constitution.yaml`(10 原則)、`myllm/posttrain/{constitution,sample,label,dpo}.py`、`scripts/phase09_{sample,label}.py`、`configs/train/dpo_v1_0.yaml`(init_from は SFT 完了後に書き換え)、`Trainer(loss_fn=)`、`data_format: preference`。v0.1 + 0.8B Judge で sample → label → DPO → resume の一気通貫を確認。理論は `notes/phase09_preference.md`。**実行は v1.0-Chat 完成後**(プロンプト 5K の用意、27B ラベル付け 1.5〜3 日、`--no-swap` 推奨)。
