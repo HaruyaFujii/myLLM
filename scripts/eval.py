@@ -2,6 +2,7 @@
 
 uv run python scripts/eval.py --run experiments/20260904_v0_1
 uv run python scripts/eval.py --run experiments/20260904_v0_1 --config configs/eval/default.yaml --compare qwen3.5:0.8b --judge ollama
+uv run python scripts/eval.py --run experiments/20260905_v1_0 --compare-run experiments/20260905_v0_2 --judge ollama   # MyLLM 同士
 """
 
 from __future__ import annotations
@@ -23,9 +24,10 @@ configure_caches()
 
 import mlx.core as mx  # noqa: E402
 
+from myllm.evaluation.bias import PairRecord, bias_report_markdown  # noqa: E402
 from myllm.evaluation.judge.base import LLMJudge  # noqa: E402
 from myllm.evaluation.judge.cache import CachedBackend  # noqa: E402
-from myllm.evaluation.judge.debias import compare_debiased  # noqa: E402
+from myllm.evaluation.judge.debias import compare_both_orders  # noqa: E402
 from myllm.evaluation.perplexity import HEADER, evaluate_bin  # noqa: E402
 from myllm.evaluation.rating import Match, bradley_terry, win_rate  # noqa: E402
 from myllm.evaluation.report import build_report, md_table, save_report  # noqa: E402
@@ -66,6 +68,13 @@ def main() -> None:
     parser.add_argument(
         "--compare", action="append", default=None, help="Ollama のモデル名(複数可)"
     )
+    parser.add_argument(
+        "--compare-run",
+        action="append",
+        default=None,
+        type=Path,
+        help="比較対象にする別の MyLLM の run(複数可)。実力の近いペアで位置バイアスを測るときや、版ごとの成長を追うときに使う",
+    )
     parser.add_argument("--judge", choices=["none", "ollama", "claude"], default=None)
     parser.add_argument("--skip-tasks", action="store_true")
     parser.add_argument("--skip-perplexity", action="store_true")
@@ -76,6 +85,13 @@ def main() -> None:
     tok = BPETokenizer.load(args.tokenizer)
     runner = MyLLMRunner(model, tok, name=f"myllm/{exp.path.name}")
     print(f"model: {exp.path.name} {model_cfg.n_params_str()}  checkpoint: {ckpt.name}")
+    rival_runners: list[MyLLMRunner] = []
+    for other_run in args.compare_run or []:
+        other_exp, other_model, other_cfg, other_ckpt = load_model(PROJECT_ROOT / other_run, None)
+        rival_runners.append(MyLLMRunner(other_model, tok, name=f"myllm/{other_exp.path.name}"))
+        print(
+            f"rival: {other_exp.path.name} {other_cfg.n_params_str()}  checkpoint: {other_ckpt.name}"
+        )
     sections: list[tuple[str, str]] = []
     data: dict = {"run": str(exp.path), "checkpoint": ckpt.name, "n_params": model_cfg.n_params()}
 
@@ -126,7 +142,7 @@ def main() -> None:
             print(f"\n[tasks] {tasks_dir} にタスクがない(scripts/phase07_make_tasks.py で作成)")
         else:
             tasks = [t for f in task_files for t in load_tasks(f)]
-            lms = [runner]
+            lms: list = [runner, *rival_runners]
             if compare_models:
                 from myllm.evaluation.judge.ollama import OllamaRunner, is_available
 
@@ -166,7 +182,7 @@ def main() -> None:
 
     # ---- 3. Judge によるペア比較(任意) ----
     judge_kind = args.judge or cfg["judge"].get("backend", "none")
-    if judge_kind != "none" and compare_models:
+    if judge_kind != "none" and (compare_models or rival_runners):
         jcfg = cfg["judge"]
         prompts_path = PROJECT_ROOT / jcfg["prompts"]
         if not prompts_path.exists():
@@ -181,34 +197,49 @@ def main() -> None:
 
                 backend = ClaudeBackend(jcfg.get("claude_model"))
             judge = LLMJudge(CachedBackend(backend, PROJECT_ROOT / jcfg["cache"]))
-            prompts = [
-                json.loads(line)["prompt"]
+            prompt_records = [
+                json.loads(line)
                 for line in prompts_path.read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
-            prompts = prompts[: int(jcfg.get("n_prompts", 50))]
+            prompt_records = prompt_records[: int(jcfg.get("n_prompts", 50))]
+            gen_cfg = {
+                "max_tokens": int(jcfg.get("max_new_tokens", 128)),
+                "temperature": float(jcfg.get("temperature", 0.7)),
+            }
+            base_seed = int(jcfg.get("seed", 0))
             from myllm.evaluation.judge.ollama import OllamaRunner
 
+            rivals: list = [OllamaRunner(other) for other in compare_models] + rival_runners
             matches: list[Match] = []
-            for other in compare_models:
-                rival = OllamaRunner(other)
-                for p in prompts:
-                    a = runner.generate(
-                        p, max_tokens=int(jcfg.get("max_new_tokens", 128)), temperature=0.7
+            pairs: list[PairRecord] = []
+            for rival in rivals:
+                for i, rec in enumerate(prompt_records):
+                    p = rec["prompt"]
+                    # プロンプトごとに seed を変え、同じ設定なら同じ応答(= Judge キャッシュが効く)
+                    a = runner.generate(p, seed=base_seed + i, **gen_cfg)
+                    b = rival.generate(p, seed=base_seed + i, **gen_cfg)
+                    verdict = compare_both_orders(judge, p, a, b)
+                    matches.append(Match(runner.name, rival.name, verdict.final.winner))
+                    pairs.append(
+                        PairRecord.from_verdict(
+                            str(rec.get("id", f"p{i:02d}")),
+                            p,
+                            runner.name,
+                            rival.name,
+                            a,
+                            b,
+                            verdict,
+                        )
                     )
-                    b = rival.generate(
-                        p, max_tokens=int(jcfg.get("max_new_tokens", 128)), temperature=0.7
-                    )
-                    pref = compare_debiased(judge, p, a, b)
-                    matches.append(Match(runner.name, rival.name, pref.winner))
                 wr = win_rate(matches, runner.name, rival.name)
                 print(
-                    f"\n[judge] {runner.name} vs {rival.name}: 勝率 {wr:.1%} ({len(prompts)} prompts, judge={judge.name})"
+                    f"\n[judge] {runner.name} vs {rival.name}: 勝率 {wr:.1%} ({len(prompt_records)} prompts, judge={judge.name})"
                 )
             bt = bradley_terry(matches)
             sections.append(
                 (
-                    f"Judge ペア比較({judge.name}、位置スワップ、{len(prompts)} prompts)",
+                    f"Judge ペア比較({judge.name}、位置スワップ、{len(prompt_records)} prompts)",
                     md_table(
                         ["model", "BT score", "vs myllm 勝率"],
                         [
@@ -218,7 +249,13 @@ def main() -> None:
                     ),
                 )
             )
-            data["judge"] = {"matches": [vars(m) for m in matches], "bradley_terry": bt}
+            sections.append(("Judge バイアス分析(位置・長さ)", bias_report_markdown(pairs)))
+            data["judge"] = {
+                "config": {"judge": judge.name, "seed": base_seed, **gen_cfg},
+                "matches": [vars(m) for m in matches],
+                "bradley_terry": bt,
+                "pairs": [p.to_dict() for p in pairs],
+            }
 
     out_dir = exp.path / "eval" / datetime.now().strftime("%Y%m%d_%H%M%S")
     md_path, _ = save_report(out_dir, build_report(exp.path.name, sections), data)

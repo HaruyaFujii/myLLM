@@ -13,4 +13,6 @@ judge:
   cache: data/.judge_cache.sqlite
   n_prompts: 50                         # ペア比較に使うプロンプト数
   max_new_tokens: 128
+  temperature: 0.7                      # 応答生成の temperature(MyLLM と比較対象で同じ)
+  seed: 0                               # 応答生成の seed(プロンプト i には seed + i)。同じ応答なら Judge のキャッシュが効く
   prompts: configs/eval/judge_prompts.jsonl

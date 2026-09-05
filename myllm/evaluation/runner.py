@@ -28,7 +28,11 @@ class LanguageModel(Protocol):
         """prompt の続きとして continuation が出る log 確率(トークンの和)。"""
         ...
 
-    def generate(self, prompt: str, max_tokens: int = 32, temperature: float = 0.0) -> str: ...
+    def generate(
+        self, prompt: str, max_tokens: int = 32, temperature: float = 0.0, seed: int | None = None
+    ) -> str:
+        """prompt の続きを生成する。seed を渡すと同じ出力を再現できる(temperature > 0 のとき)。"""
+        ...
 
 
 class MyLLMRunner:
@@ -55,7 +59,11 @@ class MyLLMRunner:
         mx.eval(total)
         return float(total.item())
 
-    def generate(self, prompt: str, max_tokens: int = 32, temperature: float = 0.0) -> str:
+    def generate(
+        self, prompt: str, max_tokens: int = 32, temperature: float = 0.0, seed: int | None = None
+    ) -> str:
+        if seed is not None:
+            mx.random.seed(seed)  # サンプリングは mx.random の既定キーを使う
         ids = self.tok.encode(prompt)
         out = list(generate_tokens(self.model, ids, max_tokens, temperature, stop_ids={self.eot}))
         return self.tok.decode(out)

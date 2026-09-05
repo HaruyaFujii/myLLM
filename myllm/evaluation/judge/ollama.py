@@ -79,14 +79,19 @@ class OllamaRunner:
             "Ollama は任意の続きの log 確率を返さない。generate 経由の多肢選択を使う"
         )
 
-    def generate(self, prompt: str, max_tokens: int = 32, temperature: float = 0.0) -> str:
-        """素の続きを書かせる(チャットテンプレートなし。MyLLM base と同じ条件)。"""
+    def generate(
+        self, prompt: str, max_tokens: int = 32, temperature: float = 0.0, seed: int | None = None
+    ) -> str:
+        """素の続きを書かせる(チャットテンプレートなし。MyLLM base と同じ条件)。seed を渡すと再現できる。"""
+        options: dict = {"temperature": temperature, "num_predict": max_tokens}
+        if seed is not None:
+            options["seed"] = seed
         payload = {
             "model": self.model,
             "prompt": prompt,
             "stream": False,
             "raw": True,
-            "options": {"temperature": temperature, "num_predict": max_tokens},
+            "options": options,
         }
         return _post(self.host, "/api/generate", payload, self.timeout)["response"]
 

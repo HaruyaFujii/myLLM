@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-05 11:00 JST(v1.0 学習中・step 約 1,200 / 22,888。実測 7,800 tok/s、完了見込み 2026-09-07 15:00 JST 前後。セッションはここでクリアされた)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-05 13:40 JST(v1.0 学習中・step 約 2,100 / 22,888。実測 6,800〜7,000 tok/s、完了見込み 2026-09-07 18〜20 時 JST 前後)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -47,9 +47,10 @@
 1. 結果確認:`grep "final eval" .tmp/train_v1_0.log`、`uv run python scripts/plot_metrics.py experiments/20260905_v1_0`、生成 `uv run python scripts/generate.py --run experiments/20260905_v1_0 --prompt "The history of the printing press begins with" --prompt "東京は日本の"`。
 2. 評価(学習が止まっている間に Judge を回す唯一の窓):
    ```
-   uv run python scripts/eval.py --run experiments/20260905_v1_0 --compare qwen3.5:0.8b --compare qwen3.5:2b --judge ollama   # 実行前に Ollama のモデルを keep_alive:0 で降ろす必要はない(学習が止まっていれば空いている)
+   uv run python scripts/eval.py --run experiments/20260905_v1_0 --compare qwen3.5:0.8b --compare qwen3.5:2b --compare-run experiments/20260905_v0_2 --judge ollama
+   uv run python scripts/phase07_judge_analysis.py --run experiments/20260905_v1_0     # 位置・長さバイアスの集計と図(Judge は呼ばない)
    ```
-   `--judge ollama` は `qwen3.8:27b`(pull 済み、17GB)で 200 回の判定、約 40 分。結果は `experiments/20260905_v1_0/eval/<日時>/report.md`。**学習中は 27B を動かさない**(メモリ)。評価の前後で `curl -s localhost:11434/api/generate -d '{"model":"qwen3.8:27b","keep_alive":0}'` で降ろす。
+   `--judge ollama` は `qwen3.8:27b`(pull 済み、17GB)で 300 ペア × 2 順序 = 600 回の判定、1 回約 13 秒なので **約 2 時間強**(v0.2 は 200 回で 52 分)。`--compare-run` の v0.2 との比較は、実力の近いペアで位置バイアスを測るためのもの(`notes/phase07_evaluation.md` §5.1)。結果は `experiments/20260905_v1_0/eval/<日時>/report.md`(Judge バイアス分析の表も含む)、`judge_analysis.md`、`judge_length.png`。**学習中は 27B を動かさない**(メモリ)。評価の前後で `curl -s localhost:11434/api/generate -d '{"model":"qwen3.8:27b","keep_alive":0}'` で降ろす。生成は seed 固定(`configs/eval/default.yaml` の `judge.seed`)なので、やり直しても同じ応答が出て Judge キャッシュが効く。
 3. `notes/phase06_pretraining.md` §1 の「v1.0」と `notes/phase07_evaluation.md` §1 の表に記入。`plans/plan_06.md` の完了条件をチェック、`plans/plan_07.md` の完了条件(v1.0 vs Qwen の勝率)をチェックし両 Phase を完了に。`plans/README.md` 更新。コミット・push。
 4. (v1.0 は 2026-09-05 08:25 JST に起動済み。再起動が要る場合は §2 の `--resume` コマンド。)
 5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
@@ -71,7 +72,7 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 
 - [x] プローブタスク 4 種と v0.1 の評価結果はコミット済み(`3fe668b`)。
 - [x] `notes/phase07_evaluation.md` は作成済み(設計・バイアス対策・v0.1 結果)。v0.2 / v1.0 の結果と Judge 勝率を §1 に追記する。元の予定内容:3 層評価の設計、Judge のバイアス対策、v0.1 のプローブ結果(事実 51% / 日本語文法 49% / コード 20% / 算術 5%。Qwen3.5-0.8B は 95 / 81 / 90 / 98.5%)、v0.2・v1.0 の結果、Qwen との差の分析。
-- [ ] Phase 7 の実験項目:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)、位置スワップなしの位置バイアス測定、応答長と勝率の相関。
+- [~] Phase 7 の実験項目:位置バイアスの数値化は v0.2 で実施済み(`notes/phase07_evaluation.md` §5.1。先頭有利率 50.5〜51%)。応答長と勝率の相関は計測基盤(`judge.pairs` の保存、`scripts/phase07_judge_analysis.py`)を作成済みで **v1.0 の評価時に自動で出る**。残り:同じペアを Qwen Judge と Claude Judge で判定して一致率(Claude は課金確認が必要)。
 - [ ] `plans/plan_06.md` の完了条件チェック(v1.0 完了後)。`data/README.md` は v1.0 分まで記録済み。
 - [~] Phase 8 準備(v1.0 学習中に進行):`myllm/posttrain/chat_template.py`(ChatML + loss マスク)、`sft_dataset.py`、`scripts/train.py` の `data_format: chat` / `init_from`、`configs/train/sft_v1_0.yaml` は実装済み・テスト済み。SFT データ取得は完了・検証済み(`data/raw/sft/`、4 データセット 100,805 会話、`data/README.md` 記録済み)。Qwen による合成データ(`phase08_synth.py`)は 27B が必要なので **v1.0 完了後**。SFT の本番は v1.0 完了後に `uv run python scripts/train.py --config configs/train/sft_v1_0.yaml`(約 1〜2 時間)。
 - [ ] Phase 9 以降は `plans/plan_09.md` 〜 `plan_12.md` のとおり。Constitution(`configs/constitution.yaml`)はまだない。

@@ -10,7 +10,12 @@ import pytest
 
 from myllm.evaluation.judge.base import LLMJudge, Preference, parse_json_object
 from myllm.evaluation.judge.cache import CachedBackend
-from myllm.evaluation.judge.debias import compare_debiased, majority_compare
+from myllm.evaluation.judge.debias import (
+    compare_both_orders,
+    compare_debiased,
+    flip_winner,
+    majority_compare,
+)
 from myllm.evaluation.rating import Match, bradley_terry, bt_win_probability, elo, win_rate
 
 
@@ -87,6 +92,19 @@ def test_debiasing_neutralizes_position_bias() -> None:
     assert fair.winner == "b"
     assert majority_compare(LengthJudge(), "q", "short", "a much longer answer", n=3).winner == "b"
     assert majority_compare(PositionBiasedJudge(), "q", "x", "y", n=3).winner == "tie"
+
+
+def test_compare_both_orders_keeps_raw_verdicts() -> None:
+    # 位置バイアスそのものの Judge:順序 1 では a(先頭)、順序 2 では b(先頭)が勝つ → 最終は引き分け
+    v = compare_both_orders(PositionBiasedJudge(), "q", "x", "y")
+    assert (v.first.winner, v.second.winner, v.final.winner) == ("a", "b", "tie")
+    assert v.position_dependent
+    # 位置に依存しない Judge:どちらの順序でも b(長い方)が勝つ
+    v = compare_both_orders(LengthJudge(), "q", "short", "a much longer answer")
+    assert (v.first.winner, v.second.winner, v.final.winner) == ("b", "b", "b")
+    assert not v.position_dependent
+    assert v.final.confidence == pytest.approx(0.9)
+    assert flip_winner("a") == "b" and flip_winner("b") == "a" and flip_winner("tie") == "tie"
 
 
 def test_cached_backend_hits(tmp_path: Path) -> None:
