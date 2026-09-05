@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-05 08:30 JST(v1.0 学習中。実測 7,800 tok/s、約 53 時間、完了見込み 2026-09-07 15:00 JST 前後)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-05 11:00 JST(v1.0 学習中・step 約 1,200 / 22,888。実測 7,800 tok/s、完了見込み 2026-09-07 15:00 JST 前後。セッションはここでクリアされた)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -14,6 +14,7 @@
 5. 直近のノート:`notes/phase06_pretraining.md`、`notes/phase05_training.md` の §1・§6・§7(結果とハマった点)。
 6. `git log --oneline -15` で最後のコミットを確認。未コミットの変更は `git status --short`。
 7. コードは必要になった時に読む。入口は `scripts/train.py`、`scripts/eval.py`、`scripts/generate.py`、`myllm/training/loop.py`。
+8. 全体像を図で掴みたいときは `docs/architecture.html`(ブラウザで開く。Artifact としても公開済み)。ノードごとに処理・コードの場所・用語解説がある。
 
 読まなくてよいもの:`experiments/**/metrics.jsonl`(集計は `scripts/plot_metrics.py`)、`data/`(生データ)、Phase 0〜4 のノート(必要時のみ)。
 
@@ -25,6 +26,8 @@
 - 「高速化できることは学習前にやる」— compile / fast kernels は済み(§7 of phase06 note)。
 
 ## 2. 現在動いているもの(再開時に必ず確認)
+
+**新セッションで最初にやること**:(1) 下の表の確認コマンドで v1.0 と Ollama が生きているか見る。(2) 監視は前のセッションと一緒に消えているので張り直す:Monitor ツールで `tail -n 0 -F /Users/fh/dev/llm/.tmp/train_v1_0.log | grep -E --line-buffered "final eval|Traceback|Error|中断|signal|Killed|nan"`(persistent)。(3) 待ちの間は §5 のどれかを進める。
 
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
@@ -51,6 +54,18 @@
 4. (v1.0 は 2026-09-05 08:25 JST に起動済み。再起動が要る場合は §2 の `--resume` コマンド。)
 5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
 6. v1.0 完了後:上の 1〜3 と同じ手順で評価・記録・コミット。`plans/plan_06.md` の完了条件をチェックし `plans/README.md` を更新。Phase 7 の完了条件(v1.0 vs Qwen の勝率)を満たして Phase 7 を完了にし、Phase 8 へ。
+
+## 4a. 並行プロジェクト:プロンプト最適化プロダクト(`plans/plan_13.md`)
+
+ユーザー承認済み(2026-09-05)。**別リポジトリ**で進める。MyLLM のモデルは使わず、Judge・レーティング・DPO の技術を転用する。
+立ち上げ手順(ユーザーが新しいターミナルで実行する想定):
+```
+mkdir -p /Users/fh/dev/promptsmith && cd /Users/fh/dev/promptsmith && claude
+```
+最初のメッセージの例:
+> `/Users/fh/dev/llm/plans/plan_13.md` を読んで、このディレクトリに新プロジェクト(プロンプト最適化プロダクト)を立ち上げてください。作業範囲の制約は `/Users/fh/dev/llm/CLAUDE.md` §13 と同じで、ただし `/Users/fh/dev/llm` の読み取り(Judge のコードのコピー元)は許可します。CLAUDE.md と plans/ を作り、P0(評価セット 50 件)から始めてください。Ollama はローカルで動いていて Qwen3.8-27B が使えます(`OLLAMA_MODELS=/Users/fh/dev/llm/data/.ollama`、サーバは `curl localhost:11434/api/tags` で確認)。
+
+MyLLM 側のセッションは、このプロジェクトのファイルを触らない(別ディレクトリなので §13 により書けない)。
 
 ## 4. 未完了・保留の小さな項目
 
