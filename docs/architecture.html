@@ -1,0 +1,503 @@
+<title>MyLLM 設計図</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F4F6F7; --surface:#FFFFFF; --surface-2:#EDF1F3; --ink:#1B2730; --muted:#5C6E7A; --line:#D3DCE2;
+  --accent:#0F7A86; --accent-soft:#D9EEF0; --accent-ink:#FFFFFF;
+  --c-data:#B8791E; --c-model:#4D5DBA; --c-train:#0F7A86; --c-eval:#8A4C8E; --c-post:#B85C3A; --c-ref:#6B7C88;
+  --ok:#2E8B57; --wip:#C98A1B; --plan:#8A97A3;
+  --shadow:0 1px 2px rgba(20,40,50,.06),0 6px 20px rgba(20,40,50,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171B; --surface:#1A2127; --surface-2:#222B33; --ink:#E4EAEE; --muted:#9AABB7; --line:#2C3742;
+    --accent:#3FB4BF; --accent-soft:#12363B; --accent-ink:#0B1416;
+    --c-data:#D8A04B; --c-model:#8C98E0; --c-train:#3FB4BF; --c-eval:#C48BC6; --c-post:#E08A66; --c-ref:#97A6B2;
+    --ok:#4CB37A; --wip:#E0A63A; --plan:#7E8B96; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171B; --surface:#1A2127; --surface-2:#222B33; --ink:#E4EAEE; --muted:#9AABB7; --line:#2C3742;
+  --accent:#3FB4BF; --accent-soft:#12363B; --accent-ink:#0B1416;
+  --c-data:#D8A04B; --c-model:#8C98E0; --c-train:#3FB4BF; --c-eval:#C48BC6; --c-post:#E08A66; --c-ref:#97A6B2;
+  --ok:#4CB37A; --wip:#E0A63A; --plan:#7E8B96; --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans JP",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px;line-height:1.6}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:14px}
+header h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.status{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:14px;font-size:13px}
+.status b{font-weight:500}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.ok{background:var(--ok)} .dot.wip{background:var(--wip)} .dot.plan{background:var(--plan)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:500;padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:focus-visible,.node:focus-visible rect,.phase:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.panel{position:static}}
+.canvas{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;box-shadow:var(--shadow)}
+.canvas figure{margin:0}
+.canvas svg{display:block;max-width:100%;height:auto;min-width:720px;color:var(--ink)}
+.canvas figcaption{color:var(--muted);font-size:12.5px;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--sw)}
+.panel{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow)}
+.panel .eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.panel h2{margin:4px 0 2px;font-size:18px;text-wrap:balance}
+.panel .sub{color:var(--muted);margin:0 0 10px}
+.panel h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px;font-weight:500}
+.panel p{margin:0 0 6px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin:2px 0}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin-right:6px;vertical-align:middle}
+.chip.ok{color:var(--ok);border-color:var(--ok)} .chip.wip{color:var(--wip);border-color:var(--wip)} .chip.plan{color:var(--plan)}
+.num{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.num dt{color:var(--muted)} .num dd{margin:0;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:13px}
+/* SVG ノード */
+.node{cursor:pointer}
+.node rect.box{fill:var(--surface);stroke:var(--stroke);stroke-width:1.6}
+.node rect.tab{fill:var(--stroke)}
+.node.plan rect.box{stroke-dasharray:5 3}
+.node.selected rect.box{stroke:var(--accent);stroke-width:3}
+.node text{font-family:"IBM Plex Sans JP",system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+.node .t{font-size:12.5px;font-weight:600}
+.node .s{font-size:10.5px;fill:var(--muted)}
+.node:hover rect.box{stroke-width:2.6}
+.edge{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
+.edge.dashed{stroke-dasharray:5 4}
+.elabel{font-size:10.5px;fill:var(--muted);font-family:"IBM Plex Sans JP",system-ui,sans-serif}
+.frame{fill:none;stroke:var(--muted);stroke-dasharray:6 4;stroke-width:1.2;opacity:.7}
+.flabel{font-size:11px;fill:var(--muted);font-weight:500}
+.plus circle{fill:var(--surface);stroke:currentColor;stroke-width:1.5}
+.plus text{font-size:14px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+/* ロードマップ */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.phase{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;border-left:4px solid var(--st)}
+.phase.selected{outline:2px solid var(--accent)}
+.phase .n{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.phase .nm{font-weight:600;margin:2px 0}
+.phase .rs{font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.node rect.box{transition:stroke-width .12s}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>MyLLM 設計図</h1>
+  <p>一から作る小さな LLM の全体像。ノードをタップすると、何をしているか・これからどうなるか・コードの場所・実測値が右の欄に出ます。</p>
+</header>
+<div class="status">
+  <span><span class="dot ok"></span><b>完了</b> Phase 0〜5、Phase 6 のデータ、Phase 7 の基盤</span>
+  <span><span class="dot wip"></span><b>進行中</b> v1.0 の事前学習(101M、15 億トークン、2026-09-07 午後まで)</span>
+  <span><span class="dot plan"></span><b>これから</b> Phase 8 SFT → 9 DPO → 10 GRPO → 11 レシピ → 12 拡張</span>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-tab="pre">① 事前学習の流れ</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="post">② Post-training の流れ</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="model">③ Transformer の中身</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="road">④ Phase ロードマップ</button>
+</div>
+
+<div class="layout">
+<div>
+<!-- ① 事前学習 -->
+<section class="canvas" id="tab-pre">
+<figure>
+<svg viewBox="0 0 1200 456" role="img" aria-label="Tokenizer の学習、Web コーパスの取得から前処理・トークン化、MLX での学習、checkpoint からの生成と評価までの流れ">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+<!-- 行 1: Tokenizer -->
+<g class="node" data-id="tokcorpus" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="30" y="30" width="140" height="56" rx="6"/><rect class="tab" x="30" y="30" width="5" height="56" rx="2"/><text class="t" x="44" y="53">Tokenizer コーパス</text><text class="s" x="44" y="72">FineWeb-Edu 12MB + Wiki 3MB</text></g>
+<g class="node" data-id="bpe" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="195" y="30" width="140" height="56" rx="6"/><rect class="tab" x="195" y="30" width="5" height="56" rx="2"/><text class="t" x="209" y="53">BPE 学習(自作)</text><text class="s" x="209" y="72">tokenizer/bpe.py・74 秒</text></g>
+<g class="node" data-id="tokjson" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="360" y="30" width="140" height="56" rx="6"/><rect class="tab" x="360" y="30" width="5" height="56" rx="2"/><text class="t" x="374" y="53">myllm-32k.json</text><text class="s" x="374" y="72">語彙 32,808(特殊 40)</text></g>
+<g class="node" data-id="hfbridge" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="525" y="30" width="140" height="56" rx="6"/><rect class="tab" x="525" y="30" width="5" height="56" rx="2"/><text class="t" x="539" y="53">HF bridge</text><text class="s" x="539" y="72">Rust で高速符号化・ID 一致</text></g>
+<!-- 行 2: データ -->
+<g class="node" data-id="hub" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="30" y="150" width="140" height="56" rx="6"/><rect class="tab" x="30" y="150" width="5" height="56" rx="2"/><text class="t" x="44" y="173">HF Hub(streaming)</text><text class="s" x="44" y="192">FineWeb-Edu 5GB・Wiki 1.4GB</text></g>
+<g class="node" data-id="download" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="195" y="150" width="140" height="56" rx="6"/><rect class="tab" x="195" y="150" width="5" height="56" rx="2"/><text class="t" x="209" y="173">download</text><text class="s" x="209" y="192">data/hf_corpus.py・JSONL</text></g>
+<g class="node" data-id="clean" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="360" y="150" width="140" height="56" rx="6"/><rect class="tab" x="360" y="150" width="5" height="56" rx="2"/><text class="t" x="374" y="173">clean</text><text class="s" x="374" y="192">品質フィルタ・採用 99.5%</text></g>
+<g class="node" data-id="dedup" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="525" y="150" width="140" height="56" rx="6"/><rect class="tab" x="525" y="150" width="5" height="56" rx="2"/><text class="t" x="539" y="173">dedup</text><text class="s" x="539" y="192">MinHash + LSH(自作)</text></g>
+<g class="node" data-id="tokenize" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="690" y="150" width="140" height="56" rx="6"/><rect class="tab" x="690" y="150" width="5" height="56" rx="2"/><text class="t" x="704" y="173">tokenize → .bin</text><text class="s" x="704" y="192">uint16 memmap・1.41B tok</text></g>
+<g class="node" data-id="dataset" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="855" y="150" width="140" height="56" rx="6"/><rect class="tab" x="855" y="150" width="5" height="56" rx="2"/><text class="t" x="869" y="173">EpochTokenDataset</text><text class="s" x="869" y="192">重複なく 1 周・日英 2:8</text></g>
+<!-- 行 3: 学習 -->
+<g class="node" data-id="config" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="195" y="270" width="140" height="56" rx="6"/><rect class="tab" x="195" y="270" width="5" height="56" rx="2"/><text class="t" x="209" y="293">ModelConfig</text><text class="s" x="209" y="312">configs/model/*.yaml</text></g>
+<g class="node" data-id="model" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="360" y="270" width="140" height="56" rx="6"/><rect class="tab" x="360" y="270" width="5" height="56" rx="2"/><text class="t" x="374" y="293">MyLLM(MLX)</text><text class="s" x="374" y="312">model/mlx_impl/・③ タブ</text></g>
+<g class="node" data-id="trainer" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="855" y="270" width="140" height="56" rx="6"/><rect class="tab" x="855" y="270" width="5" height="56" rx="2"/><text class="t" x="869" y="293">Trainer</text><text class="s" x="869" y="312">AdamW・cosine・compile</text></g>
+<g class="node" data-id="ckpt" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="1020" y="270" width="140" height="56" rx="6"/><rect class="tab" x="1020" y="270" width="5" height="56" rx="2"/><text class="t" x="1034" y="293">checkpoints</text><text class="s" x="1034" y="312">safetensors・resume 可</text></g>
+<!-- 行 4: 推論・評価 -->
+<g class="node" data-id="torchref" tabindex="0" style="--stroke:var(--c-ref)"><rect class="box" x="360" y="390" width="140" height="56" rx="6"/><rect class="tab" x="360" y="390" width="5" height="56" rx="2"/><text class="t" x="374" y="413">torch_ref(PyTorch)</text><text class="s" x="374" y="432">参照実装・凍結</text></g>
+<g class="node" data-id="generate" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="525" y="390" width="140" height="56" rx="6"/><rect class="tab" x="525" y="390" width="5" height="56" rx="2"/><text class="t" x="539" y="413">generate</text><text class="s" x="539" y="432">KV Cache・top-p</text></g>
+<g class="node" data-id="evalpy" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="690" y="390" width="140" height="56" rx="6"/><rect class="tab" x="690" y="390" width="5" height="56" rx="2"/><text class="t" x="704" y="413">eval.py</text><text class="s" x="704" y="432">perplexity・プローブ 450 問</text></g>
+<g class="node" data-id="judge" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="855" y="390" width="140" height="56" rx="6"/><rect class="tab" x="855" y="390" width="5" height="56" rx="2"/><text class="t" x="869" y="413">Judge</text><text class="s" x="869" y="432">Ollama Qwen 27B / Claude</text></g>
+<g class="node" data-id="report" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="1020" y="390" width="140" height="56" rx="6"/><rect class="tab" x="1020" y="390" width="5" height="56" rx="2"/><text class="t" x="1034" y="413">report.md</text><text class="s" x="1034" y="432">勝率・Bradley-Terry</text></g>
+<!-- 矢印(行 1) -->
+<path class="edge" d="M170,58 H193" marker-end="url(#ar)"/>
+<path class="edge" d="M335,58 H358" marker-end="url(#ar)"/>
+<path class="edge" d="M500,58 H523" marker-end="url(#ar)"/>
+<path class="edge" d="M595,86 V118 H760 V148" marker-end="url(#ar)"/><text class="elabel" x="680" y="112" text-anchor="middle">符号化(encode_batch)</text>
+<!-- 矢印(行 2) -->
+<path class="edge" d="M170,178 H193" marker-end="url(#ar)"/>
+<path class="edge" d="M335,178 H358" marker-end="url(#ar)"/>
+<path class="edge" d="M500,178 H523" marker-end="url(#ar)"/>
+<path class="edge" d="M665,178 H688" marker-end="url(#ar)"/>
+<path class="edge" d="M830,178 H853" marker-end="url(#ar)"/>
+<path class="edge" d="M925,206 V268" marker-end="url(#ar)"/><text class="elabel" x="933" y="242">バッチ (x, y)</text>
+<!-- 矢印(行 3) -->
+<path class="edge" d="M335,298 H358" marker-end="url(#ar)"/>
+<path class="edge" d="M500,298 H853" marker-end="url(#ar)"/><text class="elabel" x="676" y="292" text-anchor="middle">forward / backward(bf16、fast attention)</text>
+<path class="edge" d="M995,298 H1018" marker-end="url(#ar)"/>
+<path class="edge" d="M1160,298 H1188" marker-end="url(#ar)"/><text class="elabel" x="1174" y="288" text-anchor="middle">② へ</text>
+<!-- checkpoint → 生成・評価(バス) -->
+<path class="edge" d="M1090,326 V358 H595 V388" marker-end="url(#ar)"/>
+<path class="edge" d="M760,358 V388" marker-end="url(#ar)"/>
+<text class="elabel" x="842" y="352" text-anchor="middle">学習済みの重みを読む</text>
+<!-- 行 4 -->
+<path class="edge" d="M665,418 H688" marker-end="url(#ar)"/><text class="elabel" x="676" y="410" text-anchor="middle">生成</text>
+<path class="edge" d="M830,418 H853" marker-end="url(#ar)"/><text class="elabel" x="841" y="410" text-anchor="middle">ペア比較</text>
+<path class="edge" d="M995,418 H1018" marker-end="url(#ar)"/>
+<!-- パリティ -->
+<path class="edge dashed" d="M430,326 V388" marker-start="url(#ar)" marker-end="url(#ar)"/><text class="elabel" x="438" y="362">logits 一致 4e-7</text>
+</svg>
+<figcaption>Tokenizer(上段)は一度学習して固定。Web コーパスは前処理を経て uint16 の配列になり、MLX の Trainer が学習した重みを checkpoint に書く。生成と評価はその重みを読んで動く。</figcaption>
+</figure>
+<div class="legend"><span style="--sw:var(--c-data)">データ・Tokenizer</span><span style="--sw:var(--c-model)">モデル</span><span style="--sw:var(--c-train)">学習</span><span style="--sw:var(--c-eval)">推論・評価</span><span style="--sw:var(--c-ref)">参照実装</span><span style="--sw:transparent;border:1px dashed var(--muted)">点線枠 = 計画</span></div>
+</section>
+
+<!-- ② Post-training -->
+<section class="canvas" id="tab-post" hidden>
+<figure>
+<svg viewBox="0 0 1200 430" role="img" aria-label="v1.0 の重みを初期値に、SFT で会話モデルを作り、Judge の選好ラベルで DPO、検証可能な報酬で GRPO へ進む流れ">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g class="node" data-id="v10" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="525" y="14" width="140" height="44" rx="6"/><rect class="tab" x="525" y="14" width="5" height="44" rx="2"/><text class="t" x="539" y="33">v1.0 checkpoint</text><text class="s" x="539" y="50">Phase 6・① タブから</text></g>
+<!-- 行 1: SFT -->
+<g class="node plan" data-id="sftdata" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="30" y="110" width="140" height="56" rx="6"/><rect class="tab" x="30" y="110" width="5" height="56" rx="2"/><text class="t" x="44" y="133">SFT データ(JSONL)</text><text class="s" x="44" y="152">SmolTalk・oasst2・dolly</text></g>
+<g class="node plan" data-id="template" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="195" y="110" width="140" height="56" rx="6"/><rect class="tab" x="195" y="110" width="5" height="56" rx="2"/><text class="t" x="209" y="133">chat template</text><text class="s" x="209" y="152">ChatML + loss マスク</text></g>
+<g class="node plan" data-id="sftds" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="360" y="110" width="140" height="56" rx="6"/><rect class="tab" x="360" y="110" width="5" height="56" rx="2"/><text class="t" x="374" y="133">SFTDataset</text><text class="s" x="374" y="152">padding・ignore_index=−1</text></g>
+<g class="node plan" data-id="sfttrainer" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="525" y="110" width="140" height="56" rx="6"/><rect class="tab" x="525" y="110" width="5" height="56" rx="2"/><text class="t" x="539" y="133">Trainer(init_from)</text><text class="s" x="539" y="152">同じ学習ループ・lr 3e-5</text></g>
+<g class="node plan" data-id="chat" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="690" y="110" width="140" height="56" rx="6"/><rect class="tab" x="690" y="110" width="5" height="56" rx="2"/><text class="t" x="704" y="133">v1.0-Chat</text><text class="s" x="704" y="152">Phase 8</text></g>
+<!-- 行 2: DPO -->
+<g class="node plan" data-id="prompts" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="30" y="230" width="140" height="56" rx="6"/><rect class="tab" x="30" y="230" width="5" height="56" rx="2"/><text class="t" x="44" y="253">プロンプト集</text><text class="s" x="44" y="272">held-out + Qwen 生成 5K</text></g>
+<g class="node plan" data-id="sampler" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="195" y="230" width="140" height="56" rx="6"/><rect class="tab" x="195" y="230" width="5" height="56" rx="2"/><text class="t" x="209" y="253">N サンプル生成</text><text class="s" x="209" y="272">v1.0-Chat・N=4・T=0.8</text></g>
+<g class="node plan" data-id="judgelabel" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="360" y="230" width="140" height="56" rx="6"/><rect class="tab" x="360" y="230" width="5" height="56" rx="2"/><text class="t" x="374" y="253">Judge × Constitution</text><text class="s" x="374" y="272">AI 選好ラベル(RLAIF)</text></g>
+<g class="node plan" data-id="dpo" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="525" y="230" width="140" height="56" rx="6"/><rect class="tab" x="525" y="230" width="5" height="56" rx="2"/><text class="t" x="539" y="253">DPO(自作 loss)</text><text class="s" x="539" y="272">β・参照モデル・暗黙報酬</text></g>
+<g class="node plan" data-id="dpomodel" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="690" y="230" width="140" height="56" rx="6"/><rect class="tab" x="690" y="230" width="5" height="56" rx="2"/><text class="t" x="704" y="253">v1.0-DPO</text><text class="s" x="704" y="272">Phase 9</text></g>
+<!-- 行 3: GRPO -->
+<g class="node plan" data-id="tasks" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="30" y="350" width="140" height="56" rx="6"/><rect class="tab" x="30" y="350" width="5" height="56" rx="2"/><text class="t" x="44" y="373">検証可能タスク</text><text class="s" x="44" y="392">算術・カウント・論理(生成)</text></g>
+<g class="node plan" data-id="rsft" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="195" y="350" width="140" height="56" rx="6"/><rect class="tab" x="195" y="350" width="5" height="56" rx="2"/><text class="t" x="209" y="373">推論 SFT</text><text class="s" x="209" y="392">Qwen thinking の蒸留</text></g>
+<g class="node plan" data-id="grpo" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="360" y="350" width="140" height="56" rx="6"/><rect class="tab" x="360" y="350" width="5" height="56" rx="2"/><text class="t" x="374" y="373">GRPO(自作)</text><text class="s" x="374" y="392">G サンプル・正答/形式報酬・KL</text></g>
+<g class="node plan" data-id="rmodel" tabindex="0" style="--stroke:var(--c-post)"><rect class="box" x="525" y="350" width="140" height="56" rx="6"/><rect class="tab" x="525" y="350" width="5" height="56" rx="2"/><text class="t" x="539" y="373">v1.0-R</text><text class="s" x="539" y="392">Phase 10</text></g>
+<!-- 矢印 -->
+<path class="edge" d="M595,58 V108" marker-end="url(#ar2)"/><text class="elabel" x="603" y="88">重みを初期値に</text>
+<path class="edge" d="M170,138 H193" marker-end="url(#ar2)"/>
+<path class="edge" d="M335,138 H358" marker-end="url(#ar2)"/>
+<path class="edge" d="M500,138 H523" marker-end="url(#ar2)"/><text class="elabel" x="511" y="130" text-anchor="middle">(x, y)</text>
+<path class="edge" d="M665,138 H688" marker-end="url(#ar2)"/>
+<path class="edge" d="M760,166 V198 H265 V228" marker-end="url(#ar2)"/><text class="elabel" x="512" y="192" text-anchor="middle">応答を生成する側 / 参照モデル・初期値になる側</text>
+<path class="edge" d="M595,198 V228" marker-end="url(#ar2)"/>
+<path class="edge" d="M170,258 H193" marker-end="url(#ar2)"/>
+<path class="edge" d="M335,258 H358" marker-end="url(#ar2)"/><text class="elabel" x="346" y="250" text-anchor="middle">a / b</text>
+<path class="edge" d="M500,258 H523" marker-end="url(#ar2)"/><text class="elabel" x="511" y="250" text-anchor="middle">chosen/rejected</text>
+<path class="edge" d="M665,258 H688" marker-end="url(#ar2)"/>
+<path class="edge" d="M760,286 V318 H265 V348" marker-end="url(#ar2)"/><text class="elabel" x="512" y="312" text-anchor="middle">初期値(推論 SFT)/ 参照モデル(KL)</text>
+<path class="edge" d="M430,318 V348" marker-end="url(#ar2)"/>
+<path class="edge" d="M170,378 H193" marker-end="url(#ar2)"/><text class="elabel" x="181" y="370" text-anchor="middle">問題</text>
+<path class="edge" d="M335,378 H358" marker-end="url(#ar2)"/>
+<path class="edge" d="M500,378 H523" marker-end="url(#ar2)"/>
+</svg>
+<figcaption>各段の出力モデルが次の段の「応答を生成する側」と「参照モデル・初期値」の両方になる。Judge(①タブと同じもの)が Phase 9 の選好ラベルを付け、Phase 10 では検証可能な報酬(正答・形式)が主、Judge は補助。</figcaption>
+</figure>
+<div class="legend"><span style="--sw:var(--c-post)">データ・成果物</span><span style="--sw:var(--c-train)">学習</span><span style="--sw:var(--c-eval)">Judge</span><span style="--sw:transparent;border:1px dashed var(--muted)">点線枠 = 計画(データと実装の一部は準備済み)</span></div>
+</section>
+
+<!-- ③ Transformer -->
+<section class="canvas" id="tab-model" hidden>
+<figure>
+<svg viewBox="0 0 760 870" role="img" aria-label="トークン ID から埋め込み、RMSNorm と自己注意と SwiGLU を残差で積んだブロック 12 層、最終正規化、共有重みの出力層、cross-entropy までの計算の流れ">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g class="node" data-id="m_ids" tabindex="0" style="--stroke:var(--c-data)"><rect class="box" x="280" y="16" width="300" height="46" rx="6"/><rect class="tab" x="280" y="16" width="5" height="46" rx="2"/><text class="t" x="294" y="36">input_ids(B, T)</text><text class="s" x="294" y="53">uint16 の窓 → int32・B=8, T=1024</text></g>
+<g class="node" data-id="m_emb" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="96" width="300" height="50" rx="6"/><rect class="tab" x="280" y="96" width="5" height="50" rx="2"/><text class="t" x="294" y="118">Token Embedding</text><text class="s" x="294" y="136">32,808 × 768・出力層と重みを共有(tie)</text></g>
+<rect class="frame" x="150" y="176" width="470" height="420" rx="10"/><text class="flabel" x="164" y="196">TransformerBlock × 12(base)・Pre-Norm 残差</text>
+<g class="node" data-id="m_rms1" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="212" width="300" height="46" rx="6"/><rect class="tab" x="280" y="212" width="5" height="46" rx="2"/><text class="t" x="294" y="232">RMSNorm</text><text class="s" x="294" y="249">x / √mean(x²) · w(mx.fast.rms_norm)</text></g>
+<g class="node" data-id="m_attn" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="286" width="300" height="60" rx="6"/><rect class="tab" x="280" y="286" width="5" height="60" rx="2"/><text class="t" x="294" y="308">Causal Self-Attention</text><text class="s" x="294" y="325">Q K V・GQA 12/4 heads・RoPE</text><text class="s" x="294" y="339">softmax(QKᵀ/√64 + mask) V(mx.fast SDPA)</text></g>
+<g class="node" data-id="m_kv" tabindex="0" style="--stroke:var(--c-eval)"><rect class="box" x="630" y="292" width="118" height="48" rx="6"/><rect class="tab" x="630" y="292" width="5" height="48" rx="2"/><text class="t" x="644" y="312">KV Cache</text><text class="s" x="644" y="329">生成時のみ</text></g>
+<g class="plus" data-id="m_add1"><circle cx="430" cy="384" r="12"/><text x="430" y="384">+</text></g>
+<g class="node" data-id="m_rms2" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="424" width="300" height="46" rx="6"/><rect class="tab" x="280" y="424" width="5" height="46" rx="2"/><text class="t" x="294" y="444">RMSNorm</text><text class="s" x="294" y="461">同じ式・別の重み</text></g>
+<g class="node" data-id="m_mlp" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="498" width="300" height="50" rx="6"/><rect class="tab" x="280" y="498" width="5" height="50" rx="2"/><text class="t" x="294" y="520">SwiGLU MLP</text><text class="s" x="294" y="538">down(silu(gate(x)) · up(x))・768 → 2048 → 768</text></g>
+<g class="plus" data-id="m_add2"><circle cx="430" cy="576" r="12"/><text x="430" y="576">+</text></g>
+<g class="node" data-id="m_final" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="628" width="300" height="46" rx="6"/><rect class="tab" x="280" y="628" width="5" height="46" rx="2"/><text class="t" x="294" y="648">RMSNorm(final)</text><text class="s" x="294" y="665">ブロックの外で 1 回</text></g>
+<g class="node" data-id="m_head" tabindex="0" style="--stroke:var(--c-model)"><rect class="box" x="280" y="704" width="300" height="50" rx="6"/><rect class="tab" x="280" y="704" width="5" height="50" rx="2"/><text class="t" x="294" y="726">lm_head(tied)</text><text class="s" x="294" y="744">h · Eᵀ → logits(B, T, 32,808)</text></g>
+<g class="node" data-id="m_loss" tabindex="0" style="--stroke:var(--c-train)"><rect class="box" x="280" y="784" width="300" height="50" rx="6"/><rect class="tab" x="280" y="784" width="5" height="50" rx="2"/><text class="t" x="294" y="806">cross-entropy</text><text class="s" x="294" y="824">logsumexp(z) − z_y(bf16 → fp32)・学習時のみ</text></g>
+<!-- 主経路 -->
+<path class="edge" d="M430,62 V94" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,146 V210" marker-end="url(#ar3)"/><text class="elabel" x="438" y="170">x(B, T, 768)</text>
+<path class="edge" d="M430,258 V284" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,346 V370" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,396 V422" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,470 V496" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,548 V562" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,588 V626" marker-end="url(#ar3)"/><text class="elabel" x="438" y="612">次のブロックへ(× 12)</text>
+<path class="edge" d="M430,674 V702" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,754 V782" marker-end="url(#ar3)"/>
+<!-- 残差 -->
+<path class="edge" d="M280,182 H200 V384 H416" marker-end="url(#ar3)"/><text class="elabel" x="206" y="290" transform="rotate(-90 206 290)" text-anchor="middle">residual: x をそのまま足す</text>
+<path class="edge" d="M280,400 H240 V576 H416" marker-end="url(#ar3)"/>
+<path class="edge" d="M430,182 V210" style="stroke:none"/>
+<!-- KV cache -->
+<path class="edge dashed" d="M580,316 H628" marker-start="url(#ar3)" marker-end="url(#ar3)"/>
+<!-- 埋め込み共有 -->
+<path class="edge dashed" d="M580,121 H700 V704 H582" marker-end="url(#ar3)"/><text class="elabel" x="706" y="420" transform="rotate(-90 706 420)" text-anchor="middle">同じ行列 E(25.2M params)を共有</text>
+</svg>
+<figcaption>1 トークン列が logits になるまで。各ブロックは「正規化 → 注意 → 足し戻し → 正規化 → MLP → 足し戻し」。残差(左の線)があるので 12 層積んでも勾配が届く。PyTorch 版(torch_ref)は同じ構造で、両者の logits が 4e-7 で一致することをテストしている。</figcaption>
+</figure>
+</section>
+
+<!-- ④ ロードマップ -->
+<section class="canvas" id="tab-road" hidden>
+<p class="hint" style="margin:0 0 10px">左の色:緑 = 完了、黄 = 進行中、灰 = 計画。タップで要点と計画・ノートの場所。</p>
+<div class="phases" id="phases"></div>
+</section>
+</div>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <div class="eyebrow">選択中</div>
+  <h2 id="p-title">ノードをタップしてください</h2>
+  <p class="sub" id="p-sub">左の図のどれかを選ぶと、ここに説明が出ます。</p>
+  <div id="p-body"></div>
+</aside>
+</div>
+</div>
+
+<script>
+const N = {
+ tokcorpus:{c:"データ",t:"Tokenizer 学習コーパス",s:"FineWeb-Edu 12MB(英)+ 日本語 Wikipedia 3MB。事前学習データより小さい別物",st:"ok",
+  now:"BPE のマージ規則を学ぶためだけのテキスト。純 Python の BPE は日本語の長いチャンクで遅いため、計画の 100MB から 15MB に縮めた。held-out での圧縮率が HF tokenizers と同等だったのが根拠。",
+  next:"Phase 11 で語彙 64K や CJK 1 文字分割を試すときに再利用。",
+  code:["myllm/data/tokenizer_corpus.py","scripts/phase03_data.py","data/raw/tokenizer/(git 外)"],notes:["notes/phase03_tokenizer.md §1, §8"],num:[["文書数","2,556"],["言語比","英 80% / 日 20%"]]},
+ bpe:{c:"Tokenizer",t:"BPE 学習(自作)",s:"最頻の隣接ペアを新トークンに置き換える、を 32,512 回",st:"ok",
+  now:"UTF-8 バイト 256 個を初期語彙にし、正規表現でチャンクに分けた上でペアの頻度を数える。同じチャンクをまとめて数える・ペア頻度を増分更新・遅延削除ヒープ、の 3 つで 15MB を 74 秒。",
+  next:"符号化の本番は HF bridge に任せる(一致確認済み)。自作版は教材・検証用として残す。",
+  code:["myllm/tokenizer/bpe.py(train / encode / decode)","myllm/tokenizer/pretokenize.py(GPT-4 の正規表現)","tests/test_tokenizer.py"],notes:["notes/phase03_tokenizer.md §2"],num:[["学習","74 秒(HF は 3.6 秒)"],["held-out 圧縮率","英 3.40 / 日 4.10 bytes/token"]]},
+ tokjson:{c:"Tokenizer",t:"myllm-32k.json",s:"語彙 32,768 + 特殊トークン 40 = 32,808",st:"ok",
+  now:"マージの列(順序 = 優先度)と特殊トークン ID を保存。<|endoftext|>=32768、<|im_start|> / <|im_end|>(チャット)、<|think|>(推論)、<|tool_call|>(ツール)、予約 32 個。語彙を後から変えると Embedding の形が変わり互換性が壊れるので、先に確保した。",
+  next:"Phase 8 以降で特殊トークンを実際に使い始める。",
+  code:["myllm/tokenizer/special.py","data/tokenizer/myllm-32k.json(git 外、再生成可)"],notes:["notes/phase03_tokenizer.md §4, §7"],num:[["ASCII トークン","71%"],["日本語トークン","26%"],["文字の途中で切れたもの","2%"]]},
+ hfbridge:{c:"Tokenizer",t:"HF bridge",s:"自作のマージを Rust 実装(HF tokenizers)に移す",st:"ok",
+  now:"バイト → 表示可能文字の写像(GPT-2 由来)で自作語彙を HF の BPE に変換。held-out 全文で ID 列が完全一致することを確認した上で、大量データの符号化はこちらを使う(CLAUDE.md §4「学習用実装と実用実装」の切替口)。",
+  next:"Phase 8 のチャットデータも同じ経路で符号化。",
+  code:["myllm/tokenizer/hf_bridge.py","tests/test_tokenizer.py::test_hf_bridge_matches_ours"],notes:["notes/phase03_tokenizer.md §6"],num:[["v1.0 データの符号化","1.41B tok を 5 分"]]},
+ hub:{c:"データ",t:"HF Hub(streaming)",s:"FineWeb-Edu(英、ODC-By)と Wikipedia 20231101.ja(CC BY-SA)",st:"ok",
+  now:"datasets の streaming で先頭から目標バイト数まで読む。全量(数十 GB)は読まない。キャッシュはプロジェクト内 data/.hf_cache。",
+  next:"Phase 11 で日英比率のアブレーション、必要なら別ソース(FineWeb2 ja など)を追加。",
+  code:["myllm/data/hf_corpus.py(HFCorpusSpec, download_specs)","myllm/data/pretrain_corpus.py(V01_SPECS / V10_SPECS)"],notes:["data/README.md(出典・ライセンス)"],num:[["英","5.0GB / 1,050,956 文書"],["日","1.4GB / 123,642 文書"],["取得","約 17 分(5MB/s)"]]},
+ download:{c:"データ",t:"download",s:"raw JSONL(1 行 1 文書)を書く",st:"ok",
+  now:"文書を溜めず 1 件ずつ追記し、書き終えてから sha256 を計算。manifest.json に出典・ライセンス・取得日を記録。",
+  next:"—",code:["myllm/data/hf_corpus.py","data/raw/pretrain_v10/manifest.json"],notes:["notes/phase06_pretraining.md §2"],num:[]},
+ clean:{c:"データ",t:"clean",s:"ゴミ文書を落とすヒューリスティック(FineWeb / Gopher の簡略版)",st:"ok",
+  now:"長さ・記号比率・数字比率・同じ行の繰り返し・箇条書きだけ・定型文(cookie 等)で除外。日本語は句読点が多いので閾値を緩める。除外理由を集計して返す。",
+  next:"雑な Web データ(Common Crawl 生)を使うときに閾値を詰める。",
+  code:["myllm/data/clean.py(reject_reason, CleanConfig)","tests/test_clean_dedup.py"],notes:["notes/phase06_pretraining.md §3"],num:[["採用率","英 99.5% / 日 99.5%"],["主な除外","英: bullets 0.3%, long_line 0.2%"]]},
+ dedup:{c:"データ",t:"dedup",s:"完全一致(SHA-1)+ 近似重複(MinHash + LSH)",st:"ok",
+  now:"文書を 5-gram の集合とみなし、128 個のハッシュの最小値(署名)の一致率で Jaccard 類似度を推定。16 バンドの LSH で候補を絞り、0.8 以上を重複とする。全対比較 O(N²) をバケット参照 O(N) に。",
+  next:"Phase 11 で「重複除去あり / なし」の学習比較。",
+  code:["myllm/data/dedup.py(MinHasher, LSHIndex, deduplicate)"],notes:["notes/phase06_pretraining.md §4"],num:[["英の重複","exact 3,743 / near 1,767(0.5%)"],["速度","1,120 文書/秒・16 分"]]},
+ tokenize:{c:"データ",t:"tokenize → .bin",s:"文書を符号化し、<|endoftext|> を挟んで 1 本の uint16 配列に",st:"ok",
+  now:"語彙 32,808 < 65,536 なので uint16(1 トークン 2 バイト)。文書単位で 1% を val に。memmap で読むので 2GB でも全部メモリに載せない。",
+  next:"—",code:["myllm/data/tokenize.py(tokenize_jsonl_to_bin, load_bin)","data/processed/v1_0/*.bin, meta.json"],notes:["notes/phase05_training.md §2"],num:[["英 train","1,079.9M tok(4.46 B/tok)"],["日 train","332.2M tok(4.08 B/tok)"]]},
+ dataset:{c:"データ",t:"EpochTokenDataset",s:"重複なく 1 周ずつ、日英を重み 0.2 : 0.8 で混ぜる",st:"ok",
+  now:"各ソースを seq_len の窓に切り、エポックごとに開始位置をずらしてシャッフル。順序は (seed, ソース, epoch) から決定的に再生成するので、保存する状態はカーソルだけ。復元抽出(Phase 5 の TokenDataset)だと 1 エポック分引いてもユニーク窓の 63% しか見ない。",
+  next:"—",code:["myllm/data/dataset.py(EpochTokenDataset / TokenDataset)","tests/test_dataset.py"],notes:["notes/phase06_pretraining.md §5"],num:[["バッチ","(8, 1024) × 累積 8 = 65,536 tok/step"]]},
+ config:{c:"モデル",t:"ModelConfig",s:"GPT-2 型 / Llama 型をフラグで切り替える dataclass + YAML",st:"ok",
+  now:"vocab_size, d_model, n_layers, n_heads, n_kv_heads, d_ff, norm_type, activation, pos_encoding, rope_theta, tie_embeddings, fast_attention, fast_kernels。パラメータ数を式で見積もる n_params() は実装と一致することをテスト。PyTorch 版と MLX 版が同じ config を読む。",
+  next:"Phase 11 で MoE / sliding window / MLA のフラグを追加。",
+  code:["myllm/model/config.py","configs/model/tiny.yaml(12.8M)/ small.yaml(40.4M)/ base.yaml(100.7M)"],notes:["notes/phase04_transformer.md §9"],num:[["base","d 768・12 層・12 heads(kv 4)・d_ff 2048・ctx 1024"]]},
+ model:{c:"モデル",t:"MyLLM(MLX 主実装)",s:"Embedding → TransformerBlock × L → RMSNorm → tied head",st:"ok",
+  now:"Phase 5 以降の学習・推論・post-training はすべてこの実装。③ タブに内部構造。fast_attention / fast_kernels で Metal の融合カーネルを使う(自作版と一致確認済み)。inputs_embeds でも入力できる(Phase 12 の画像・音声アダプタ用 Interface)。",
+  next:"Phase 11 のアーキテクチャ実験、Phase 12 の量子化・アダプタ。",
+  code:["myllm/model/mlx_impl/{model,block,attention,mlp,norm,rope}.py","tests/test_kv_cache.py, tests/test_fast_kernels.py"],notes:["notes/phase04_transformer.md §3〜§5, §8"],num:[["v0.1","12.8M"],["v0.2","40.4M"],["v1.0","100.7M"]]},
+ trainer:{c:"学習",t:"Trainer",s:"勾配累積 → クリッピング → LR スケジュール → AdamW(fp32 マスター)",st:"ok",
+  now:"1 step = 8 マイクロバッチの勾配を足す → ノルム 1.0 で縮める → warmup + cosine の lr → 自作 AdamW。重みは bf16、optimizer が fp32 のマスター重みを持つ(bf16 だけだと小さな更新が丸めで消える)。forward + backward は mx.compile で融合(+10%)。checkpoint は 1000 step と 30 分ごと、SIGTERM で安全停止、--resume で中断なしと同じ軌道。",
+  next:"Phase 8〜10 も同じ Trainer(データセットと初期値だけ替える)。",
+  code:["myllm/training/loop.py(Trainer)","myllm/training/optimizer.py(AdamW)","myllm/training/schedule.py","myllm/training/losses_mlx.py","scripts/train.py・configs/train/*.yaml"],notes:["notes/phase05_training.md §3, §6","notes/phase06_pretraining.md §7"],num:[["v1.0 速度","7,800 tok/s(約 53 時間)"],["ピークメモリ","10〜11GB(+ キャッシュ上限 4GB)"]]},
+ ckpt:{c:"学習",t:"checkpoints",s:"model.safetensors + optimizer.safetensors + trainer_state.json",st:"ok",
+  now:"重み・optimizer 状態(m, v, fp32 マスター)・step・データの位置・乱数を保存。最新 3 つを残す。latest ファイルが最新を指す。",
+  next:"v1.0 の final が Phase 8 の init_from になる(② タブ)。",
+  code:["experiments/<日付>_<run>/checkpoints/","myllm/training/loop.py(save_checkpoint / load_checkpoint)"],notes:["experiments/README.md"],num:[["v0.1","experiments/20260904_v0_1/checkpoints/final"],["v0.2","experiments/20260905_v0_2/checkpoints/final"],["v1.0","experiments/20260905_v1_0/(学習中)"]]},
+ torchref:{c:"参照実装",t:"torch_ref(PyTorch)",s:"Phase 1〜4 の学習用実装。Phase 4 完了後は凍結",st:"ok",
+  now:"単頭 → 多頭 → causal → GQA、RoPE、RMSNorm、SwiGLU を PyTorch で自分で書いたもの。F.scaled_dot_product_attention との一致、RoPE の相対位置性、causal の未来遮断をテスト。MLX 版と同じ重みで logits が一致することを 3 構成で保証(パリティテスト)。",
+  next:"新機能は MLX に入れ、参照が必要なときだけここにも足す。",
+  code:["myllm/model/torch_ref/","myllm/model/convert.py(torch ↔ MLX の重み受け渡し)","tests/test_attention.py, tests/test_parity.py"],notes:["notes/phase04_transformer.md"],num:[["パリティ","最大差 4e-7(fp32)"]]},
+ generate:{c:"推論",t:"generate",s:"prefill → 1 トークンずつ decode。KV Cache で過去を再計算しない",st:"ok",
+  now:"温度・top-k・top-p でサンプリング。<|endoftext|> で停止。キャッシュあり / なしで同じ出力になることをテスト。greedy(T=0)は小さなモデルでは同じ句を繰り返す。",
+  next:"Phase 8 でチャット形式(<|im_end|> 停止)、Phase 12 で OpenAI 互換サーバ・repetition penalty。",
+  code:["myllm/inference/generate.py","myllm/inference/kv_cache.py","myllm/inference/sampling_mlx.py","scripts/generate.py, scripts/chat.py"],notes:["notes/phase05_training.md §1, §4"],num:[["速度(tiny)","306 tok/s(キャッシュなし 164)"]]},
+ evalpy:{c:"評価",t:"eval.py",s:"perplexity → プローブタスク → (任意)Judge → Markdown レポート",st:"ok",
+  now:"val の重複なし窓で loss / ppl / bits per byte。プローブは 4 択(選択肢の log 確率を比べる尤度方式)と生成(完全一致)。MyLLM と Ollama のモデルを同じタスクで並べる。",
+  next:"v1.0 完了後に v0.1 / v0.2 / v1.0 / Qwen を同じ表に。Phase 8 以降はチャット形式の評価を追加。",
+  code:["scripts/eval.py","myllm/evaluation/{perplexity,runner,report}.py","myllm/evaluation/tasks/(450 問)","configs/eval/default.yaml"],notes:["notes/phase07_evaluation.md §1〜§3"],num:[["v0.2 プローブ","事実 59% / 日本語文法 62% / コード 22% / 算術 0%"],["Qwen3.5-0.8B","95 / 81 / 90 / 98.5%"]]},
+ judge:{c:"評価",t:"Judge(LLM-as-judge)",s:"Ollama 上の Qwen3.8-27B(既定)/ Claude API(任意・課金)",st:"ok",
+  now:"2 つの応答を比べて JSON で勝敗を返す。位置バイアス対策に A/B を入れ替えて 2 回聞き、一致したときだけ勝ち。sqlite にキャッシュ。ChatBackend(API 呼び出し)と LLMJudge(判定ロジック)を分離。27B は 17GB なので学習と同時には動かせない。",
+  next:"Phase 9 で Constitution に基づく選好ラベル、Phase 10 で補助報酬。学習用と評価用で Judge を分ける(自己選好バイアス)。",
+  code:["myllm/evaluation/judge/{base,ollama,claude,cache,debias}.py","configs/eval/judge_prompts.jsonl(日英 50)"],notes:["notes/phase07_evaluation.md §4"],num:[["v0.2 勝率","vs 0.8B 2% / vs 2B 1%"],["判定回数","50 prompts × 2 × 2 = 200"]]},
+ report:{c:"評価",t:"report.md",s:"perplexity・正答率・勝率・Bradley-Terry を 1 枚に",st:"ok",
+  now:"experiments/<run>/eval/<日時>/report.md と eval.json。Bradley-Terry は「i が j に勝つ確率 = p_i/(p_i+p_j)」の最尤推定で、RLHF の報酬モデルと同じ確率モデル。",
+  next:"バージョン間(Chat / DPO / R)の成長をこの表で追う。",
+  code:["myllm/evaluation/rating.py(bradley_terry, elo, win_rate)","myllm/evaluation/report.py"],notes:["notes/phase07_evaluation.md §4"],num:[]},
+ v10:{c:"学習",t:"v1.0 checkpoint",s:"base 100.7M・1.5B トークン・学習中",st:"wip",
+  now:"① タブの checkpoints と同じもの。2026-09-05 08:25 JST に開始、7,800 tok/s、約 53 時間。",
+  next:"完了後に評価 → SFT の初期値(init_from)。",code:["experiments/20260905_v1_0/","configs/train/v1_0.yaml"],notes:["HANDOFF.md §3"],num:[["step 500 の val","英 5.29 / 日 5.58"]]},
+ sftdata:{c:"データ",t:"SFT データ(JSONL)",s:"公開の指示・会話データを user / assistant の統一形式に",st:"wip",
+  now:"SmolTalk 50,000(英)、OASST2 3,297(英)、oasst2-33k-ja 32,582、dolly-15k-ja 14,926。取得・検証済み。申請制のデータ(ichikara など)は使わない。",
+  next:"v1.0 完了後に Qwen 27B で日英 5K ずつ合成(Self-Instruct 風)し、Judge で低品質を除外。",
+  code:["myllm/data/sft_corpus.py","scripts/phase08_data.py","data/raw/sft/*.jsonl"],notes:["plans/plan_08.md"],num:[["合計","100,805 会話"]]},
+ template:{c:"データ",t:"chat template + loss マスク",s:"ChatML: <|im_start|>role\\n内容<|im_end|>\\n",st:"wip",
+  now:"assistant の発話と直後の <|im_end|> だけ loss の対象(mask=1)。user を学習させると質問生成に容量を使う。<|im_end|> を含めるのは「喋り終える」ことを学ばせるため。役割ごとに断片単位で符号化し連結。実装・テスト済み。",
+  next:"Phase 10 で <|think|> の思考区間、Phase 12 で <|tool_call|> を同じ仕組みで扱う。",
+  code:["myllm/posttrain/chat_template.py","tests/test_chat_template.py"],notes:["plans/plan_08.md"],num:[]},
+ sftds:{c:"データ",t:"SFTDataset",s:"会話をテンプレート化し、マスク 0 とパディングを y=−1 に",st:"wip",
+  now:"Trainer は y の −1 を loss から除くので、学習ループ本体は事前学習と同じ。padding 方式(packing は実験項目)。tiny で smoke 済み:77,674 会話、学習対象 19.2M トークン。",
+  next:"v1.0 完了後に本番。epoch 数(1 / 3 / 5)と英語のみ / 日英の比較。",
+  code:["myllm/posttrain/sft_dataset.py","scripts/train.py(data_format: chat)"],notes:["plans/plan_08.md"],num:[]},
+ sfttrainer:{c:"学習",t:"Trainer(init_from)",s:"v1.0 の重みだけ読み、optimizer は新規。lr 3e-5",st:"plan",
+  now:"configs/train/sft_v1_0.yaml。実効 32 会話/step、約 3,000 step(100M トークン相当、1 エポック弱)。",
+  next:"v1.0 完了後、約 1〜2 時間。",
+  code:["configs/train/sft_v1_0.yaml","scripts/train.py(init_from)"],notes:["HANDOFF.md §4"],num:[]},
+ chat:{c:"成果物",t:"v1.0-Chat",s:"「日本の首都は?」に「東京です」と答える形式を学んだモデル",st:"plan",
+  now:"Phase 8 の成果物。scripts/chat.py で対話。Judge 勝率(vs base、チャット形式プロンプト)が改善すること、プローブが base と同等以上であることが完了条件。",
+  next:"Phase 9 の応答サンプル生成と、DPO の参照モデル・初期値。",
+  code:["scripts/chat.py","myllm/inference/chat.py"],notes:["plans/plan_08.md 完了条件"],num:[]},
+ prompts:{c:"データ",t:"プロンプト集",s:"Phase 8 の held-out + Qwen で生成した多様な指示 5K",st:"plan",
+  now:"選好データを作るための質問セット。学習に使った会話とは重ならないようにする。",next:"—",code:["(Phase 9 で scripts/phase09_label.py)"],notes:["plans/plan_09.md"],num:[]},
+ sampler:{c:"学習",t:"N サンプル生成",s:"各プロンプトに v1.0-Chat が N=4 個の応答(T=0.8)",st:"plan",
+  now:"同じモデルの応答同士を比べるので、差は「たまたま良かった / 悪かった」の部分。これを Judge で選び分けると、モデル自身の分布の良い側へ寄せられる。",
+  next:"—",code:["(Phase 9 で myllm/posttrain/sample.py)"],notes:["plans/plan_09.md"],num:[]},
+ judgelabel:{c:"Judge",t:"Judge × Constitution",s:"原則(configs/constitution.yaml、10 個)に照らして a / b を比べる",st:"plan",
+  now:"Constitutional AI / RLAIF:人ではなく LLM が原則に基づいて選好を付ける。Judge は Qwen 27B(無料・無制限)。critique → revision で SFT データを書き直す第 1 段階も任意で行う。原則を足す・削る実験が「自分の AI の性格」を作る。",
+  next:"ラベル 10K〜20K 件。一部を自分で人手ラベルして一致率を測る。",
+  code:["configs/constitution.yaml(初版あり)","myllm/evaluation/judge/base.py(compare, critique_revise)","(Phase 9 で myllm/posttrain/constitution.py)"],notes:["plans/plan_09.md","notes/phase07_evaluation.md §4"],num:[]},
+ dpo:{c:"学習",t:"DPO(自作 loss)",s:"報酬モデルなしで選好を直接最適化(Rafailov et al. 2023)",st:"plan",
+  now:"loss = −log σ(β[(log π(chosen) − log π_ref(chosen)) − (log π(rejected) − log π_ref(rejected))])。参照モデル(v1.0-Chat、凍結)の log 確率は事前計算。β・暗黙報酬マージン・KL を記録。",
+  next:"β 0.05 / 0.1 / 0.5 の比較、応答長の変化(長さバイアス)。任意で報酬モデル + RLOO。",
+  code:["(Phase 9 で myllm/posttrain/dpo.py, configs/train/dpo_v1_0.yaml, tests/test_dpo.py)"],notes:["plans/plan_09.md"],num:[]},
+ dpomodel:{c:"成果物",t:"v1.0-DPO",s:"Constitution に沿った「性格」を持つモデル",st:"plan",
+  now:"完了条件:評価 Judge(学習ラベルの Judge とは別)で v1.0-Chat に対する勝率が 55〜70%。",next:"Phase 10 の初期値。",code:["(Phase 9)"],notes:["plans/plan_09.md"],num:[]},
+ tasks:{c:"データ",t:"検証可能タスク",s:"算術・カウント・並べ替え・簡単な論理を日英でプログラム生成",st:"plan",
+  now:"各タスクに verify(answer) がある = 報酬を自動計算できる(RLVR)。形式は <|think|>…<|/think|> の後に最終回答。Phase 7 の arithmetic タスク(200 問)が原型。",
+  next:"—",code:["(Phase 10 で myllm/posttrain/tasks/)","myllm/evaluation/tasks/data/arithmetic.jsonl(原型)"],notes:["plans/plan_10.md"],num:[]},
+ rsft:{c:"学習",t:"推論 SFT",s:"Qwen 27B の thinking 出力のうち正答したものだけを教材に(rejection sampling)",st:"plan",
+  now:"日英 8K 件を目標。Phase 8 の SFT データを 20% 混ぜて忘却を防ぐ。まず形式(思考タグ)と手順の書き方を学ばせ、その後 GRPO で強化する。",
+  next:"—",code:["(Phase 10 で scripts/phase10_distill.py, configs/train/rsft_v1_0.yaml)"],notes:["plans/plan_10.md"],num:[]},
+ grpo:{c:"学習",t:"GRPO(自作)",s:"グループ内の相対アドバンテージで方針を更新(DeepSeekMath)",st:"plan",
+  now:"各問題に G=8 個の応答を生成し、報酬(正答 + 形式)の平均と標準偏差で正規化したアドバンテージを使う。clipped 目的関数 + KL(参照 = 推論 SFT)。Judge の報酬は開放的な問題向けの補助。生成と学習を分離し mx.eval の位置に注意。",
+  next:"G 4 / 8 / 16、KL 係数 0、形式報酬のみ / 正答報酬のみの比較。応答長の暴走の観察。",
+  code:["(Phase 10 で myllm/posttrain/grpo.py, rewards.py, tests/test_grpo.py)"],notes:["plans/plan_10.md"],num:[]},
+ rmodel:{c:"成果物",t:"v1.0-R",s:"問題 → 思考 → 検証 → 回答、を学んだモデル",st:"plan",
+  now:"完了条件:held-out の推論タスク正答率が推論 SFT より改善、形式遵守率 90% 以上、報酬曲線・応答長のグラフ。",next:"Phase 11 でレシピ確定、Phase 12 でサーバ・ツール呼び出し。",code:["(Phase 10)"],notes:["plans/plan_10.md"],num:[]},
+ m_ids:{c:"入力",t:"input_ids(B, T)",s:"memmap の uint16 から切った窓を int32 に",st:"ok",
+  now:"B=8, T=1024(v1.0)。x は位置 0..T−1、正解 y は 1..T(1 つずらし)。Trainer のマイクロバッチ。",next:"—",code:["myllm/data/dataset.py(sample_batch)"],notes:["notes/phase05_training.md §2"],num:[["1 step","65,536 トークン(8 × 1024 × 累積 8)"]]},
+ m_emb:{c:"モデル",t:"Token Embedding",s:"ID → 768 次元ベクトル。表 E は 32,808 × 768",st:"ok",
+  now:"nn.Embedding。出力層(lm_head)と同じ行列を使う(tie)ので 25.2M パラメータを 1 回だけ持つ。RoPE を使うので位置埋め込みの表はない(GPT-2 型のときだけ pos_emb を足す)。",
+  next:"Phase 12 で画像・音声のアダプタ出力を inputs_embeds としてここに差し込む。",
+  code:["myllm/model/mlx_impl/model.py(embed, tok_emb.as_linear)"],notes:["notes/phase04_transformer.md §9"],num:[["base の Embedding","25.2M / 100.7M(25%)"]]},
+ m_rms1:{c:"モデル",t:"RMSNorm",s:"x / √(mean(x²) + ε) · w。平均を引かない LayerNorm",st:"ok",
+  now:"Pre-Norm:サブ層の入力を正規化する。深く積んだときのスケールの暴れを抑える(Phase 1 で深い MLP が学習できなかった問題への対策)。半精度では統計量を fp32 で計算。fast_kernels=True で mx.fast.rms_norm(自作版と一致テスト済み)。",
+  next:"Phase 11 で LayerNorm との比較。",code:["myllm/model/mlx_impl/norm.py","tests/test_fast_kernels.py"],notes:["notes/phase04_transformer.md §5"],num:[["パラメータ","768(scale のみ)× 25 か所"]]},
+ m_attn:{c:"モデル",t:"Causal Self-Attention",s:"トークン間で情報を混ぜる唯一の場所",st:"ok",
+  now:"x を Wq, Wk, Wv で写像 → 12 個の Q ヘッド、4 個の K/V ヘッド(GQA、3 つの Q が 1 つの K/V を共有)→ RoPE で Q, K を位置に応じて回転 → softmax(QKᵀ/√64 + causal mask) V → ヘッドを結合 → Wo。√64 で割るのは内積の分散を抑えて softmax の飽和を防ぐため。fast_attention=True で mx.fast.scaled_dot_product_attention(スコア行列を書き出さない)。",
+  next:"Phase 11 で sliding window / MLA の実験。",
+  code:["myllm/model/mlx_impl/attention.py(scaled_dot_product_attention, CausalSelfAttention)","myllm/model/mlx_impl/rope.py","tests/test_attention.py(torch 版)"],notes:["notes/phase04_transformer.md §3, §4, §6(ヒートマップ)"],num:[["base 1 層","Wq 768², Wk/Wv 768×256, Wo 768²"],["GQA の効果","KV Cache が 1/3"]]},
+ m_kv:{c:"推論",t:"KV Cache",s:"生成時に過去の K, V を保存して再計算しない",st:"ok",
+  now:"層ごとに (B, 4, T_cached, 64) を保持し、新トークンの K, V を連結。RoPE の位置はキャッシュ済み数から始める。causal マスクは (T_q, T_k) のオフセット付き。学習時は使わない。",
+  next:"Phase 12 で最大長を先に確保する実装に。",
+  code:["myllm/inference/kv_cache.py","tests/test_kv_cache.py"],notes:["notes/phase05_training.md §4"],num:[["tiny・T=512","1.5MB / 系列"]]},
+ m_add1:{c:"モデル",t:"残差の足し戻し(+)",s:"x + Attention(Norm(x))",st:"ok",
+  now:"サブ層は「x に何を足すか」だけ学べばよい。初期状態で恒等写像が成り立つので 12 層積んでも勾配が届く。残差に足される出力射影(Wo, down)は 0.02/√(2L) で小さく初期化して分散の膨張を防ぐ。",
+  next:"—",code:["myllm/model/mlx_impl/block.py"],notes:["notes/phase01_backprop.md §7(深い網が学習できない現象)","notes/phase04_transformer.md"],num:[]},
+ m_rms2:{c:"モデル",t:"RMSNorm(MLP 前)",s:"同じ式、別の重み",st:"ok",now:"MLP の入力を正規化。1 ブロックに RMSNorm は 2 つ。",next:"—",code:["myllm/model/mlx_impl/block.py(mlp_norm)"],notes:[],num:[]},
+ m_mlp:{c:"モデル",t:"SwiGLU MLP",s:"down(silu(gate(x)) · up(x))。各トークンを個別に変換",st:"ok",
+  now:"gate の活性化が「どの成分を通すか」を選び、up の値を選択的に通す。3 つの行列(768→2048 が 2 つ、2048→768 が 1 つ)。GELU の 4d と同じパラメータ数にするため d_ff は 8/3 d を 64 の倍数に丸める。パラメータの大半はここにある。",
+  next:"Phase 11 で GELU との比較、MoE(8 experts, top-2)への置き換え実験。",
+  code:["myllm/model/mlx_impl/mlp.py"],notes:["notes/phase04_transformer.md §5"],num:[["base 1 層","3 × 768 × 2048 = 4.7M"]]},
+ m_add2:{c:"モデル",t:"残差の足し戻し(+)",s:"x + MLP(Norm(x))。これで 1 ブロック",st:"ok",now:"出力が次のブロックの入力。12 回繰り返す。",next:"—",code:["myllm/model/mlx_impl/block.py"],notes:[],num:[]},
+ m_final:{c:"モデル",t:"RMSNorm(final)",s:"最後のブロックの出力を正規化して head へ",st:"ok",now:"ブロックの外で 1 回。",next:"—",code:["myllm/model/mlx_impl/model.py(final_norm)"],notes:[],num:[]},
+ m_head:{c:"モデル",t:"lm_head(tied)",s:"h · Eᵀ で 32,808 個のスコア(logits)",st:"ok",
+  now:"Embedding の行列 E を転置して使う(tok_emb.as_linear)。tie しない場合は別の 32,808 × 768 を持つ。語彙が大きいと出力層の計算とメモリが支配的になる。",
+  next:"Phase 12 で int8 / int4 量子化。",code:["myllm/model/mlx_impl/model.py(__call__ の最後)"],notes:["notes/phase02_charlm.md §3(語彙と出力層の肥大)"],num:[["logits","(8, 1024, 32,808) = 2.1GB(fp32)"]]},
+ m_loss:{c:"学習",t:"cross-entropy",s:"−log softmax(z)_y = logsumexp(z) − z_y",st:"ok",
+  now:"語彙全体の log 確率 (N, V) を実体化せず、logsumexp と正解位置の値だけで計算する。最初の実装は log_softmax 全体を fp32 で作っていて、中間配列でメモリが溢れ 1/30 の速度だった。ignore_index=−1 の位置(SFT の user 発話・パディング)は除く。",
+  next:"Phase 9 の DPO、Phase 10 の GRPO はこの log 確率を材料にする。",
+  code:["myllm/training/losses_mlx.py","tests/test_training_core.py"],notes:["notes/phase05_training.md §6"],num:[["一様分布の loss","ln 32,808 = 10.4"],["v0.2 final","英 3.66 / 日 3.46"]]},
+};
+const PHASES = [
+ ["00","開発環境","ok","uv + Python 3.12、PyTorch(MPS)+ MLX、ハードウェア実測(行列積 8.7 TFLOPS、帯域 374GB/s)","plans/plan_00.md","notes/phase00_env.md"],
+ ["01","ニューラルネットの基礎","ok","スカラー autograd を自作し、同じ MLP を自作 / PyTorch / MLX で学習。勾配が 4e-16 で一致","plans/plan_01.md","notes/phase01_backprop.md"],
+ ["02","文字レベル言語モデル","ok","bigram → MLP LM。自作 softmax / cross-entropy。英語 MLP val 1.93、文脈長 4〜8 が最良","plans/plan_02.md","notes/phase02_charlm.md"],
+ ["03","Tokenizer","ok","byte-level BPE 自作、32K 語彙、HF tokenizers への橋渡し(ID 完全一致)","plans/plan_03.md","notes/phase03_tokenizer.md"],
+ ["04","Transformer","ok","GPT-2 型 → Llama 型。PyTorch 参照 + MLX 主実装、パリティ 4e-7。文字コーパスで val 1.61","plans/plan_04.md","notes/phase04_transformer.md"],
+ ["05","MyLLM v0.1","ok","MLX 学習ループ、自作 AdamW、KV Cache。12.8M・100M トークン・42 分。TinyStories 風の一貫した物語","plans/plan_05.md","notes/phase05_training.md"],
+ ["06","Pre-training パイプライン","wip","clean / dedup / エポック管理。v0.2(40M)完了、v1.0(101M・1.5B tok)学習中","plans/plan_06.md","notes/phase06_pretraining.md"],
+ ["07","評価","wip","perplexity・プローブ 450 問・LLM-as-judge・Bradley-Terry。v1.0 の評価で完了","plans/plan_07.md","notes/phase07_evaluation.md"],
+ ["08","Instruction Tuning","plan","ChatML + loss マスク、SFT データ 100,805 会話(準備済み)。v1.0 完了後に SFT → v1.0-Chat","plans/plan_08.md","—"],
+ ["09","選好学習(RLAIF)","plan","Constitution(初版 10 原則)→ Qwen Judge の選好ラベル → DPO 自作 → v1.0-DPO","plans/plan_09.md","—"],
+ ["10","Reasoning","plan","検証可能タスク → 推論 SFT(Qwen 蒸留)→ GRPO 自作(RLVR)→ v1.0-R","plans/plan_10.md","—"],
+ ["11","自分だけのレシピ","plan","アブレーション(RoPE / Norm / 活性化 / 語彙 / 日英比率 / CJK 分割)、簡易スケーリング則、MoE など","plans/plan_11.md","—"],
+ ["12","拡張性","plan","OpenAI 互換サーバ、tool calling、RAG、量子化、Vision / Audio アダプタの Interface","plans/plan_12.md","—"],
+];
+const ST = {ok:["完了","ok"], wip:["進行中","wip"], plan:["計画","plan"]};
+const panel = {title:document.getElementById("p-title"), sub:document.getElementById("p-sub"), body:document.getElementById("p-body")};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function show(id){
+  const n = N[id]; if(!n) return;
+  document.querySelectorAll(".node.selected,.plus.selected").forEach(e=>e.classList.remove("selected"));
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.add("selected"));
+  const [label, cls] = ST[n.st];
+  panel.title.textContent = n.t;
+  panel.sub.innerHTML = `<span class="chip ${cls}">${label}</span><span class="chip">${esc(n.c)}</span> ${esc(n.s)}`;
+  let h = `<h3>何をしているか</h3><p>${esc(n.now)}</p>`;
+  h += `<h3>これからどうなるか</h3><p>${esc(n.next)}</p>`;
+  if(n.code&&n.code.length) h += `<h3>コードの場所</h3><ul>${n.code.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`;
+  if(n.notes&&n.notes.length) h += `<h3>ノート</h3><ul>${n.notes.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`;
+  if(n.num&&n.num.length) h += `<h3>数字</h3><dl class="num">${n.num.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  panel.body.innerHTML = h;
+}
+function showPhase(p){
+  const [no,name,st,summary,plan,note] = p;
+  document.querAll = null;
+  document.querySelectorAll(".phase.selected").forEach(e=>e.classList.remove("selected"));
+  document.querySelector(`.phase[data-no="${no}"]`).classList.add("selected");
+  const [label, cls] = ST[st];
+  panel.title.textContent = `Phase ${no} — ${name}`;
+  panel.sub.innerHTML = `<span class="chip ${cls}">${label}</span>`;
+  panel.body.innerHTML = `<h3>要点</h3><p>${esc(summary)}</p><h3>計画とノート</h3><ul><li><code>${esc(plan)}</code></li><li><code>${esc(note)}</code></li></ul><p class="hint">計画には完了条件と変更履歴、ノートには理論・実測・ハマった点がある。</p>`;
+}
+// ノードのイベント
+document.querySelectorAll(".node,.plus").forEach(el=>{
+  el.addEventListener("click",()=>show(el.dataset.id));
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); show(el.dataset.id);} });
+});
+document.querySelectorAll(".plus").forEach(el=>{el.setAttribute("tabindex","0"); el.style.cursor="pointer";});
+// ロードマップ
+const ph = document.getElementById("phases");
+PHASES.forEach(p=>{
+  const b = document.createElement("button"); b.className="phase"; b.dataset.no=p[0];
+  b.style.setProperty("--st", `var(--${p[2]})`);
+  b.innerHTML = `<div class="n">PHASE ${p[0]}</div><div class="nm">${esc(p[1])}</div><div class="rs">${ST[p[2]][0]}</div>`;
+  b.addEventListener("click",()=>showPhase(p)); ph.appendChild(b);
+});
+// タブ
+const tabs = document.querySelectorAll(".tab");
+function selectTab(name){
+  tabs.forEach(t=>t.setAttribute("aria-selected", String(t.dataset.tab===name)));
+  ["pre","post","model","road"].forEach(k=>{document.getElementById("tab-"+k).hidden = (k!==name);});
+  try{ localStorage.setItem("myllm-arch-tab", name); }catch(e){}
+}
+tabs.forEach(t=>t.addEventListener("click",()=>selectTab(t.dataset.tab)));
+let initial = "pre"; try{ initial = localStorage.getItem("myllm-arch-tab") || "pre"; }catch(e){}
+selectTab(initial);
+show("trainer");
+</script>
