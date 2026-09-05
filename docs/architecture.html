@@ -467,7 +467,6 @@ function show(id){
 }
 function showPhase(p){
   const [no,name,st,summary,plan,note] = p;
-  document.querAll = null;
   document.querySelectorAll(".phase.selected").forEach(e=>e.classList.remove("selected"));
   document.querySelector(`.phase[data-no="${no}"]`).classList.add("selected");
   const [label, cls] = ST[st];
