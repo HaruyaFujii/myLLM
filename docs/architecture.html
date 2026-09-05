@@ -82,6 +82,31 @@ header p{margin:0;color:var(--muted);max-width:60ch}
 .phase .n{font-size:11px;color:var(--muted);letter-spacing:.06em}
 .phase .nm{font-weight:600;margin:2px 0}
 .phase .rs{font-size:12px;color:var(--muted)}
+
+/* 用語集 */
+.overview{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.overview summary{cursor:pointer;font-weight:600;list-style:none}
+.overview summary::before{content:"▸ ";color:var(--accent)}
+.overview[open] summary::before{content:"▾ "}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px;counter-reset:step}
+.flow div{position:relative;background:var(--surface-2);border-radius:8px;padding:10px 12px 10px 40px;font-size:13px;line-height:1.5}
+.flow div::before{counter-increment:step;content:counter(step);position:absolute;left:12px;top:9px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;display:grid;place-items:center}
+.flow b{display:block;font-weight:600}
+.gloss{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.gloss > summary{cursor:pointer;font-weight:600;list-style:none;color:var(--ink)}
+.gloss > summary::before{content:"▸ ";color:var(--accent)}
+.gloss[open] > summary::before{content:"▾ "}
+.gloss .hint{margin:6px 0 10px}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.term{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:13px}
+.term .en{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;color:var(--accent);font-weight:500}
+.term .ja{font-weight:600;margin-left:6px}
+.term dl{display:grid;grid-template-columns:5.5em 1fr;gap:3px 8px;margin:6px 0 0}
+.term dt{color:var(--muted);font-size:12px}
+.term dd{margin:0}
+.term code{font-size:.9em}
+.plain{background:var(--accent-soft);border-radius:6px;padding:8px 10px;margin:8px 0 4px;font-size:13.5px}
+.plain::before{content:"やさしく言うと ";font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.04em;display:block;margin-bottom:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.node rect.box{transition:stroke-width .12s}}
 </style>
@@ -97,6 +122,25 @@ header p{margin:0;color:var(--muted);max-width:60ch}
   <span><span class="dot plan"></span><b>これから</b> Phase 8 SFT → 9 DPO → 10 GRPO → 11 レシピ → 12 拡張</span>
 </div>
 
+
+<details class="overview" open>
+<summary>専門用語なしの全体像(13 ステップ)</summary>
+<div class="flow">
+<div><b>文章を集める</b>Web の記事・百科事典を数 GB。ゴミを捨て、重複を消す</div>
+<div><b>文章を部品に分ける</b>Tokenizer が文を「トークン」という小さな単位に切る</div>
+<div><b>部品を番号にする</b>トークン 1 つ = 数字 1 つ。文章は数字の列になる</div>
+<div><b>番号を「意味のある数字の束」にする</b>Embedding が各番号に 768 個の数字を割り当てる</div>
+<div><b>前後の関係を計算する</b>Transformer(Attention)が「今の単語を理解するのに、どの単語を見るか」を決める</div>
+<div><b>次に来そうな部品を点数付け</b>32,808 種類のトークンそれぞれに点数(logits)を出す</div>
+<div><b>正解との差を測る</b>正解トークンに低い点しか付けていなければ大きな罰(loss)</div>
+<div><b>どこを直すか計算する</b>backward(逆伝播)で全パラメータの「動かすべき方向」を出す</div>
+<div><b>実際に直す</b>optimizer(AdamW)が少しずつ重みを更新。これを 2 万回以上繰り返す</div>
+<div><b>途中経過を保存</b>checkpoint。止まっても続きから再開できる</div>
+<div><b>答え方を教える(SFT)</b>質問と良い回答のペアで追加学習し、会話モデルにする</div>
+<div><b>好みを教える(DPO)</b>2 つの回答のどちらが良いかを AI 審判に決めさせ、良い方へ寄せる</div>
+<div><b>考えてから答えさせる(GRPO)</b>算数など答え合わせできる問題で、正解した回答を強化する</div>
+</div>
+</details>
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" aria-selected="true" data-tab="pre">① 事前学習の流れ</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="post">② Post-training の流れ</button>
@@ -167,6 +211,7 @@ header p{margin:0;color:var(--muted);max-width:60ch}
 <figcaption>Tokenizer(上段)は一度学習して固定。Web コーパスは前処理を経て uint16 の配列になり、MLX の Trainer が学習した重みを checkpoint に書く。生成と評価はその重みを読んで動く。</figcaption>
 </figure>
 <div class="legend"><span style="--sw:var(--c-data)">データ・Tokenizer</span><span style="--sw:var(--c-model)">モデル</span><span style="--sw:var(--c-train)">学習</span><span style="--sw:var(--c-eval)">推論・評価</span><span style="--sw:var(--c-ref)">参照実装</span><span style="--sw:transparent;border:1px dashed var(--muted)">点線枠 = 計画</span></div>
+<div id="gloss-pre"></div>
 </section>
 
 <!-- ② Post-training -->
@@ -213,6 +258,7 @@ header p{margin:0;color:var(--muted);max-width:60ch}
 <figcaption>各段の出力モデルが次の段の「応答を生成する側」と「参照モデル・初期値」の両方になる。Judge(①タブと同じもの)が Phase 9 の選好ラベルを付け、Phase 10 では検証可能な報酬(正答・形式)が主、Judge は補助。</figcaption>
 </figure>
 <div class="legend"><span style="--sw:var(--c-post)">データ・成果物</span><span style="--sw:var(--c-train)">学習</span><span style="--sw:var(--c-eval)">Judge</span><span style="--sw:transparent;border:1px dashed var(--muted)">点線枠 = 計画(データと実装の一部は準備済み)</span></div>
+<div id="gloss-post"></div>
 </section>
 
 <!-- ③ Transformer -->
@@ -255,12 +301,14 @@ header p{margin:0;color:var(--muted);max-width:60ch}
 </svg>
 <figcaption>1 トークン列が logits になるまで。各ブロックは「正規化 → 注意 → 足し戻し → 正規化 → MLP → 足し戻し」。残差(左の線)があるので 12 層積んでも勾配が届く。PyTorch 版(torch_ref)は同じ構造で、両者の logits が 4e-7 で一致することをテストしている。</figcaption>
 </figure>
+<div id="gloss-model"></div>
 </section>
 
 <!-- ④ ロードマップ -->
 <section class="canvas" id="tab-road" hidden>
 <p class="hint" style="margin:0 0 10px">左の色:緑 = 完了、黄 = 進行中、灰 = 計画。タップで要点と計画・ノートの場所。</p>
 <div class="phases" id="phases"></div>
+<div id="gloss-road"></div>
 </section>
 </div>
 
@@ -458,7 +506,8 @@ function show(id){
   const [label, cls] = ST[n.st];
   panel.title.textContent = n.t;
   panel.sub.innerHTML = `<span class="chip ${cls}">${label}</span><span class="chip">${esc(n.c)}</span> ${esc(n.s)}`;
-  let h = `<h3>何をしているか</h3><p>${esc(n.now)}</p>`;
+  let h = PLAIN[id] ? `<div class="plain">${esc(PLAIN[id])}</div>` : "";
+  h += `<h3>何をしているか</h3><p>${esc(n.now)}</p>`;
   h += `<h3>これからどうなるか</h3><p>${esc(n.next)}</p>`;
   if(n.code&&n.code.length) h += `<h3>コードの場所</h3><ul>${n.code.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`;
   if(n.notes&&n.notes.length) h += `<h3>ノート</h3><ul>${n.notes.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`;
@@ -497,6 +546,134 @@ function selectTab(name){
 }
 tabs.forEach(t=>t.addEventListener("click",()=>selectTab(t.dataset.tab)));
 let initial = "pre"; try{ initial = localStorage.getItem("myllm-arch-tab") || "pre"; }catch(e){}
+
+const T = (en, ja, what, where, why) => ({en, ja, what, where, why});
+const GLOSS = {
+pre: [
+ T("corpus","コーパス","学習に使う文章の集まり。MyLLM は英語 10.8 億 + 日本語 3.3 億トークン。","data/raw/, data/processed/v1_0/","LLM の知識と文体はすべてここから来る。量と質が性能を決める。"),
+ T("token / tokenizer","トークン / トークナイザ","文章を「トークン」という部品に切り、番号にする仕組み。トークンは単語とは一致しない(「国際化」が 2〜3 個に割れることもある)。","myllm/tokenizer/","モデルは数字しか扱えない。どう切るかで「モデルが世界をどんな単位で見るか」が決まる。"),
+ T("BPE (Byte Pair Encoding)","バイトペア符号化","最初は 256 個のバイトだけ。「よく隣り合う 2 つ」を 1 つの新トークンに置き換える、を 32,512 回繰り返して語彙を作る。","myllm/tokenizer/bpe.py","どんな文字列も表せる(未知語がない)うえ、頻出の語は 1 トークンになって効率が良い。"),
+ T("vocabulary / special tokens","語彙 / 特殊トークン","モデルが知っているトークンの一覧(32,808 個)。文書の境界や会話の役割を示す <|endoftext|> <|im_start|> などの特殊トークンを含む。","myllm/tokenizer/special.py","語彙の大きさが Embedding と出力層の大きさを決める。特殊トークンは後から足せないので先に確保。"),
+ T("streaming / JSONL","ストリーミング / JSONL","巨大なデータセットを先頭から必要な分だけ読む方式。JSONL は 1 行 1 文書の保存形式。","myllm/data/hf_corpus.py","数十 GB を全部落とさずに 5GB だけ使える。1 行ずつ処理できるのでメモリに全部載せなくてよい。"),
+ T("dedup / MinHash / Jaccard","重複除去","ほぼ同じ文書を見つけて捨てる。Jaccard 類似度 = 共通部分 / 全体。MinHash はそれを高速に推定するハッシュ。","myllm/data/dedup.py","重複を学ぶと丸暗記と実効データ量の減少が起きる。"),
+ T("memmap / uint16",".bin(メモリマップ)","トークン番号を 2 バイト整数の配列としてファイルに置き、必要な部分だけ読む。","myllm/data/tokenize.py","15 億トークン = 2.8GB。全部メモリに載せずに、どこからでも即座に切り出せる。"),
+ T("epoch","エポック","学習データを 1 周すること。v1.0 は 15 億トークンで約 1 周。","myllm/data/dataset.py(EpochTokenDataset)","何周したかで「見た回数」が分かる。復元抽出だと 1 周分引いても 37% は見ないので、重複なく回す。"),
+ T("parameter","パラメータ(重み)","学習で調整される数字。v1.0 は 1 億 70 万個。Embedding、Attention の行列、MLP の行列、正規化の scale。","myllm/model/config.py(n_params)","「モデルの大きさ」= パラメータ数。多いほど賢くなりうるが、必要なデータと計算も増える。"),
+ T("bf16 / fp32","半精度 / 単精度","数字を何ビットで持つか。bf16 は 16 ビットで速くて軽いが粗い。fp32 は 32 ビットで正確。","myllm/training/optimizer.py(fp32 マスター)","重みは bf16 で速く、更新は fp32 で正確に。bf16 だけだと小さな更新が丸めで消える。"),
+ T("forward / backward","順伝播 / 逆伝播","forward は入力から予測を計算すること。backward は loss から「各パラメータをどう動かせば loss が減るか」(勾配)を逆向きに計算すること。","myllm/training/loop.py(value_and_grad)","学習 = forward で外し方を測り、backward で直し方を求め、optimizer で直す、の繰り返し。Phase 1 で自作した。"),
+ T("gradient","勾配","「このパラメータを少し増やすと loss がどれだけ変わるか」。全パラメータ分のベクトル。","notes/phase01_backprop.md","下り坂の方向。勾配の逆向きに進めば loss が減る。"),
+ T("optimizer / AdamW","最適化手法","勾配を使って実際に重みを更新する手順。AdamW はパラメータごとに歩幅を自動調整し、重み減衰を分離したもの。","myllm/training/optimizer.py","素朴な SGD より安定して速い。LLM の学習はほぼすべて AdamW。"),
+ T("learning rate / warmup / cosine","学習率","1 回の更新でどれだけ動かすか。最初は小さく(warmup)、ピークの後は cos 曲線で下げる(cosine)。","myllm/training/schedule.py","大きすぎると発散、小さすぎると遅い。v0.1 の掃引で 1e-3、v1.0 は 6e-4。"),
+ T("gradient accumulation","勾配累積","小さなバッチを何回か流して勾配を足し、まとめて 1 回更新する。","myllm/training/loop.py(grad_accum_steps)","大きなバッチと数学的に同じ結果を、少ないメモリで得る。batch 8 × 8 回 = 65,536 トークン/ステップ。"),
+ T("checkpoint / resume","チェックポイント / 再開","重み・optimizer の状態・データの位置・乱数を保存し、中断しても続きから同じ軌道で再開する。","myllm/training/loop.py(save_checkpoint)","3 日かかる学習が途中で落ちても最初からやり直さない。"),
+ T("perplexity / bits per byte","パープレキシティ","exp(loss)。「次のトークンの候補が実質何個に絞れているか」。bits per byte はトークナイザに依存しない比較用。","myllm/evaluation/perplexity.py","学習中の進み具合を安く測る。ただし「賢さ」とは直結しない。"),
+ T("probe task (likelihood)","プローブタスク(尤度方式)","4 択問題を「各選択肢を続きとして与えたときの確率」で解かせる。小さなモデルは指示に従えないので、生成させずに確率で測る。","myllm/evaluation/tasks/","何ができて何ができないか(事実・文法・算術・コード)を数字で見る。"),
+ T("LLM-as-judge","LLM 審判","別の LLM(Qwen 27B)に 2 つの回答を比べさせて勝敗を付ける。位置を入れ替えて 2 回聞き、一致したときだけ勝ち。","myllm/evaluation/judge/","開放的な文章の質は正解と照合できない。審判の癖(先に出た方を好む・長い方を好む)を対策しながら使う。"),
+ T("Bradley-Terry","ブラッドリー・テリー","勝敗の記録から「強さ」を推定する確率モデル。P(i が j に勝つ) = p_i / (p_i + p_j)。","myllm/evaluation/rating.py","複数モデルの勝敗を 1 本の物差しにする。RLHF の報酬モデルも同じ式。"),
+ T("parity test","パリティテスト","PyTorch 版と MLX 版に同じ重みを入れ、出力が一致することを確かめるテスト。","tests/test_parity.py","移植ミスを見つける最強の手段。差 4e-7 = float32 の丸め誤差だけ。"),
+],
+post: [
+ T("pre-training / post-training","事前学習 / 事後学習","事前学習は大量の文章で「次のトークン予測」を学ぶ。post-training はその後に「人の役に立つ答え方」を仕込む工程の総称(SFT → DPO → GRPO)。","plans/plan_08〜10.md","事前学習だけのモデルは文章を続けるだけで、質問に答える形式を知らない。"),
+ T("SFT (Supervised Fine-Tuning)","教師あり微調整","「質問 → 良い回答」のペアを見せて、会話の形式と答え方を学ばせる。","configs/train/sft_v1_0.yaml","base モデルを「チャットモデル」にする最初の一手。10 万会話、1〜2 時間。"),
+ T("chat template / ChatML","チャットテンプレート","会話を <|im_start|>user … <|im_end|> のような決まった文字列に並べる規則。","myllm/posttrain/chat_template.py","モデルに「今は誰が話している」「ここで喋り終える」を教える。推論時も同じ形式にする。"),
+ T("loss mask","損失マスク","assistant の発話だけを学習対象にし、user の発話は無視(−1)する。","myllm/posttrain/sft_dataset.py","質問を生成する能力に容量を使わせない。評価と関係ない部分を学ばせない。"),
+ T("init_from","初期値の読み込み","前の段階の重みから学習を始めること。optimizer と step は新規。","scripts/train.py(init_from)","ゼロからではなく「文章を知っているモデル」に会話を追加で教える。"),
+ T("reference model","参照モデル","学習前のモデルを凍結して残しておき、「そこからどれだけ離れたか」の基準にする。","DPO / GRPO(Phase 9・10)","好みに寄せすぎて文章力が壊れるのを防ぐ錨(KL 制約)。"),
+ T("temperature / sampling","温度 / サンプリング","次トークンを選ぶときの乱数の強さ。T=0 は常に最有力候補、T が高いほどばらつく。","myllm/inference/sampling_mlx.py","同じ質問に複数の回答を作って比べる(N サンプル)には適度な T が要る。T=0 は同じ句の繰り返しに陥りやすい。"),
+ T("preference / chosen / rejected","選好データ","「同じ質問への 2 つの回答のうち、こちらが良い」という組。良い方が chosen、悪い方が rejected。","Phase 9(scripts/phase09_label.py)","DPO の教材。人が付ければ RLHF、AI が付ければ RLAIF。"),
+ T("RLAIF / Constitutional AI","AI フィードバックによる学習","人の代わりに LLM(Qwen 27B)が、書き出した原則(Constitution)に照らして選好を付ける。","configs/constitution.yaml、judge/base.py(compare, critique_revise)","無料・無制限でラベルが作れる。原則を自分で書くので「自分の AI の性格」を設計できる。"),
+ T("DPO (Direct Preference Optimization)","直接選好最適化","報酬モデルを作らず、chosen の確率を上げ rejected の確率を下げる損失で直接学習する。","Phase 9(myllm/posttrain/dpo.py)","RLHF より単純で安定。β が「参照モデルからどれだけ離れてよいか」を決める。"),
+ T("KL divergence","KL ダイバージェンス","2 つの確率分布の「ずれ」の量。学習中のモデルと参照モデルの分布の差を測る。","DPO(暗黙)、GRPO(明示のペナルティ)","好みに合わせて分布を変えるとき、変えすぎると壊れる。ずれに罰を付けて抑える。"),
+ T("RLVR / verifiable reward","検証可能な報酬","算数の答え合わせのように、正解かどうかを機械的に判定できる報酬。","Phase 10(myllm/posttrain/tasks/, rewards.py)","審判 LLM の癖に左右されない、ごまかしの効かない報酬。推論能力の学習の主役。"),
+ T("distillation / rejection sampling","蒸留 / 棄却サンプリング","大きなモデル(Qwen)の思考過程つき回答を教材にする。正解したものだけ残す(棄却)。","Phase 10(scripts/phase10_distill.py)","小さなモデルにまず「考え方の書き方」を見せる。GRPO はその後の強化。"),
+ T("GRPO (Group Relative Policy Optimization)","グループ相対方針最適化","1 問に G=8 個の回答を作り、グループ内で平均より良かった回答を強め、悪かった回答を弱める。","Phase 10(myllm/posttrain/grpo.py)","価値関数(別のモデル)が要らないので小さな環境でも回せる。DeepSeek-R1 系の手法。"),
+ T("advantage","アドバンテージ","「その回答が同じ問題の他の回答よりどれだけ良かったか」。報酬から平均を引き、標準偏差で割る。","GRPO の中心","絶対点ではなく相対で見ることで、問題の難しさに左右されない。"),
+],
+model: [
+ T("input_ids","入力トークン列","数字の列(B 本 × 長さ T)。B はバッチ(同時に処理する系列の本数)、T は系列長。","myllm/data/dataset.py","GPU は「同じ計算をたくさん同時に」得意。バッチで並べて一度に処理する。"),
+ T("embedding / vector","埋め込み / ベクトル","トークン番号に 768 個の数字(ベクトル)を割り当てる表。数字の並びが「意味・文脈での振る舞い」を表す。","myllm/model/mlx_impl/model.py(tok_emb)","番号そのものには意味がない。学習で「似た使われ方のトークンは似たベクトル」になる(Phase 2 の 2 次元可視化)。"),
+ T("normalization / RMSNorm","正規化","ベクトルの大きさをそろえる。RMSNorm は二乗平均で割るだけの軽い版。","myllm/model/mlx_impl/norm.py","深く積むと数字が暴れる。各層の入り口で整えると学習が安定する。"),
+ T("attention","注意機構","「今のトークンを理解するために、前のどのトークンをどれだけ見るか」を重みとして計算し、その重みで情報を集める。","myllm/model/mlx_impl/attention.py","トークン同士が情報をやり取りする唯一の場所。文脈の理解はここで起きる。"),
+ T("Q / K / V","クエリ / キー / バリュー","Q = 自分が探しているもの、K = 各トークンが持つ「見出し」、V = 渡す中身。Q と K の相性(内積)で重みを決め、V を重み付きで足す。","attention.py(wq, wk, wv)","「何を探し、何を見つけ、何を受け取るか」を別々の行列にすると、柔らかい検索になる。"),
+ T("causal mask","因果マスク","未来のトークンを見えなくする。位置 i は 0〜i だけを見る。","attention.py(causal_mask)","「次のトークンを予測する」学習では、答えを覗けてはいけない。"),
+ T("multi-head / GQA","多頭注意 / グループ化クエリ注意","768 次元を 12 個の「頭」に分け、それぞれ別の見方で注意を計算する。GQA は K/V の頭を 4 個に減らして 3 つの Q で共有。","config n_heads / n_kv_heads","頭ごとに違う関係(直前の単語・行頭・遠い主語)を捉える(Phase 4 のヒートマップ)。GQA は KV Cache を 1/3 にする。"),
+ T("RoPE (Rotary Position Embedding)","回転位置埋め込み","Q と K を位置に応じた角度で回転させる。内積が「2 つのトークンの距離」だけに依存するようになる。","myllm/model/mlx_impl/rope.py","Attention は本来、順番を知らない。RoPE は学習した位置表を持たないので、学習より長い文にもある程度耐える(Phase 4 実験)。"),
+ T("softmax","ソフトマックス","点数の列を、合計 1 の確率に変える関数。大きい点数ほど大きな確率。","myllm/training/losses.py(自作)","Attention の重みも、次トークンの確率も softmax。最大値を引いて計算しないと桁あふれする。"),
+ T("residual connection","残差接続","層の出力を入力に足し戻す(x + f(x))。左の線。","myllm/model/mlx_impl/block.py","層は「x に何を足すか」だけ学べばよい。これがないと 12 層は学習できない(Phase 1 の深い MLP の失敗)。"),
+ T("MLP / SwiGLU / activation","多層パーセプトロン / 活性化関数","各トークンを個別に変換する 2 段の行列(768 → 2048 → 768)。SwiGLU は「どの成分を通すか」を決めるゲート付き。","myllm/model/mlx_impl/mlp.py","Attention が集めた情報を非線形に加工する。パラメータの大半はここ。活性化関数がないと全体が 1 つの行列に潰れる。"),
+ T("logits / tied head","ロジット / 共有出力層","最後のベクトルを Embedding の表 E と掛けて、32,808 個の「次に来そう度」の点数にする。","model.py(tok_emb.as_linear)","点数の段階ではまだ確率ではない。E を共有すると 2,520 万パラメータの節約。"),
+ T("cross-entropy / loss","交差エントロピー / 損失","正解トークンの確率の対数にマイナスを付けたもの。正解に高い確率 → 小さい、低い確率 → 大きい。","myllm/training/losses_mlx.py","「どれだけ外したか」の 1 つの数字。これを小さくする方向に全パラメータを動かすのが学習。一様分布なら ln 32,808 = 10.4。"),
+ T("logsumexp","ログサムエクスプ","log Σ exp(z) を桁あふれなく計算する式。cross-entropy は logsumexp(z) − z_正解 と書ける。","losses_mlx.py","32,808 × 8,192 の確率表を作らずに loss を出せる。最初の実装はここでメモリが溢れて 30 倍遅かった。"),
+ T("KV Cache","キー・バリューのキャッシュ","生成中、過去のトークンの K と V を保存して再計算しない。","myllm/inference/kv_cache.py","1 トークン足すたびに全文を計算し直すと系列長の 2 乗で遅くなる。キャッシュで 2 倍速(tiny、100 トークン)。"),
+],
+road: [
+ T("Phase","フェーズ","この計画の作業単位。「目的 → なぜ → 理論 → 実装 → 実行 → 確認 → 実験 → 次へ」の 8 ステップで進める。","plans/README.md","前の Phase の成果物に次が依存する。完了条件をすべて満たしてから進む。"),
+ T("ablation","アブレーション","1 つの部品だけ変えて(RoPE を学習位置に、RMSNorm を LayerNorm に…)性能差を測る実験。","plans/plan_11.md","「なぜこの設計なのか」を数字で説明できるようにする。"),
+ T("scaling law","スケーリング則","パラメータ数・データ量と loss の関係を測って外挿する。","plans/plan_11.md","「もっと大きくすればどれだけ良くなるか」を実測から予測する。"),
+ T("MoE (Mixture of Experts)","専門家の混合","MLP を複数(8 個)用意し、トークンごとに 2 個だけ使う。","plans/plan_11.md(任意)","パラメータ総数を増やしつつ 1 トークンあたりの計算を抑える。Qwen3.5 の大型版はこれ。"),
+ T("quantization","量子化","重みを 16 ビットから 8 / 4 ビットに丸める。","plans/plan_12.md","メモリを 1/2〜1/4 に。Ollama で動く Qwen 27B も 4 ビット量子化。"),
+ T("RAG / tool calling / agent","検索拡張 / ツール呼び出し / エージェント","外部の文書を検索して答えに使う。関数を呼ぶ形式(<|tool_call|>)を学ばせる。考えて道具を使い、結果を見て答える。","plans/plan_12.md","小さなモデルでも「知らないことは調べる」「計算は電卓に頼む」ができるようになる。"),
+],
+};
+const PLAIN = {
+ tokcorpus:"Tokenizer に「どう文章を切るか」を学ばせるための、少しだけの文章。",
+ bpe:"文章を切る単位(トークン)を、よく一緒に出る文字の組から自動で決める作業。",
+ tokjson:"できあがった「切り方の辞書」。32,808 種類の部品の一覧。",
+ hfbridge:"同じ辞書を、速い実装(Rust)にそのまま載せ替えたもの。",
+ hub:"学習用の文章をインターネットから取ってくる入口。",
+ download:"取ってきた文章をファイル(1 行 1 文書)に保存する。",
+ clean:"ゴミ(メニューの断片、記号だけ、定型文)を捨てる。",
+ dedup:"ほぼ同じ文章を見つけて 1 つだけ残す。",
+ tokenize:"全部の文章をトークン番号の列に変え、1 本の巨大な配列にする。",
+ dataset:"その配列から、毎回ランダムな 1024 トークンの窓を切って学習に渡す係。",
+ config:"モデルの大きさや部品の種類を決める設定票。",
+ model:"次のトークンを予測する本体。③ タブがその中身。",
+ trainer:"予測を外した分だけ重みを直す、を何万回も回すループ。",
+ ckpt:"学習のセーブデータ。止まっても続きから再開できる。",
+ torchref:"同じモデルの PyTorch 版。MLX 版の答え合わせ用。",
+ generate:"学習済みモデルに文章を続けて書かせる。",
+ evalpy:"モデルの出来を数字にする(困惑度、4 択の正答率)。",
+ judge:"別の大きな LLM を審判にして、2 つの回答のどちらが良いか決めさせる。",
+ report:"評価結果を 1 枚の表にまとめる。",
+ v10:"いま学習している一番大きなモデル(1 億パラメータ)の重み。",
+ sftdata:"「質問 → 良い回答」の例文集(10 万件)。",
+ template:"会話を「誰が話しているか」が分かる決まった形に並べる規則。",
+ sftds:"例文集をモデルに渡せる形にし、回答の部分だけ採点対象にする。",
+ sfttrainer:"v1.0 の重みから始めて、会話の例で追加学習する。",
+ chat:"質問に答える形式を身につけたモデル。",
+ prompts:"好みを教えるための質問集。",
+ sampler:"同じ質問に何通りも答えさせて、比べる材料を作る。",
+ judgelabel:"審判 LLM が、書いておいた原則に照らして「こちらが良い」と印を付ける。",
+ dpo:"「良い方の確率を上げ、悪い方を下げる」を直接やる学習法。",
+ dpomodel:"自分で決めた原則に沿う「性格」を持ったモデル。",
+ tasks:"答え合わせが機械的にできる問題(算数など)を自動で作る。",
+ rsft:"大きなモデルの「考え方の書き方」を、正解した例だけ真似して学ぶ。",
+ grpo:"1 問に 8 通り答え、正解に近かった答え方を強める学習法。",
+ rmodel:"考えてから答えるモデル。",
+ m_ids:"トークン番号の列。8 本を同時に処理する。",
+ m_emb:"番号を、意味を持つ 768 個の数字の束に変える表。",
+ m_rms1:"数字の大きさを整えて、次の計算が暴れないようにする。",
+ m_attn:"「今の単語を理解するのに、前のどの単語をどれだけ見るか」を計算して情報を集める。",
+ m_kv:"文章を伸ばすとき、前の計算結果を取っておいて使い回す。",
+ m_add1:"計算結果を元の値に足し戻す。層を深く積んでも壊れないための工夫。",
+ m_rms2:"MLP に入る前にもう一度、大きさを整える。",
+ m_mlp:"集めた情報を、単語ごとに非線形に加工する。パラメータの大半はここ。",
+ m_add2:"また足し戻して、次の層へ。",
+ m_final:"12 層の出力を最後に整える。",
+ m_head:"768 個の数字を、32,808 種類の「次に来そう度」の点数に変える。",
+ m_loss:"正解の点数が低ければ大きな罰。これを減らす方向に全部の重みを動かす。",
+};
+function renderGloss(){
+  for (const [k, items] of Object.entries(GLOSS)) {
+    const host = document.getElementById("gloss-" + k); if(!host) continue;
+    const d = document.createElement("details"); d.className = "gloss";
+    d.innerHTML = `<summary>この図に出てくる用語(${items.length})</summary><p class="hint">図に出てくる順。英語 → 日本語 → 何をしているか → MyLLM ではどこ → なぜ必要か。</p>` +
+      `<div class="terms">` + items.map(t => `<div class="term"><span class="en">${esc(t.en)}</span><span class="ja">${esc(t.ja)}</span><dl><dt>何をしている</dt><dd>${esc(t.what)}</dd><dt>MyLLM では</dt><dd><code>${esc(t.where)}</code></dd><dt>なぜ必要</dt><dd>${esc(t.why)}</dd></dl></div>`).join("") + `</div>`;
+    host.appendChild(d);
+  }
+}
+renderGloss();
+
 selectTab(initial);
 show("trainer");
 </script>
