@@ -132,3 +132,79 @@ def test_choose_pairs_and_labeling(tmp_path: Path) -> None:
     assert {r["id"] for r in rows} == {"p0", "p1"} and all(
         "prompt" in r and "reason" in r for r in rows
     )
+
+
+def test_select_prompts_dedups_filters_and_balances() -> None:
+    from myllm.posttrain.sample import select_prompts
+
+    rows = []
+    for i in range(30):
+        rows.append(
+            {
+                "id": f"en{i}",
+                "lang": "en",
+                "source": "s",
+                "messages": [
+                    {"role": "user", "content": f"question {i}"},
+                    {"role": "assistant", "content": "a"},
+                ],
+            }
+        )
+    for i in range(30):
+        rows.append(
+            {
+                "id": f"ja{i}",
+                "lang": "ja",
+                "source": "s",
+                "messages": [
+                    {"role": "system", "content": "sys"},
+                    {"role": "user", "content": f"質問 {i}"},
+                    {"role": "assistant", "content": "a"},
+                    {"role": "user", "content": "more"},
+                ],
+            }
+        )
+    rows.append(
+        {
+            "id": "dup",
+            "lang": "en",
+            "source": "s",
+            "messages": [{"role": "user", "content": "question  1"}],
+        }
+    )  # 空白違いの重複
+    rows.append(
+        {
+            "id": "long",
+            "lang": "en",
+            "source": "s",
+            "messages": [{"role": "user", "content": "x" * 2000}],
+        }
+    )
+    rows.append(
+        {
+            "id": "short",
+            "lang": "en",
+            "source": "s",
+            "messages": [{"role": "user", "content": "hi"}],
+        }
+    )
+    rows.append(
+        {
+            "id": "other",
+            "lang": "fr",
+            "source": "s",
+            "messages": [{"role": "user", "content": "bonjour tout le monde"}],
+        }
+    )
+    out = select_prompts(rows, n=20, seed=0)
+    assert len(out) == 20
+    langs = {r["lang"] for r in out}
+    assert langs == {"en", "ja"}
+    assert sum(r["lang"] == "en" for r in out) == 14 and sum(r["lang"] == "ja" for r in out) == 6
+    ids = {r["id"] for r in out}
+    assert not ({"dup", "long", "short", "other"} & ids)
+    # 1 ターン目まで(system は残る、後続の assistant / user は落ちる)
+    ja = next(r for r in out if r["lang"] == "ja")
+    assert [m["role"] for m in ja["messages"]] == ["system", "user"]
+    assert select_prompts(rows, n=20, seed=0) == out  # seed で再現
+    assert select_prompts(rows, n=20, seed=1) != out

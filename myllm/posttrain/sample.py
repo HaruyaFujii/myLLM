@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import mlx.core as mx
+import numpy as np
 
 from myllm.inference.chat import chat_reply
 from myllm.posttrain.chat_template import Message
@@ -90,3 +91,49 @@ def sample_to_jsonl(
             f.flush()
             n_new += 1
     return n_new
+
+
+def select_prompts(
+    rows: Iterable[dict],
+    n: int,
+    seed: int = 0,
+    lang_ratio: dict[str, float] | None = None,
+    min_chars: int = 5,
+    max_chars: int = 1500,
+) -> list[dict]:
+    """SFT の会話({"id", "lang", "messages", ...})から選好ラベル用のプロンプトを n 件選ぶ。
+
+    - 最初の user 発話まで(先頭の system があればそれも)に切る。1 ターン目だけを使うのは、
+      多ターンの途中から始めると「前の assistant 発話」が SFT データの文になり、方策自身の発話でなくなるため。
+    - user 発話の文字数が [min_chars, max_chars] の範囲外は落とす(長すぎると seq_len に収まらない)。
+    - 同じ user 発話は 1 つにする(重複除去)。
+    - 言語ごとの比率 lang_ratio(既定 en 0.7 / ja 0.3)で、seed 固定の乱数抽出(足りない言語は全件)。
+    """
+    lang_ratio = lang_ratio or {"en": 0.7, "ja": 0.3}
+    seen: set[str] = set()
+    by_lang: dict[str, list[dict]] = {lang: [] for lang in lang_ratio}
+    for row in rows:
+        messages = row["messages"]
+        first_user = next((i for i, m in enumerate(messages) if m["role"] == "user"), None)
+        if first_user is None or row.get("lang") not in by_lang:
+            continue
+        prompt = [m for m in messages[:first_user] if m["role"] == "system"] + [
+            messages[first_user]
+        ]
+        text = prompt[-1]["content"].strip()
+        key = " ".join(text.split())
+        if not (min_chars <= len(text) <= max_chars) or key in seen:
+            continue
+        seen.add(key)
+        by_lang[row["lang"]].append(
+            {"id": row["id"], "lang": row["lang"], "source": row.get("source"), "messages": prompt}
+        )
+    rng = np.random.default_rng(seed)
+    out: list[dict] = []
+    for lang, ratio in lang_ratio.items():
+        pool = by_lang[lang]
+        k = min(len(pool), int(round(n * ratio)))
+        idx = rng.choice(len(pool), size=k, replace=False) if k else []
+        out.extend(pool[i] for i in sorted(idx))
+    rng.shuffle(out)
+    return out

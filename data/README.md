@@ -52,6 +52,7 @@
 | SFT: en_oasst2 | https://huggingface.co/datasets/OpenAssistant/oasst2 | Apache-2.0 | 2026-09-04 | 3,297 会話 / 6.5M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
 | SFT: ja_oasst2 | https://huggingface.co/datasets/llm-jp/oasst2-33k-ja | Apache-2.0 | 2026-09-04 | 32,582 会話 / 26.0M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
 | SFT: ja_dolly | https://huggingface.co/datasets/kunishou/databricks-dolly-15k-ja | CC-BY-SA-3.0 | 2026-09-04 | 14,926 会話 / 5.3M 文字 | user/assistant 交互・最後が assistant・20〜6,000 文字に限定 | 08 | `myllm/data/sft_corpus.py`、`data/raw/sft/` |
+| 選好プロンプト(派生) | 上の SFT 4 セットから抽出 | 各元データに従う | 2026-09-05 | 5,000 件(英 3,500 / 日 1,500。smoltalk 3,274 / dolly 1,123 / oasst2 603) | 1 ターン目の user 発話のみ(system は残す)・5〜1,500 文字・重複除去・seed 0 | 09 | `scripts/phase09_prompts.py`、`data/processed/preference/prompts.jsonl`。Qwen 生成の指示は 27B が使えるようになってから追加 |
 
 ## 合成データの記録
 
