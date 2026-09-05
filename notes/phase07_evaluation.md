@@ -98,10 +98,22 @@ v0.2 の評価は応答本文を保存しておらず、生成が temperature 0.
 - lm-evaluation-harness の `acc_norm` はトークン数ではなく**バイト長**で割る。文字数をそろえた本タスクではそれは sum とほぼ同じになる。**以後の本線は sum のまま**(§1 の表と比較できる)。mean は「モデルの知識」より「トークン化の事前分布」を疑うときの参照値として、`--mc-scoring mean` で出せるようにしておく。
 - コードは両方 chance 付近(20〜26%)で、差はノイズ(50 問なので ±7 ポイント)。
 
-### 5.4 残り(v1.0 完了後)
+### 5.4 Qwen Judge と Claude Judge の一致率(進行中)
 
-- 同じペアを Qwen Judge と Claude Judge で判定して一致率を測る(Claude は課金確認後)。
+**Claude をどう呼ぶか。** `judge/claude.py`(Anthropic API)は API キーが要り従量課金。ユーザーは Claude Code のサブスクリプション(claude.ai ログイン)だけなので、`judge/claude_code.py` で **`claude -p`(ヘッドレス実行)** を ChatBackend にした。実測(2026-09-05):
+- `--tools ""` でツールを外すと入力が約 1.3K トークンになり、Opus 5 で 1 回 1.7 秒・推定 $0.01 相当(ツールありだと $0.14 相当)。
+- **cwd の祖先の CLAUDE.md が Judge の文脈に混ざる**(実測で確認)。`--bare` は API キー必須、`CLAUDE_CODE_SIMPLE=1` はログイン情報を読まなくなる。cwd をプロジェクト外(`/`)にして回避。`--no-session-persistence` でファイルは作らない。
+- temperature は指定できない。同じ問い合わせはキャッシュが返す。
+- **サブスクリプションの 5 時間枠を、ユーザー自身の Claude Code と共有する。** v0.2 のペア 150 件(vs 0.8B / 2B / v0.1)を判定中、19 ペア(38 回)で「You've hit your limit」(このセッション自体の消費が主因と思われる)。17:25 JST の枠リセット後に再実行を予約。キャッシュが効くので続きから進む。
+
+**手順**(`scripts/phase07_judge_agreement.py`):eval.py が保存した応答ペアをそのまま別の Judge で判定し直し(生成し直さない)、`judge_<Judge 名>.json` に保存。複数の Judge の判定があれば一致率・Cohen κ・決着ペアの一致率を `judge_agreement.md` に出す(`myllm/evaluation/agreement.py`)。27B 側の判定は学習中に動かせないので v1.0 完了後。
+
+結果:(再実行後に記入)
+
+### 5.5 残り(v1.0 完了後)
+
 - 実力の近いペア(v1.0 vs v0.2)で §5.1 の位置バイアスと §5.2 の長さバイアスを測る(v1.0 の評価に組み込み済み)。
+- §5.4 の 27B 側の判定と一致率。
 
 ## 6. ハマった点
 

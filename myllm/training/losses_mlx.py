@@ -33,3 +33,21 @@ def cross_entropy(
     picked = mx.take_along_axis(logits, safe_targets[:, None], axis=-1)[:, 0]  # (N,)
     mask = (targets != ignore_index).astype(mx.float32)
     return mx.sum((lse - picked) * mask) / mx.maximum(mx.sum(mask), 1.0)
+
+
+def sequence_log_prob(
+    logits: mx.array, targets: mx.array, ignore_index: int = IGNORE_INDEX
+) -> mx.array:
+    """logits (B, T, V)、targets (B, T) → (B,) 各系列の対象トークン(ignore_index 以外)の log 確率の和。
+
+    DPO(Phase 9)で log π(y|x) を出すのに使う。cross_entropy と同じ logsumexp 形式で、
+    語彙全体の log 確率は実体化しない。
+    """
+    n_batch, n_pos, vocab = logits.shape
+    flat = logits.reshape(-1, vocab).astype(mx.float32)
+    t = targets.reshape(-1)
+    safe = mx.where(t == ignore_index, 0, t)
+    lse = mx.logsumexp(flat, axis=-1)
+    picked = mx.take_along_axis(flat, safe[:, None], axis=-1)[:, 0]
+    mask = (t != ignore_index).astype(mx.float32)
+    return mx.sum(((picked - lse) * mask).reshape(n_batch, n_pos), axis=-1)

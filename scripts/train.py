@@ -20,10 +20,11 @@ configure_caches()
 from myllm.data.dataset import EpochTokenDataset, Source, TokenDataset  # noqa: E402
 from myllm.model.config import ModelConfig  # noqa: E402
 from myllm.model.mlx_impl.model import MyLLM  # noqa: E402
+from myllm.posttrain.dpo import PreferenceDataset, make_dpo_loss_fn  # noqa: E402
 from myllm.posttrain.sft_dataset import SFTDataset  # noqa: E402
 from myllm.tokenizer.bpe import BPETokenizer  # noqa: E402
 from myllm.training.config import TrainConfig  # noqa: E402
-from myllm.training.loop import Trainer  # noqa: E402
+from myllm.training.loop import DTYPES, Trainer  # noqa: E402
 from myllm.utils.experiment import ExperimentDir  # noqa: E402
 from myllm.utils.seed import set_seed  # noqa: E402
 
@@ -36,9 +37,11 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
         raise ValueError(f"model max_seq_len {model_cfg.max_seq_len} < seq_len {cfg.seq_len}")
     set_seed(cfg.seed)
     model = MyLLM(model_cfg)
+    loss_fn = None
+    if cfg.data_format in ("chat", "preference"):
+        tok = BPETokenizer.load(PROJECT_ROOT / "data" / "tokenizer" / "myllm-32k.json")
     if cfg.data_format == "chat":
         # SFT:会話 JSONL → テンプレート化 + loss マスク。Trainer 本体は事前学習と同じ
-        tok = BPETokenizer.load(PROJECT_ROOT / "data" / "tokenizer" / "myllm-32k.json")
         train_data = SFTDataset.from_jsonl(
             [PROJECT_ROOT / s.path for s in cfg.train_sources], tok, cfg.seq_len, cfg.seed
         )
@@ -48,6 +51,18 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
             )
             for s in cfg.val_sources
         }
+    elif cfg.data_format == "preference":
+        # DPO:(prompt, chosen, rejected) の JSONL。loss は DPO、参照方策の log 確率は下で事前計算
+        train_data = PreferenceDataset.from_jsonl(
+            [PROJECT_ROOT / s.path for s in cfg.train_sources], tok, cfg.seq_len, cfg.seed
+        )
+        val_data = {
+            s.name: PreferenceDataset.from_jsonl(
+                [PROJECT_ROOT / s.path], tok, cfg.seq_len, cfg.seed + 1, limit=500
+            )
+            for s in cfg.val_sources
+        }
+        loss_fn = make_dpo_loss_fn(cfg.dpo_beta, cfg.dpo_label_smoothing)
     else:
         sources = [Source(s.name, PROJECT_ROOT / s.path, s.weight) for s in cfg.train_sources]
         dataset_cls = EpochTokenDataset if cfg.sampling == "epoch" else TokenDataset
@@ -66,6 +81,13 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
         model.load_weights(list(weights.items()), strict=True)
         mx.eval(model.parameters())
         print(f"init from {cfg.init_from}")
+    if cfg.data_format == "preference":
+        # 参照方策 π_ref = 学習開始時の方策。更新前の重み(= init_from)で log π_ref を計算して
+        # 実験ディレクトリにキャッシュする(学習中は不変。--resume でも再計算しない)
+        model.set_dtype(DTYPES[cfg.dtype])
+        for name, ds in [("train", train_data), *val_data.items()]:
+            ds.ensure_reference(model, 2 * cfg.batch_size, exp.path / f"ref_logp_{name}.npz")
+            print(f"reference log-prob ({name}): {ds.describe()}")
     print(
         f"model: {model_cfg.name} {model_cfg.n_params_str()} params  ({model_cfg.n_params(include_embeddings=False) / 1e6:.1f}M non-embedding)"
     )
@@ -73,7 +95,7 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
     print(
         f"steps: {cfg.total_steps:,} × {cfg.tokens_per_step:,} tokens = {cfg.total_tokens / 1e6:.0f}M tokens"
     )
-    return Trainer(cfg, model, train_data, val_data, exp)
+    return Trainer(cfg, model, train_data, val_data, exp, loss_fn=loss_fn)
 
 
 def main() -> None:

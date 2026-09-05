@@ -49,10 +49,12 @@ class TrainConfig:
     )
     keep_last_checkpoints: int = 2
     sampling: str = "random"  # "random"(復元抽出、Phase 5)| "epoch"(重複なく 1 周ずつ、Phase 6)
-    data_format: str = "tokens"  # "tokens"(.bin の事前学習)| "chat"(会話 JSONL の SFT、Phase 8)
+    data_format: str = "tokens"  # "tokens"(.bin の事前学習)| "chat"(会話 JSONL の SFT、Phase 8)| "preference"(選好 JSONL の DPO、Phase 9)
     init_from: str | None = (
-        None  # 学習済み checkpoint のディレクトリ。重みだけ読み込む(SFT の初期値)
+        None  # 学習済み checkpoint のディレクトリ。重みだけ読み込む(SFT / DPO の初期値。DPO では参照方策にもなる)
     )
+    dpo_beta: float = 0.1  # DPO の β(Phase 9)。参照方策からどれだけ離れてよいかの温度
+    dpo_label_smoothing: float = 0.0  # 保守的 DPO:選好ラベルが逆である確率(0 なら素の DPO)
     fast_kernels: bool = False  # mx.fast.rms_norm / rope(MLX)
     compile: bool = False  # forward + backward を mx.compile で融合(約 +10%)
     mlx_cache_limit_gb: float = (
@@ -95,6 +97,8 @@ class TrainConfig:
             "grad_clip",
             "checkpoint_every_minutes",
             "mlx_cache_limit_gb",
+            "dpo_beta",
+            "dpo_label_smoothing",
         ):
             if key in d:
                 d[key] = float(d[key])

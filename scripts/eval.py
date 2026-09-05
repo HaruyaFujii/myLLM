@@ -25,9 +25,8 @@ configure_caches()
 import mlx.core as mx  # noqa: E402
 
 from myllm.evaluation.bias import PairRecord, bias_report_markdown  # noqa: E402
-from myllm.evaluation.judge.base import LLMJudge  # noqa: E402
-from myllm.evaluation.judge.cache import CachedBackend  # noqa: E402
 from myllm.evaluation.judge.debias import compare_both_orders  # noqa: E402
+from myllm.evaluation.judge.factory import build_judge  # noqa: E402
 from myllm.evaluation.perplexity import HEADER, evaluate_bin  # noqa: E402
 from myllm.evaluation.rating import Match, bradley_terry, win_rate  # noqa: E402
 from myllm.evaluation.report import build_report, md_table, save_report  # noqa: E402
@@ -75,7 +74,12 @@ def main() -> None:
         type=Path,
         help="比較対象にする別の MyLLM の run(複数可)。実力の近いペアで位置バイアスを測るときや、版ごとの成長を追うときに使う",
     )
-    parser.add_argument("--judge", choices=["none", "ollama", "claude"], default=None)
+    parser.add_argument(
+        "--judge",
+        choices=["none", "ollama", "claude", "claude-code"],
+        default=None,
+        help="ollama = Qwen 27B(無料)、claude = Anthropic API(従量課金)、claude-code = claude -p(サブスクリプション)",
+    )
     parser.add_argument(
         "--mc-scoring",
         choices=["sum", "mean"],
@@ -195,15 +199,7 @@ def main() -> None:
         if not prompts_path.exists():
             print(f"\n[judge] {prompts_path} がない")
         else:
-            if judge_kind == "ollama":
-                from myllm.evaluation.judge.ollama import OllamaBackend, OllamaRunner
-
-                backend = OllamaBackend(jcfg["model"])
-            else:
-                from myllm.evaluation.judge.claude import ClaudeBackend
-
-                backend = ClaudeBackend(jcfg.get("claude_model"))
-            judge = LLMJudge(CachedBackend(backend, PROJECT_ROOT / jcfg["cache"]))
+            judge, backend = build_judge(judge_kind, jcfg, PROJECT_ROOT)
             prompt_records = [
                 json.loads(line)
                 for line in prompts_path.read_text(encoding="utf-8").splitlines()
@@ -242,6 +238,10 @@ def main() -> None:
                 wr = win_rate(matches, runner.name, rival.name)
                 print(
                     f"\n[judge] {runner.name} vs {rival.name}: 勝率 {wr:.1%} ({len(prompt_records)} prompts, judge={judge.name})"
+                )
+            if hasattr(backend, "cost_usd"):
+                print(
+                    f"[judge] claude -p 呼び出し {backend.calls} 回、推定 ${backend.cost_usd:.2f} 相当"
                 )
             bt = bradley_terry(matches)
             sections.append(

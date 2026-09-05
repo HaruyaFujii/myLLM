@@ -1,0 +1,35 @@
+# Phase 9: v1.0-Chat → v1.0-DPO。選好データは scripts/phase09_label.py で作る(data/processed/preference/)
+run_name: dpo_v1_0
+model_config: configs/model/base.yaml
+init_from: experiments/sft_v1_0/checkpoints/final   # ← SFT 完了後に実際の run 名(experiments/<日付>_sft_v1_0)へ書き換える
+data_format: preference
+train_sources:
+  - {name: preference, path: data/processed/preference/train.jsonl}
+val_sources:
+  - {name: preference, path: data/processed/preference/val.jsonl}
+seq_len: 1024
+batch_size: 4                # 1 マイクロバッチのペア数(系列数はその 2 倍)
+grad_accum_steps: 8          # 実効 32 ペア/step
+total_tokens: 10_500_000     # tokens_per_step = 4 × 8 × 1024 = 32,768 → 約 320 step ≈ 10K ペア × 1 エポック
+peak_lr: 2.0e-6              # DPO は小さい lr(5e-7〜5e-6)。大きいと参照方策から一気に離れて崩れる
+min_lr_ratio: 0.1
+warmup_steps: 20
+schedule: cosine
+weight_decay: 0.0
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+dpo_beta: 0.1                # Phase 9 の実験で 0.05 / 0.1 / 0.5 を比較
+dpo_label_smoothing: 0.0
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: true
+mlx_cache_limit_gb: 4
+log_every: 10
+eval_every: 50
+eval_batches: 20
+checkpoint_every: 100
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 2
+seed: 0

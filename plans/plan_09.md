@@ -20,16 +20,16 @@
 
 ## 実装タスク
 
-- [ ] `configs/constitution.yaml`:原則を 10〜15 個、日英で書く。例:「正確でない場合は分からないと言う」「日本語の質問には日本語で答える」「簡潔さを優先し、求められたら詳しく」「有害な要求は断り、代替を示す」。各原則に critique 用と比較用の質問文を付ける。
-- [ ] `myllm/posttrain/constitution.py`:YAML を読み、Judge 用プロンプト(critique / revise / compare)を生成。
-- [ ] `myllm/posttrain/sample.py`:v1.0-Chat から各プロンプトに N=4 サンプル(temperature 0.8)を生成。プロンプトは Phase 8 の held-out と Qwen で生成した多様な指示 5K 件。
-- [ ] `scripts/phase09_label.py`:Qwen Judge で、原則を根拠にペア比較(位置スワップ付き)。`(prompt, chosen, rejected)` の選好データ 10K〜20K 件。ラベル理由も保存。
+- [x] `configs/constitution.yaml`:原則を 10〜15 個、日英で書く。例:「正確でない場合は分からないと言う」「日本語の質問には日本語で答える」「簡潔さを優先し、求められたら詳しく」「有害な要求は断り、代替を示す」。各原則に critique 用と比較用の質問文を付ける。
+- [x] `myllm/posttrain/constitution.py`:YAML を読み、Judge 用プロンプト(critique / revise / compare)を生成。
+- [x] `myllm/posttrain/sample.py`:v1.0-Chat から各プロンプトに N=4 サンプル(temperature 0.8)を生成。プロンプトは Phase 8 の held-out と Qwen で生成した多様な指示 5K 件。
+- [x] `scripts/phase09_label.py`:Qwen Judge で、原則を根拠にペア比較(位置スワップ付き)。`(prompt, chosen, rejected)` の選好データ 10K〜20K 件。ラベル理由も保存。
 - [ ] `scripts/phase09_cai_sft.py`(任意):critique → revision で SFT データを改善し、SFT を 1 回追加する(CAI の第 1 段階)。
-- [ ] `myllm/posttrain/dpo.py`:DPO loss を自作。参照モデル(v1.0-Chat、凍結)の log-prob を事前計算してキャッシュ。β、暗黙報酬マージン、chosen / rejected の log-prob 推移をログ。
-- [ ] `configs/train/dpo_v1_0.yaml`(β 0.1、lr 5e-7〜5e-6、epoch 1〜2)。
+- [x] `myllm/posttrain/dpo.py`:DPO loss を自作。参照モデル(v1.0-Chat、凍結)の log-prob を事前計算してキャッシュ。β、暗黙報酬マージン、chosen / rejected の log-prob 推移をログ。
+- [x] `configs/train/dpo_v1_0.yaml`(β 0.1、lr 5e-7〜5e-6、epoch 1〜2)。
 - [ ] `myllm/posttrain/reward_model.py`(任意):MyLLM に線形ヘッドを付けた Bradley-Terry 報酬モデル。RLOO へ発展させる場合の土台。
-- [ ] `tests/test_dpo.py`:DPO loss の勾配方向(chosen の確率が上がり rejected が下がる)、参照モデル一致時に loss = ln 2。
-- [ ] `notes/phase09_preference.md`:Constitution の設計意図、AI ラベルの一致率(Qwen vs Claude、任意)、DPO の式と挙動、勝率の変化、観察された報酬ハッキング(長くなる等)。
+- [x] `tests/test_dpo.py`:DPO loss の勾配方向(chosen の確率が上がり rejected が下がる)、参照モデル一致時に loss = ln 2。
+- [~] `notes/phase09_preference.md`:Constitution の設計意図、AI ラベルの一致率(Qwen vs Claude、任意)、DPO の式と挙動、勝率の変化、観察された報酬ハッキング(長くなる等)。
 
 ## 実行と確認
 
@@ -65,3 +65,4 @@ uv run pytest tests/test_dpo.py -v
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-05:v1.0 学習中に準備を先行実装(ユーザー承認)。Constitution(10 原則)、`PrincipledJudge`(原則を差し込んだ Judge)、サンプリング、ラベル付け(swap あり/なし、再開可)、`sequence_log_prob`、`dpo_loss`(補助指標つき)、`PreferenceDataset`(参照 log 確率のキャッシュ)、`Trainer(loss_fn=)` の一般化、`data_format: preference`。v0.1 + 0.8B Judge で sample → label → DPO → resume の一気通貫を確認。理論は `notes/phase09_preference.md`。実行(サンプル 5K・ラベル 10K・DPO)は v1.0-Chat 完成後。ラベル付けは 27B が 1 回 13 秒なので `--no-swap` を既定候補にする(notes §6)。

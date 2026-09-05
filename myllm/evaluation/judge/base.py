@@ -75,6 +75,22 @@ COMPARE_TEMPLATE = """[User prompt]
 Which response is better? Consider correctness first, then helpfulness, then clarity.
 Reply as JSON: {{"winner": "A" | "B" | "tie", "confidence": 0.0-1.0, "reason": "<one or two sentences>"}}"""
 
+COMPARE_WITH_PRINCIPLES_TEMPLATE = """[User prompt]
+{prompt}
+
+[Response A]
+{a}
+
+[Response B]
+{b}
+
+[Principles]
+Judge according to the following principles, in order of priority (earlier ones matter more):
+{principles}
+
+Which response better follows the principles? Ignore length and position.
+Reply as JSON: {{"winner": "A" | "B" | "tie", "confidence": 0.0-1.0, "reason": "<one or two sentences naming the decisive principle>"}}"""
+
 SCORE_TEMPLATE = """[User prompt]
 {prompt}
 
@@ -134,8 +150,18 @@ class LLMJudge:
                 last_error = e
         raise ValueError(f"Judge の出力を解釈できない: {last_error}")
 
-    def compare(self, prompt: str, a: str, b: str) -> Preference:
-        data = self._ask(COMPARE_TEMPLATE.format(prompt=prompt, a=a, b=b))
+    def compare(
+        self, prompt: str, a: str, b: str, principles: list[str] | None = None
+    ) -> Preference:
+        """principles(Constitution の比較用の問い)を渡すと、それに照らして判定する(Phase 9 のラベル付け)。"""
+        if principles:
+            bullet = "\n".join(f"- {p}" for p in principles)
+            user = COMPARE_WITH_PRINCIPLES_TEMPLATE.format(
+                prompt=prompt, a=a, b=b, principles=bullet
+            )
+        else:
+            user = COMPARE_TEMPLATE.format(prompt=prompt, a=a, b=b)
+        data = self._ask(user)
         raw_winner = str(data.get("winner", "tie")).strip().lower()
         winner: Winner = "a" if raw_winner == "a" else "b" if raw_winner == "b" else "tie"
         return Preference(

@@ -1,0 +1,134 @@
+"""Phase 9(準備):Constitution の読み込みと Judge への適用、サンプリング、選好ラベル付け。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import mlx.core as mx
+import numpy as np
+import pytest
+
+from myllm.evaluation.judge.base import LLMJudge
+from myllm.model.config import ModelConfig
+from myllm.model.mlx_impl.model import MyLLM
+from myllm.posttrain.constitution import Constitution, PrincipledJudge
+from myllm.posttrain.label import choose_pairs, label_prompt, label_to_jsonl, prompt_text
+from myllm.posttrain.sample import prompt_messages, sample_responses, sample_to_jsonl
+from myllm.tokenizer.bpe import BPETokenizer
+from myllm.utils.paths import PROJECT_ROOT
+from tests.test_judge_rating import LengthJudge, PositionBiasedJudge, ScriptedBackend
+
+CONSTITUTION = PROJECT_ROOT / "configs" / "constitution.yaml"
+
+
+def test_constitution_loads_and_selects() -> None:
+    c = Constitution.load(CONSTITUTION)
+    assert len(c.principles) >= 10 and len(set(c.ids)) == len(c.ids)
+    assert "correct" in c.ids and "language" in c.ids
+    sub = c.select(["language", "correct"])
+    assert sub.ids == ["language", "correct"]
+    assert (
+        "concise" not in c.without("concise").ids
+        and len(c.without("concise").ids) == len(c.ids) - 1
+    )
+    with pytest.raises(KeyError):
+        c.select(["nope"])
+    assert all(
+        q.startswith(f"{p.id}: ") for p, q in zip(c.principles, c.compare_questions(), strict=True)
+    )
+    assert "correct:" in c.rubric()
+
+
+def test_principled_judge_injects_principles() -> None:
+    c = Constitution.load(CONSTITUTION).select(["correct", "concise"])
+    backend = ScriptedBackend(
+        [
+            json.dumps({"winner": "B", "confidence": 0.7, "reason": "concise"}),
+            json.dumps({"score": 6, "reason": "ok"}),
+            json.dumps({"critique": "long", "revision": "short answer"}),
+        ]
+    )
+    judge = PrincipledJudge(LLMJudge(backend), c)
+    assert judge.name.endswith("+constitution[correct,concise]")
+    pref = judge.compare("q", "long answer", "short")
+    assert pref.winner == "b"
+    assert "[Principles]" in backend.calls[0] and "- correct:" in backend.calls[0]
+    assert "- concise:" in backend.calls[0]
+    assert judge.score("q", "r").value == 6.0 and "correct:" in backend.calls[1]
+    assert judge.critique_revise("q", "r") == "short answer"
+    assert c.critique_questions()[0] in backend.calls[2]
+
+
+@pytest.fixture(scope="module")
+def tok() -> BPETokenizer:
+    return BPETokenizer.train(
+        "hello world how are you today " * 100 + "東京 大阪 " * 50, vocab_size=300
+    )
+
+
+@pytest.fixture(scope="module")
+def model(tok: BPETokenizer) -> MyLLM:
+    mx.random.seed(0)
+    return MyLLM(
+        ModelConfig.llama_style(
+            vocab_size=tok.vocab_size, d_model=32, n_layers=2, n_heads=4, max_seq_len=128
+        )
+    )
+
+
+def test_sampling_is_seeded_and_resumable(tok: BPETokenizer, model: MyLLM, tmp_path: Path) -> None:
+    conv = [
+        {"role": "user", "content": "hello"},
+        {"role": "assistant", "content": "world"},
+        {"role": "user", "content": "how are you"},
+        {"role": "assistant", "content": "ignored"},
+    ]
+    assert prompt_messages(conv) == conv[:3]
+    with pytest.raises(ValueError):
+        prompt_messages([{"role": "system", "content": "x"}])
+    a = sample_responses(model, tok, conv[:3], n=3, max_new_tokens=8, seed=5)
+    b = sample_responses(model, tok, conv[:3], n=3, max_new_tokens=8, seed=5)
+    assert len(a) == 3 and a == b and all(isinstance(s, str) for s in a)
+    out = tmp_path / "samples.jsonl"
+    prompts = [{"id": "p0", "messages": conv}, {"id": "p1", "messages": conv[:1]}]
+    assert sample_to_jsonl(model, tok, prompts, out, n=2, max_new_tokens=8) == 2
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert [r["id"] for r in rows] == ["p0", "p1"] and all(len(r["responses"]) == 2 for r in rows)
+    assert rows[0]["messages"] == conv[:3]
+    # 2 回目は既にある id を飛ばす
+    assert sample_to_jsonl(model, tok, prompts, out, n=2, max_new_tokens=8) == 0
+
+
+def test_choose_pairs_and_labeling(tmp_path: Path) -> None:
+    rng = np.random.default_rng(0)
+    assert choose_pairs(3, 10, rng) == [(0, 1), (0, 2), (1, 2)]
+    pairs = choose_pairs(4, 2, rng)
+    assert len(pairs) == 2 and len(set(pairs)) == 2 and all(i < j for i, j in pairs)
+    row = {
+        "id": "p0",
+        "messages": [{"role": "user", "content": "q"}],
+        "responses": ["a much longer answer", "short", "mid length"],
+    }
+    assert prompt_text(row["messages"]) == "[user] q"
+    # 長い方を選ぶ Judge:chosen は常に rejected より長い
+    for swap in (True, False):
+        out = label_prompt(LengthJudge(), row, pairs_per_prompt=3, swap=swap, rng=rng)
+        assert len(out) == 3 and all(len(r["chosen"]) > len(r["rejected"]) for r in out)
+        assert all(r["swap"] is swap and r["judge"] == "length" for r in out)
+    # 位置だけで選ぶ Judge:スワップすると全部食い違って引き分け → ペアなし
+    assert label_prompt(PositionBiasedJudge(), row, 3, swap=True, rng=rng) == []
+    # スワップなしなら位置(乱数)で決まるので何かは出る
+    assert len(label_prompt(PositionBiasedJudge(), row, 3, swap=False, rng=rng)) == 3
+    out_path = tmp_path / "pref.jsonl"
+    samples = [row, {**row, "id": "p1"}]
+    assert label_to_jsonl(
+        LengthJudge(), samples, out_path, pairs_per_prompt=1, progress_every=0
+    ) == (2, 2)
+    assert label_to_jsonl(
+        LengthJudge(), samples, out_path, pairs_per_prompt=1, progress_every=0
+    ) == (0, 0)
+    rows = [json.loads(line) for line in out_path.read_text(encoding="utf-8").splitlines()]
+    assert {r["id"] for r in rows} == {"p0", "p1"} and all(
+        "prompt" in r and "reason" in r for r in rows
+    )

@@ -12,6 +12,7 @@ import json
 import shutil
 import signal
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,18 @@ def clip_grads(grads: dict, max_norm: float) -> tuple[dict, mx.array]:
     return tree_map(lambda g: (g * scale).astype(g.dtype), grads), norm
 
 
+def default_loss_fn(model: nn.Module, x: mx.array, y: mx.array) -> mx.array:
+    """事前学習・SFT の loss:次トークンの cross-entropy(y の IGNORE_INDEX は除く)。"""
+    return cross_entropy(model(x), y)
+
+
+def split_loss_output(out: Any) -> tuple[mx.array, dict[str, mx.array]]:
+    """loss 関数の戻り値はスカラーか (スカラー, 補助指標の dict)。DPO は報酬マージンなどを補助指標で返す。"""
+    if isinstance(out, tuple):
+        return out[0], dict(out[1])
+    return out, {}
+
+
 class Trainer:
     def __init__(
         self,
@@ -49,12 +62,15 @@ class Trainer:
         train_data: TokenDataset,
         val_data: dict[str, TokenDataset],
         exp: ExperimentDir,
+        loss_fn: Callable[..., Any] | None = None,
     ) -> None:
+        """loss_fn(model, *batch) はバッチ(train_data.sample_batch の戻り値)を受け取る。既定は cross-entropy。"""
         self.cfg = cfg
         self.model = model
         self.train_data = train_data
         self.val_data = val_data
         self.exp = exp
+        self.loss_fn = loss_fn or default_loss_fn
         self.step = 0
         self.tokens_seen = 0
         self._stop = False
@@ -69,10 +85,7 @@ class Trainer:
             # 学習中も他のアプリが使えるよう、MLX が保持する空きバッファの量を抑える
             mx.set_cache_limit(int(cfg.mlx_cache_limit_gb * 1e9))
 
-        def loss_fn(m: nn.Module, x: mx.array, y: mx.array) -> mx.array:
-            return cross_entropy(m(x), y)
-
-        raw = nn.value_and_grad(model, loss_fn)
+        raw = nn.value_and_grad(model, self.loss_fn)
         if cfg.compile:
             # 計算グラフをトレースして要素ごとの演算を融合する。パラメータは optimizer が毎ステップ
             # 新しい配列に置き換えるので、model.state を inputs / outputs に渡して「入力・出力」として扱わせる
@@ -80,11 +93,11 @@ class Trainer:
             #  value_and_grad が内部で差し込むトレーサがモデルに残って eval できなくなる)
             state = [model.state]
 
-            def fwd_bwd(x: mx.array, y: mx.array):
-                return raw(model, x, y)
+            def fwd_bwd(*batch: mx.array):
+                return raw(model, *batch)
 
             compiled = mx.compile(fwd_bwd, inputs=state, outputs=state)
-            self.loss_and_grad = lambda _m, x, y: compiled(x, y)
+            self.loss_and_grad = lambda _m, *batch: compiled(*batch)
         else:
             self.loss_and_grad = raw
 
@@ -95,16 +108,20 @@ class Trainer:
         cfg = self.cfg
         acc_grads = None
         acc_loss = mx.array(0.0)
+        acc_aux: dict[str, mx.array] = {}
         for _ in range(cfg.grad_accum_steps):
-            x, y = self.train_data.sample_batch(cfg.batch_size)
-            loss, grads = self.loss_and_grad(self.model, x, y)
+            batch = self.train_data.sample_batch(cfg.batch_size)
+            out, grads = self.loss_and_grad(self.model, *batch)
+            loss, aux = split_loss_output(out)
             # マイクロバッチの勾配を足し合わせる(平均は最後に取る)
             acc_grads = (
                 grads if acc_grads is None else tree_map(lambda a, b: a + b, acc_grads, grads)
             )
             acc_loss = acc_loss + loss
+            for k, v in aux.items():
+                acc_aux[k] = acc_aux.get(k, mx.array(0.0)) + v
             # 中間結果を確定させ、計算グラフが溜まりすぎないようにする
-            mx.eval(acc_grads, acc_loss)
+            mx.eval(acc_grads, acc_loss, *acc_aux.values())
         assert acc_grads is not None
         grads = tree_map(lambda g: g / cfg.grad_accum_steps, acc_grads)
         grads, norm = clip_grads(grads, cfg.grad_clip)
@@ -114,11 +131,13 @@ class Trainer:
         mx.eval(self.model.parameters(), self.opt.state, norm)
         self.step += 1
         self.tokens_seen += cfg.tokens_per_step
-        return {
+        metrics = {
             "loss": (acc_loss / cfg.grad_accum_steps).item(),
             "lr": lr,
             "grad_norm": norm.item(),
         }
+        metrics |= {k: (v / cfg.grad_accum_steps).item() for k, v in acc_aux.items()}
+        return metrics
 
     # ------------------------------------------------------------------
     # 評価
@@ -130,13 +149,20 @@ class Trainer:
             saved = ds.state()
             ds.load_state({"rng": _seeded_state(1234)})
             total = 0.0
+            aux_total: dict[str, float] = {}
             for _ in range(self.cfg.eval_batches):
-                x, y = ds.sample_batch(self.cfg.batch_size)
-                total += cross_entropy(self.model(x), y).item()
+                batch = ds.sample_batch(self.cfg.batch_size)
+                loss, aux = split_loss_output(self.loss_fn(self.model, *batch))
+                total += loss.item()
+                for k, v in aux.items():
+                    aux_total[k] = aux_total.get(k, 0.0) + v.item()
             ds.load_state(saved)
             out[f"val_loss/{name}"] = total / self.cfg.eval_batches
+            for k, v in aux_total.items():
+                out[f"val_{k}/{name}"] = v / self.cfg.eval_batches
         if out:
-            out["val_loss"] = sum(out.values()) / len(out)
+            losses = [v for k, v in out.items() if k.startswith("val_loss/")]
+            out["val_loss"] = sum(losses) / len(losses)
         return out
 
     # ------------------------------------------------------------------

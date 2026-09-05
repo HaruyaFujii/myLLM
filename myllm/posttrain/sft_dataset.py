@@ -29,6 +29,21 @@ def iter_jsonl(paths: Iterable[Path]):
                     yield json.loads(line)
 
 
+def pack_examples(
+    examples: list[tuple[np.ndarray, np.ndarray]], width: int, pad_id: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """(ids, mask) の列を右パディングで (x, y) にする。y は x を 1 つずらし、mask 0 とパディングは IGNORE_INDEX。"""
+    x = np.full((len(examples), width - 1), pad_id, dtype=np.int32)
+    y = np.full((len(examples), width - 1), IGNORE_INDEX, dtype=np.int32)
+    for b, (ids, mask) in enumerate(examples):
+        ids, mask = ids[:width], mask[:width]
+        x[b, : len(ids) - 1] = ids[:-1]
+        # 位置 t の正解は ids[t+1]。学習対象は mask[t+1] == 1 のところだけ
+        targets = np.where(mask[1:] == 1, ids[1:], IGNORE_INDEX)
+        y[b, : len(targets)] = targets
+    return x, y
+
+
 class SFTDataset:
     def __init__(
         self,
@@ -84,16 +99,9 @@ class SFTDataset:
 
     def sample_batch(self, batch_size: int) -> tuple[mx.array, mx.array]:
         idx = self.rng.integers(0, len(self.examples), size=batch_size)
-        width = min(self.seq_len + 1, max(len(self.examples[i][0]) for i in idx))
-        x = np.full((batch_size, width - 1), self.pad_id, dtype=np.int32)
-        y = np.full((batch_size, width - 1), IGNORE_INDEX, dtype=np.int32)
-        for b, i in enumerate(idx):
-            ids, mask = self.examples[i]
-            ids, mask = ids[:width], mask[:width]
-            x[b, : len(ids) - 1] = ids[:-1]
-            # 位置 t の正解は ids[t+1]。学習対象は mask[t+1] == 1 のところだけ
-            targets = np.where(mask[1:] == 1, ids[1:], IGNORE_INDEX)
-            y[b, : len(targets)] = targets
+        chosen = [self.examples[i] for i in idx]
+        width = min(self.seq_len + 1, max(len(ids) for ids, _ in chosen))
+        x, y = pack_examples(chosen, width, self.pad_id)
         return mx.array(x), mx.array(y)
 
     def state(self) -> dict:
