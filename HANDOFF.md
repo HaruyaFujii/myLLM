@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-07 18:40 JST(**Phase 6・7 完了**。v1.0 = 100.7M、1.50B トークン、55.0 時間、val 英 3.2373 / 日 2.9632。評価済み。次は Phase 8 の SFT)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-07 19:30 JST(**Phase 6・7 完了**。v1.0 = 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632。**SFT 実行中**、1〜2 時間)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -35,7 +35,8 @@
 | v0.2 | **完了・評価済み**(val 英 3.662 / 日 3.458、Judge 勝率 vs 0.8B 2%) | `experiments/20260905_v0_2/`(checkpoints/final、eval/) |
 | **v1.0 学習** | **完了**(2026-09-07 15:21 JST。55.0 時間、1.50B トークン、平均 7,714 tok/s、final val 英 3.2373 / 日 2.9632) | `experiments/20260905_v1_0/checkpoints/final`、`training_curves.png` |
 | **v1.0 評価** | **完了**(2026-09-07 18:18) | `experiments/20260905_v1_0/eval/20260907_181809/`。プローブ 事実 69% / 日本語文法 64%、27B Judge で v0.2 に 54%、Qwen 0.8B に 7% |
-| **Judge 一致率**(v0.2 のペア 150 件を 27B で再判定 → Claude と比較) | `tail -3 .tmp/agreement_v0_2.log`、`pgrep -fl phase07_judge_agreement` | 2026-09-07 18:20 開始、約 65 分。終わると `experiments/20260905_v0_2/eval/20260905_180641/judge_agreement.md` |
+| Judge 一致率 | **完了**(2026-09-07 19:22)。決着ペアで 104 件すべて勝者一致、全体 89.3%、κ 0.752 | `experiments/20260905_v0_2/eval/20260905_180641/judge_agreement.md`。詳細は `notes/phase07_evaluation.md` §5.4 |
+| **SFT 学習**(v1.0 → v1.0-Chat、3,051 step、100M トークン) | `pgrep -fl "train.py --config configs/train/sft_v1_0"`、`tail -3 .tmp/train_sft_v1_0.log` | 2026-09-07 19:25 JST 開始、1〜2 時間。`experiments/20260907_sft_v1_0/`。止まっていたら `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/sft_v1_0.yaml --resume experiments/20260907_sft_v1_0 > .tmp/train_sft_v1_0.log 2>&1 < /dev/null &)` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
 | Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |
