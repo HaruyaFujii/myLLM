@@ -29,7 +29,7 @@ Raw text → Cleaning → Deduplication → Tokenizer → Token IDs → Training
 - [x] 長時間実行の運用:`scripts/train.py` に定期 checkpoint(例:30 分ごと)、`SIGTERM` で安全停止、`--resume` の自動検出。`tmux` または `caffeinate` での実行手順を notes に書く。
 - [x] `tests/test_dedup.py`:ほぼ同一文書を検出、無関係文書を誤検出しない。
 - [x] `tests/test_clean.py`:典型的なゴミ文書が除外される。
-- [ ] `notes/phase06_pretraining.md`:データ統計(除外率、重複率、最終トークン数)、v0.2 / v1.0 の loss 曲線、perplexity(EN / JA 別)、遭遇した問題。
+- [x] `notes/phase06_pretraining.md`:データ統計(除外率、重複率、最終トークン数)、v0.2 / v1.0 の loss 曲線、perplexity(EN / JA 別)、遭遇した問題。
 
 ## 計算予算(1 マイクロバッチの実測に基づく。2026-09-05)
 
@@ -62,10 +62,10 @@ uv run python scripts/plot_metrics.py experiments/<日付>_v1_0
 
 ## 完了条件
 
-- [ ] v1.0 の学習が完了し、val loss 曲線と EN / JA perplexity が notes にある。
-- [ ] 学習を意図的に中断 → resume して loss が連続することを確認済み。
-- [ ] `data/README.md` に全データの出典・ライセンス・統計が記録されている。
-- [ ] v1.0 の checkpoint が `experiments/<日付>_v1_0/checkpoints/final/` にある。
+- [x] v1.0 の学習が完了し、val loss 曲線と EN / JA perplexity が notes にある。
+- [x] 学習を意図的に中断 → resume して loss が連続することを確認済み。
+- [x] `data/README.md` に全データの出典・ライセンス・統計が記録されている。
+- [x] v1.0 の checkpoint が `experiments/<日付>_v1_0/checkpoints/final/` にある。
 
 ## 次の Phase への引き継ぎ
 
@@ -81,3 +81,5 @@ uv run python scripts/plot_metrics.py experiments/<日付>_v1_0
 - 2026-09-05:データ完了(英 1,080M / 日 332M トークン、48 分)。download は `hf_corpus.download_specs`、tokenize は HF ブリッジのバッチ処理で十分速いので専用の並列化はしない。予算を実測に更新し batch 8 × 累積 8 に変更(base の batch 16 はスワップ)。v0.2 / v1.0 の学習開始はユーザー確認待ち。
 - 2026-09-05:学習前の高速化:mx.compile + mx.fast.rms_norm / rope で small +14%、base +11%(自作版との一致テスト付き)。MLX キャッシュ上限 4GB で他アプリと共存。
 - 2026-09-05:v0.2 完了(6 時間 42 分、16.6K tok/s、val 英 3.662 / 日 3.458)。評価後に v1.0 を開始。
+
+- 2026-09-07:**Phase 6 完了。** v1.0 = base 100.7M、1.50B トークン、55.0 時間、平均 7,714 tok/s、final val 英 3.2373 / 日 2.9632(v0.2 比 −0.425 / −0.495)。速度低下なし(−1.7%)、熱警告ゼロ。checkpoint は `experiments/20260905_v1_0/checkpoints/final`。resume の同一性は `tests/test_trainer.py::test_resume_reproduces_uninterrupted_run` で保証。結果は `notes/phase06_pretraining.md` §1。

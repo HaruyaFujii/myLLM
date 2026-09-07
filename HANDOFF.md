@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-05 17:45 JST(v1.0 学習中・step 約 3,800 / 22,888。実測 6,200〜7,400 tok/s、完了見込み 2026-09-07 20 時 JST 前後)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-07 18:40 JST(**Phase 6・7 完了**。v1.0 = 100.7M、1.50B トークン、55.0 時間、val 英 3.2373 / 日 2.9632。評価済み。次は Phase 8 の SFT)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -33,7 +33,9 @@
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
 | v0.2 | **完了・評価済み**(val 英 3.662 / 日 3.458、Judge 勝率 vs 0.8B 2%) | `experiments/20260905_v0_2/`(checkpoints/final、eval/) |
-| **v1.0 学習**(base 100.7M、1.5B tok、22,888 step、2026-09-05 08:25 JST 開始) | `pgrep -fl "train.py --config configs/train/v1_0"`、`tail -3 .tmp/train_v1_0.log`、`python3 -c "import json;print(json.loads(open('experiments/20260905_v1_0/metrics.jsonl').readlines()[-1]))"` | `experiments/20260905_v1_0/`(checkpoints/latest は 1000 step または 30 分ごと) |
+| **v1.0 学習** | **完了**(2026-09-07 15:21 JST。55.0 時間、1.50B トークン、平均 7,714 tok/s、final val 英 3.2373 / 日 2.9632) | `experiments/20260905_v1_0/checkpoints/final`、`training_curves.png` |
+| **v1.0 評価** | **完了**(2026-09-07 18:18) | `experiments/20260905_v1_0/eval/20260907_181809/`。プローブ 事実 69% / 日本語文法 64%、27B Judge で v0.2 に 54%、Qwen 0.8B に 7% |
+| **Judge 一致率**(v0.2 のペア 150 件を 27B で再判定 → Claude と比較) | `tail -3 .tmp/agreement_v0_2.log`、`pgrep -fl phase07_judge_agreement` | 2026-09-07 18:20 開始、約 65 分。終わると `experiments/20260905_v0_2/eval/20260905_180641/judge_agreement.md` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
 | Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |

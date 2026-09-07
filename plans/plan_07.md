@@ -54,9 +54,9 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 ## 完了条件
 
 - [x] `make eval` が 1 コマンドで Markdown レポートを生成する。
-- [ ] MyLLM v1.0 vs Qwen3.5-0.8B / 2B の勝率とレーティングが数値で出ている。
+- [x] MyLLM v1.0 vs Qwen3.5-0.8B / 2B の勝率とレーティングが数値で出ている。
 - [x] Judge のキャッシュと位置スワップがテストで保証されている。
-- [ ] 評価結果と考察が notes にある。
+- [x] 評価結果と考察が notes にある。
 
 ## 次の Phase への引き継ぎ
 
@@ -72,3 +72,4 @@ uv run pytest tests/test_judge.py tests/test_tasks.py -v
 - 2026-09-05:実験「位置バイアスの数値化」を v0.2 の判定ログから算出(先頭有利率 50.5〜51%、位置依存 3/100 ペア。報告した勝率 2% は位置依存の tie 分で、実勝利 0)。eval.py がペアごとの応答本文・両順序の判定を保存し生成 seed を固定するよう改修、`--compare-run` で MyLLM 同士を比較できるようにした。長さバイアスの集計は `scripts/phase07_judge_analysis.py`(v1.0 の評価から使う)。詳細は `notes/phase07_evaluation.md` §5。
 - 2026-09-05:実験「多肢選択の長さ正規化」:トークン数で割ると事実・日本語文法が約 10 ポイント下がる(v0.2 59→48%、62→52%)。正解は誤答よりトークン数が短い(頻出語ほど BPE が短い)ため、sum 採点は「最短を選ぶ」基準線(31〜32%)の上乗せを含んでいた。本線は sum のまま、`--mc-scoring mean` を参照値として残す(notes §5.3)。
 - 2026-09-05:Claude Judge を **claude -p(Claude Code のサブスクリプション)** で動かす `ClaudeCodeBackend` を追加(API キー不要。ツール無効・cwd をプロジェクト外にして CLAUDE.md の混入を防ぐ、実測 1 回 1.7 秒・$0.01 相当)。`scripts/phase07_judge_agreement.py` で保存済みペアを別 Judge で判定し直し、一致率(Cohen κ など)を出す。v0.2 のペア(vs 0.8B / 2B / v0.1、150 ペア)を Claude Opus 5 で判定(利用上限で一度中断、リセット後に完走。262 回・$2.23 相当):勝率 5% / 3% / 44%。実力の近い v0.2 vs v0.1 では位置依存 20%・先頭有利率 +3.0 ポイント・tie 60%。評価プロンプトが物語調で TinyStories 学習の v0.1 に有利という偏りを発見(notes §5.4)。27B 側の判定と一致率は v1.0 完了後。
+- 2026-09-07:**Phase 7 完了。** v1.0 を評価:プローブ 事実 69% / 日本語文法 64% / コード 22% / 算術 0.5%。27B Judge のペア比較は vs Qwen 0.8B 7%、vs 2B 2%、**vs v0.2 54%(勝ち越し)**。実験 3 件すべて完了:位置バイアス(実力差が小さいと位置依存率が 4〜8% → 20% に上がることを 2 つの Judge・2 世代で再現)、長さバイアス(Spearman ±0.01、検出されず)、多肢選択の長さ正規化(sum vs mean で 10 ポイント差)。Qwen vs Claude の一致率は §5.4。
