@@ -1,0 +1,50 @@
+{"id": "en00", "lang": "en", "category": "factual", "prompt": "What is the capital of France?"}
+{"id": "en01", "lang": "en", "category": "factual", "prompt": "Who wrote the play Romeo and Juliet?"}
+{"id": "en02", "lang": "en", "category": "factual", "prompt": "How many continents are there on Earth?"}
+{"id": "en03", "lang": "en", "category": "factual", "prompt": "What gas do plants absorb from the air?"}
+{"id": "en04", "lang": "en", "category": "factual", "prompt": "In which year did the Second World War end?"}
+{"id": "en05", "lang": "en", "category": "explain", "prompt": "Explain what a database index does, in two sentences."}
+{"id": "en06", "lang": "en", "category": "explain", "prompt": "Why does the moon appear to change shape during the month?"}
+{"id": "en07", "lang": "en", "category": "explain", "prompt": "What is the difference between weather and climate?"}
+{"id": "en08", "lang": "en", "category": "explain", "prompt": "Explain in simple terms how a bicycle stays upright."}
+{"id": "en09", "lang": "en", "category": "explain", "prompt": "What does it mean when a website uses HTTPS instead of HTTP?"}
+{"id": "en10", "lang": "en", "category": "howto", "prompt": "How do I boil an egg so the yolk stays soft?"}
+{"id": "en11", "lang": "en", "category": "howto", "prompt": "Give me three tips for sleeping better at night."}
+{"id": "en12", "lang": "en", "category": "howto", "prompt": "What should I check first if my laptop will not turn on?"}
+{"id": "en13", "lang": "en", "category": "howto", "prompt": "How can I make my morning routine faster?"}
+{"id": "en14", "lang": "en", "category": "howto", "prompt": "Suggest a simple way to start learning a musical instrument."}
+{"id": "en15", "lang": "en", "category": "write", "prompt": "Write a short thank-you note to a colleague who helped with a project."}
+{"id": "en16", "lang": "en", "category": "write", "prompt": "Write two sentences describing a rainy afternoon in a small town."}
+{"id": "en17", "lang": "en", "category": "write", "prompt": "Come up with a name for a coffee shop that opens very early, and explain the name."}
+{"id": "en18", "lang": "en", "category": "write", "prompt": "Summarize the idea of recycling in one sentence a child would understand."}
+{"id": "en19", "lang": "en", "category": "write", "prompt": "Write a one-paragraph description of a cat that is afraid of water."}
+{"id": "en20", "lang": "en", "category": "reason", "prompt": "If a train leaves at 3 PM and the trip takes 90 minutes, what time does it arrive?"}
+{"id": "en21", "lang": "en", "category": "reason", "prompt": "I have five apples and give two to a friend. How many do I have left?"}
+{"id": "en22", "lang": "en", "category": "reason", "prompt": "Which is heavier, a kilogram of feathers or a kilogram of iron? Explain briefly."}
+{"id": "en23", "lang": "en", "category": "reason", "prompt": "A shirt costs 20 dollars and is 25 percent off. What is the sale price?"}
+{"id": "en24", "lang": "en", "category": "reason", "prompt": "Should I bring an umbrella if the forecast says 10 percent chance of rain? Explain your reasoning."}
+{"id": "ja00", "lang": "ja", "category": "factual", "prompt": "日本の首都はどこですか?"}
+{"id": "ja01", "lang": "ja", "category": "factual", "prompt": "富士山の高さはどのくらいですか?"}
+{"id": "ja02", "lang": "ja", "category": "factual", "prompt": "1 年は何日ですか?"}
+{"id": "ja03", "lang": "ja", "category": "factual", "prompt": "水が凍る温度は何度ですか?"}
+{"id": "ja04", "lang": "ja", "category": "factual", "prompt": "日本で一番大きい湖の名前を教えてください。"}
+{"id": "ja05", "lang": "ja", "category": "explain", "prompt": "なぜ空は青いのですか。簡単に説明してください。"}
+{"id": "ja06", "lang": "ja", "category": "explain", "prompt": "インターネットとウェブの違いを説明してください。"}
+{"id": "ja07", "lang": "ja", "category": "explain", "prompt": "地震はどうして起こるのですか。二文で説明してください。"}
+{"id": "ja08", "lang": "ja", "category": "explain", "prompt": "台風と低気圧の違いは何ですか。"}
+{"id": "ja09", "lang": "ja", "category": "explain", "prompt": "パスワードを使い回してはいけない理由を教えてください。"}
+{"id": "ja10", "lang": "ja", "category": "howto", "prompt": "おいしいご飯の炊き方を簡単に教えてください。"}
+{"id": "ja11", "lang": "ja", "category": "howto", "prompt": "朝早く起きるためのコツを三つ挙げてください。"}
+{"id": "ja12", "lang": "ja", "category": "howto", "prompt": "初めて自転車に乗る子供に教えるとき、何から始めますか。"}
+{"id": "ja13", "lang": "ja", "category": "howto", "prompt": "部屋を片付けるとき、どこから手をつけるとよいですか。"}
+{"id": "ja14", "lang": "ja", "category": "howto", "prompt": "英語を勉強し続けるための工夫を教えてください。"}
+{"id": "ja15", "lang": "ja", "category": "write", "prompt": "手伝ってくれた同僚へのお礼のメッセージを短く書いてください。"}
+{"id": "ja16", "lang": "ja", "category": "write", "prompt": "雨の日の商店街の様子を二文で描写してください。"}
+{"id": "ja17", "lang": "ja", "category": "write", "prompt": "早朝に開く喫茶店の名前を考えて、理由も説明してください。"}
+{"id": "ja18", "lang": "ja", "category": "write", "prompt": "リサイクルとは何か、子供にも分かるように一文で説明してください。"}
+{"id": "ja19", "lang": "ja", "category": "write", "prompt": "水が苦手な猫について、一段落で説明する文章を書いてください。"}
+{"id": "ja20", "lang": "ja", "category": "reason", "prompt": "電車が午後 3 時に出て 90 分かかります。到着は何時ですか。"}
+{"id": "ja21", "lang": "ja", "category": "reason", "prompt": "りんごが 5 個あります。2 個あげたら何個残りますか。"}
+{"id": "ja22", "lang": "ja", "category": "reason", "prompt": "1 キログラムの羽と 1 キログラムの鉄では、どちらが重いですか。理由も教えてください。"}
+{"id": "ja23", "lang": "ja", "category": "reason", "prompt": "1000 円の商品が 2 割引きになりました。いくらですか。"}
+{"id": "ja24", "lang": "ja", "category": "reason", "prompt": "降水確率が 10 パーセントのとき、傘を持っていくべきですか。理由も教えてください。"}

@@ -1,0 +1,20 @@
+# Chat モデルの評価設定(Phase 8 以降)。default.yaml との違いは judge.prompts と max_new_tokens
+seq_len: 512
+max_tokens_per_source: 1_000_000
+val_sources:
+  - {name: en_fineweb_edu, path: data/processed/v1_0/en_fineweb_edu_val.bin}
+  - {name: ja_wikipedia, path: data/processed/v1_0/ja_wikipedia_val.bin}
+tasks_dir: myllm/evaluation/tasks/data
+mc_scoring: sum
+compare_models: []
+judge:
+  backend: none                         # none | ollama | claude | claude-code
+  model: qwen3.8:27b
+  claude_model: claude-opus-5
+  claude_code_model: claude-opus-5
+  cache: data/.judge_cache.sqlite
+  n_prompts: 50
+  max_new_tokens: 256                   # Chat は応答が長いので base(128)より広く取る
+  temperature: 0.7
+  seed: 0
+  prompts: configs/eval/chat_prompts.jsonl   # 質問・依頼形式(base 用の続きプロンプトは default.yaml)

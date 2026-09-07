@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-07 19:30 JST(**Phase 6・7 完了**。v1.0 = 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632。**SFT 実行中**、1〜2 時間)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-08 00:20 JST(**Phase 6・7・8 完了**。v1.0-Chat が base に Judge 勝率 71%。**次は Phase 9、着手前にユーザー確認**)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -36,7 +36,7 @@
 | **v1.0 学習** | **完了**(2026-09-07 15:21 JST。55.0 時間、1.50B トークン、平均 7,714 tok/s、final val 英 3.2373 / 日 2.9632) | `experiments/20260905_v1_0/checkpoints/final`、`training_curves.png` |
 | **v1.0 評価** | **完了**(2026-09-07 18:18) | `experiments/20260905_v1_0/eval/20260907_181809/`。プローブ 事実 69% / 日本語文法 64%、27B Judge で v0.2 に 54%、Qwen 0.8B に 7% |
 | Judge 一致率 | **完了**(2026-09-07 19:22)。決着ペアで 104 件すべて勝者一致、全体 89.3%、κ 0.752 | `experiments/20260905_v0_2/eval/20260905_180641/judge_agreement.md`。詳細は `notes/phase07_evaluation.md` §5.4 |
-| **SFT 学習**(v1.0 → v1.0-Chat、3,051 step、100M トークン) | `pgrep -fl "train.py --config configs/train/sft_v1_0"`、`tail -3 .tmp/train_sft_v1_0.log` | 2026-09-07 19:25 JST 開始、1〜2 時間。`experiments/20260907_sft_v1_0/`。止まっていたら `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/sft_v1_0.yaml --resume experiments/20260907_sft_v1_0 > .tmp/train_sft_v1_0.log 2>&1 < /dev/null &)` |
+| **SFT** | **完了**(2026-09-08 00:05。3 時間 18 分、val 英 1.6797 / 日 2.6144。27B Judge で base に 71%) | `experiments/20260907_sft_v1_0/checkpoints/final`、`eval/20260908_000453/`。詳細は `notes/phase08_sft.md` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
 | Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |
@@ -47,24 +47,33 @@
 ```
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
-## 3. v1.0 が終わったらやること(v0.2 では 1〜3 を実施済み。同じ手順)
+## 3. 次にやること:Phase 9(選好学習)。**着手前にユーザー確認が要る**
 
-1. 結果確認:`grep "final eval" .tmp/train_v1_0.log`、`uv run python scripts/plot_metrics.py experiments/20260905_v1_0`、生成 `uv run python scripts/generate.py --run experiments/20260905_v1_0 --prompt "The history of the printing press begins with" --prompt "東京は日本の"`。
-2. 評価(学習が止まっている間に Judge を回す唯一の窓):
-   ```
-   uv run python scripts/eval.py --run experiments/20260905_v1_0 --compare qwen3.5:0.8b --compare qwen3.5:2b --compare-run experiments/20260905_v0_2 --judge ollama
-   uv run python scripts/phase07_judge_analysis.py --run experiments/20260905_v1_0     # 位置・長さバイアスの集計と図(Judge は呼ばない)
-   ```
-   `--judge ollama` は `qwen3.8:27b`(pull 済み、17GB)で 300 ペア × 2 順序 = 600 回の判定、1 回約 13 秒なので **約 2 時間強**(v0.2 は 200 回で 52 分)。`--compare-run` の v0.2 との比較は、実力の近いペアで位置バイアスを測るためのもの(`notes/phase07_evaluation.md` §5.1)。結果は `experiments/20260905_v1_0/eval/<日時>/report.md`(Judge バイアス分析の表も含む)、`judge_analysis.md`、`judge_length.png`。**学習中は 27B を動かさない**(メモリ)。評価の前後で `curl -s localhost:11434/api/generate -d '{"model":"qwen3.8:27b","keep_alive":0}'` で降ろす。生成は seed 固定(`configs/eval/default.yaml` の `judge.seed`)なので、やり直しても同じ応答が出て Judge キャッシュが効く。
-   2b. Judge の一致率(Qwen 27B vs Claude Opus 5、`notes/phase07_evaluation.md` §5.4):
-   ```
-   uv run python scripts/phase07_judge_agreement.py --eval experiments/20260905_v0_2/eval/20260905_180641/eval.json --judge ollama      # v0.2 のペアを 27B で(300 回、約 65 分)
-   uv run python scripts/phase07_judge_agreement.py --eval experiments/20260905_v1_0/eval/<日時>/eval.json --judge claude-code            # v1.0 のペアを Claude で(600 回。利用枠に注意、2 回に分けてもよい)
-   ```
-3. `notes/phase06_pretraining.md` §1 の「v1.0」と `notes/phase07_evaluation.md` §1 の表に記入。`plans/plan_06.md` の完了条件をチェック、`plans/plan_07.md` の完了条件(v1.0 vs Qwen の勝率)をチェックし両 Phase を完了に。`plans/README.md` 更新。コミット・push。
-4. (v1.0 は 2026-09-05 08:25 JST に起動済み。再起動が要る場合は §2 の `--resume` コマンド。)
-5. v1.0 中にできること(GPU は共有、27B は不可):Phase 7 のノート `notes/phase07_evaluation.md` の執筆、Phase 8 の準備(チャットテンプレート `myllm/posttrain/chat_template.py`、SFT データ取得スクリプトの委任、`plans/plan_08.md` 参照)。**v1.0 の GPU を邪魔する重い処理はしない。** CPU の重い処理(dedup など)も tok/s を 5% 落とすので避ける。
-6. v1.0 完了後:上の 1〜3 と同じ手順で評価・記録・コミット。`plans/plan_06.md` の完了条件をチェックし `plans/README.md` を更新。Phase 7 の完了条件(v1.0 vs Qwen の勝率)を満たして Phase 7 を完了にし、Phase 8 へ。
+実装・テストは済んでいる(`notes/phase09_preference.md`)。**ラベル付けに 1.5〜3 日かかる**ので、CLAUDE.md §13 (b) により開始前に確認する。手順:
+
+```
+# 1. サンプリング(v1.0-Chat から各プロンプトに 4 応答。5,000 プロンプト、数時間)
+uv run python scripts/phase09_sample.py --run experiments/20260907_sft_v1_0 \
+  --prompts data/processed/preference/prompts.jsonl \
+  --out data/processed/preference/samples.jsonl --n 4
+
+# 2. AI ラベル(27B、Constitution 適用。--no-swap で呼び出し半減 = 1.5 日)
+uv run python scripts/phase09_label.py --samples data/processed/preference/samples.jsonl \
+  --out data/processed/preference/train.jsonl --judge ollama --no-swap
+
+# 3. val を切り分けてから DPO(configs/train/dpo_v1_0.yaml の init_from を
+#    experiments/20260907_sft_v1_0/checkpoints/final に書き換える)
+uv run python scripts/train.py --config configs/train/dpo_v1_0.yaml
+
+# 4. 評価(Chat 用の設定・プロンプトを使う)
+uv run python scripts/eval.py --run experiments/<日付>_dpo_v1_0 --config configs/eval/chat.yaml \
+  --compare-run experiments/20260907_sft_v1_0 --judge ollama --chat --skip-perplexity
+uv run python scripts/phase07_judge_analysis.py --run experiments/<日付>_dpo_v1_0
+```
+
+**Phase 9 で見る最重要の指標は「繰り返しの減少」**(`notes/phase08_sft.md` §5)。v1.0-Chat は greedy でも同じ文を繰り返す。Constitution の `no_repetition` / `concise` がこれを狙っている。応答長の分布と Judge 勝率の両方で測る。
+
+**注意:** `configs/train/dpo_v1_0.yaml` の `init_from` は暫定値のままなので、実行前に `experiments/20260907_sft_v1_0/checkpoints/final` に書き換える。
 
 ## 4a. 並行プロジェクト:プロンプト最適化プロダクト(`plans/plan_13.md`)
 

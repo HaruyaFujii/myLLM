@@ -21,13 +21,13 @@ MyLLM v1.0(base)をチャット形式のデータで SFT し、MyLLM v1.0-Chat �
 
 - [x] `myllm/posttrain/chat_template.py`:Phase 3 の特殊トークンで ChatML 形式を組む。`render(messages) -> str`、`tokenize_with_mask(messages) -> (ids, loss_mask)`。assistant 部分のみ loss_mask = 1。
 - [x] `myllm/posttrain/sft_dataset.py`:JSONL(messages 形式)を読み、トークン化、packing(複数会話を 1 系列に詰め、文書境界で attention をリセットするか、まずは padding 方式で始める)。
-- [ ] `myllm/posttrain/sft.py`:`Trainer` を継承し、loss マスクを適用。lr 小(1e-5〜5e-5)、epoch 2〜3。
+- [~] `myllm/posttrain/sft.py`:**作らない設計に変更**。`SFTDataset` が y に ignore_index を入れるので既存 `Trainer` をそのまま使う(変更履歴 2026-09-05)。
 - [x] `scripts/phase08_data.py`:英語は SmolTalk(HuggingFaceTB)から 50K 会話、OASST2 から 10K。日本語は `llm-jp/oasst2-33k-ja` と `kunishou/databricks-dolly-15k-ja`。ライセンスを `data/README.md` に記録。
-- [ ] `scripts/phase08_synth.py`:Qwen3.8-27B(Ollama)で Self-Instruct 風に日英の指示と応答を生成(各 5K)。Phase 7 の Judge で品質スコアの低いものを除外。生成プロンプトとモデルを記録。
+- [~] `scripts/phase08_synth.py`:**任意・未実装**。既存データ 10 万会話で SFT が成立したため、必要になってから作る(notes §9)。
 - [x] `configs/train/sft_v1_0.yaml`。
 - [x] `myllm/inference/chat.py`:対話 CLI(`scripts/chat.py`)。テンプレートを適用し `<|im_end|>` で停止。
 - [x] `tests/test_chat_template.py`:render → tokenize → decode の roundtrip、loss_mask が assistant 部分だけ 1。
-- [ ] `notes/phase08_sft.md`:SFT の目的と限界、loss マスクの理由、データ構成、SFT 前後の評価比較。
+- [x] `notes/phase08_sft.md`:SFT の目的と限界、loss マスクの理由、データ構成、SFT 前後の評価比較。
 
 ## 実行と確認
 
@@ -50,9 +50,9 @@ uv run python scripts/eval.py --run experiments/<日付>_sft_v1_0
 
 ## 完了条件
 
-- [ ] v1.0-Chat がチャット形式で応答する。
-- [ ] Judge 勝率が base より改善し、`report.py` に記録されている。
-- [ ] `tests/test_chat_template.py` が通る。
+- [x] v1.0-Chat がチャット形式で応答する。
+- [x] Judge 勝率が base より改善し、`report.py` に記録されている。
+- [x] `tests/test_chat_template.py` が通る。
 
 ## 次の Phase への引き継ぎ
 
@@ -63,3 +63,4 @@ uv run python scripts/eval.py --run experiments/<日付>_sft_v1_0
 
 - 2026-09-04:初版。
 - 2026-09-05:v1.0 学習中に準備を先行。`posttrain/sft.py` は作らず、`SFTDataset` が y に ignore_index(−1)を入れることで既存 `Trainer` をそのまま使う設計に変更(train.py の `data_format: chat`、`init_from`)。SFT データ:SmolTalk 50,000 / OASST2 英 3,297(検証規則で絞られ目標 10,000 に届かず)/ oasst2-ja 32,582 / dolly-ja 14,926 会話。tiny での smoke で 77,674 会話・19.2M 学習対象トークン。合成データ(Qwen 27B)と本番 SFT は v1.0 完了後。
+- 2026-09-08:**Phase 8 完了。** v1.0-Chat = 3,051 step、3 時間 18 分、val 英 1.6797 / 日 2.6144。**27B Judge で base に 71%(英 64% / 日 78%)**、Qwen3.5-0.8B に 17%(base は 7%)。停止トークンを獲得(greedy を含む 4 設定中 3 つで自分で停止)。プローブは code +12 / ja_grammar +5 / en_facts −7(分布が会話寄りに動いた副作用)。**最大の弱点は繰り返しで、greedy でも起きる**(Phase 9 の `no_repetition` 原則が狙う対象)。Chat 用の評価基盤(`configs/eval/chat_prompts.jsonl`、`chat.yaml`、`eval.py --chat`、runner の chat フラグ)を新設。結果は `notes/phase08_sft.md`。

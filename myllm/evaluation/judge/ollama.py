@@ -67,11 +67,17 @@ class OllamaRunner:
     supports_logprobs = False
 
     def __init__(
-        self, model: str, host: str = DEFAULT_HOST, timeout: float = 120.0, name: str | None = None
+        self,
+        model: str,
+        host: str = DEFAULT_HOST,
+        timeout: float = 120.0,
+        name: str | None = None,
+        chat: bool = False,
     ) -> None:
         self.model = model
         self.host = host
         self.timeout = timeout
+        self.chat = chat  # True なら /api/chat(指示に答えさせる。Phase 8 以降の比較)
         self.name = name or f"ollama/{model}"
 
     def logprob_continuation(self, prompt: str, continuation: str) -> float:
@@ -82,10 +88,19 @@ class OllamaRunner:
     def generate(
         self, prompt: str, max_tokens: int = 32, temperature: float = 0.0, seed: int | None = None
     ) -> str:
-        """素の続きを書かせる(チャットテンプレートなし。MyLLM base と同じ条件)。seed を渡すと再現できる。"""
+        """chat=False は素の続き(MyLLM base と同じ条件)、True は指示への応答。seed を渡すと再現できる。"""
         options: dict = {"temperature": temperature, "num_predict": max_tokens}
         if seed is not None:
             options["seed"] = seed
+        if self.chat:
+            payload = {
+                "model": self.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "stream": False,
+                "think": False,
+                "options": options,
+            }
+            return _post(self.host, "/api/chat", payload, self.timeout)["message"]["content"]
         payload = {
             "model": self.model,
             "prompt": prompt,

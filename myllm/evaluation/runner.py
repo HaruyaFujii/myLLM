@@ -16,7 +16,7 @@ import mlx.core as mx
 from myllm.evaluation.tasks.base import Task, score_exact
 from myllm.inference.generate import generate_tokens
 from myllm.tokenizer.bpe import BPETokenizer
-from myllm.tokenizer.special import ENDOFTEXT
+from myllm.tokenizer.special import ENDOFTEXT, IM_END
 from myllm.training.losses_mlx import log_softmax
 
 
@@ -40,15 +40,23 @@ class LanguageModel(Protocol):
 
 
 class MyLLMRunner:
-    """MLX の MyLLM を LanguageModel として包む。"""
+    """MLX の MyLLM を LanguageModel として包む。
+
+    chat=True にすると `generate` がチャットテンプレートを適用する(Phase 8 以降の Chat モデル)。
+    多肢選択の尤度計算(`logprob_continuation`)は素の続きのままで、base と Chat を同じ土俵で測る。
+    """
 
     supports_logprobs = True
 
-    def __init__(self, model, tokenizer: BPETokenizer, name: str = "myllm") -> None:
+    def __init__(
+        self, model, tokenizer: BPETokenizer, name: str = "myllm", chat: bool = False
+    ) -> None:
         self.model = model
         self.tok = tokenizer
         self.name = name
+        self.chat = chat
         self.eot = tokenizer.special_tokens[ENDOFTEXT]
+        self.im_end = tokenizer.special_tokens[IM_END]
 
     def _continuation_ids(self, prompt: str, continuation: str) -> tuple[list[int], int]:
         """prompt + continuation のトークン列(max_seq_len に切り詰め)と、採点対象のトークン数。"""
@@ -75,9 +83,16 @@ class MyLLMRunner:
     ) -> str:
         if seed is not None:
             mx.random.seed(seed)  # サンプリングは mx.random の既定キーを使う
-        ids = self.tok.encode(prompt)
-        out = list(generate_tokens(self.model, ids, max_tokens, temperature, stop_ids={self.eot}))
-        return self.tok.decode(out)
+        if self.chat:
+            from myllm.posttrain.chat_template import generation_prompt_ids
+
+            ids = generation_prompt_ids(self.tok, [{"role": "user", "content": prompt}])
+            stop = {self.eot, self.im_end}
+        else:
+            ids = self.tok.encode(prompt)
+            stop = {self.eot}
+        out = list(generate_tokens(self.model, ids, max_tokens, temperature, stop_ids=stop))
+        return self.tok.decode(out).strip() if self.chat else self.tok.decode(out)
 
 
 @dataclass

@@ -75,6 +75,11 @@ def main() -> None:
         help="比較対象にする別の MyLLM の run(複数可)。実力の近いペアで位置バイアスを測るときや、版ごとの成長を追うときに使う",
     )
     parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="評価対象と Ollama の比較対象にチャットテンプレートを適用する(Phase 8 以降の Chat モデル)。--compare-run は base のままなので Chat vs base の比較になる",
+    )
+    parser.add_argument(
         "--judge",
         choices=["none", "ollama", "claude", "claude-code"],
         default=None,
@@ -93,7 +98,7 @@ def main() -> None:
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     exp, model, model_cfg, ckpt = load_model(PROJECT_ROOT / args.run, args.checkpoint)
     tok = BPETokenizer.load(args.tokenizer)
-    runner = MyLLMRunner(model, tok, name=f"myllm/{exp.path.name}")
+    runner = MyLLMRunner(model, tok, name=f"myllm/{exp.path.name}", chat=args.chat)
     print(f"model: {exp.path.name} {model_cfg.n_params_str()}  checkpoint: {ckpt.name}")
     rival_runners: list[MyLLMRunner] = []
     for other_run in args.compare_run or []:
@@ -157,7 +162,9 @@ def main() -> None:
                 from myllm.evaluation.judge.ollama import OllamaRunner, is_available
 
                 if is_available():
-                    lms += [OllamaRunner(m) for m in compare_models]
+                    lms += [
+                        OllamaRunner(m) for m in compare_models
+                    ]  # タスクは尤度/記号選択なので chat 不要
                 else:
                     print("[tasks] Ollama に接続できないため比較対象を省く")
             mc_scoring = args.mc_scoring or cfg.get("mc_scoring", "sum")
@@ -213,7 +220,9 @@ def main() -> None:
             base_seed = int(jcfg.get("seed", 0))
             from myllm.evaluation.judge.ollama import OllamaRunner
 
-            rivals: list = [OllamaRunner(other) for other in compare_models] + rival_runners
+            rivals: list = [
+                OllamaRunner(other, chat=args.chat) for other in compare_models
+            ] + rival_runners
             matches: list[Match] = []
             pairs: list[PairRecord] = []
             for rival in rivals:
