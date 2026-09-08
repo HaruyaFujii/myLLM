@@ -1,7 +1,7 @@
 # Phase 9: v1.0-Chat → v1.0-DPO。選好データは scripts/phase09_label.py で作る(data/processed/preference/)
 run_name: dpo_v1_0
 model_config: configs/model/base.yaml
-init_from: experiments/sft_v1_0/checkpoints/final   # ← SFT 完了後に実際の run 名(experiments/<日付>_sft_v1_0)へ書き換える
+init_from: experiments/20260907_sft_v1_0/checkpoints/final   # v1.0-Chat。DPO の初期値かつ参照方策
 data_format: preference
 train_sources:
   - {name: preference, path: data/processed/preference/train.jsonl}
