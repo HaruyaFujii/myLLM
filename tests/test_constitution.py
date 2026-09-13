@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import mlx.core as mx
@@ -208,3 +209,42 @@ def test_select_prompts_dedups_filters_and_balances() -> None:
     assert [m["role"] for m in ja["messages"]] == ["system", "user"]
     assert select_prompts(rows, n=20, seed=0) == out  # seed で再現
     assert select_prompts(rows, n=20, seed=1) != out
+
+
+def test_label_stats_record_position_dependence(tmp_path: Path) -> None:
+    """捨てたペアの内訳が記録される(本番でスワップを省略してよいかの判断材料)。"""
+    import json as _json
+
+    from myllm.posttrain.label import stats_summary
+
+    row = {
+        "id": "p0",
+        "messages": [{"role": "user", "content": "q"}],
+        "responses": ["a much longer answer", "short", "mid length"],
+    }
+    rng = np.random.default_rng(0)
+    # 長い方を選ぶ Judge(位置に依存しない)→ 全ペアが決着
+    stats: Counter = Counter()
+    label_prompt(LengthJudge(), row, 3, swap=True, rng=rng, stats=stats)
+    s = stats_summary(stats, swap=True)
+    assert s["pairs"] == 3 and s["decisive"] == 3 and s["position_dependent"] == 0
+    assert s["first_slot_win_rate"] == pytest.approx(0.5)  # 不偏な Judge は必ず 50%
+
+    # 常に先頭を選ぶ Judge → 全ペアが位置依存、勝者も逆転
+    stats = Counter()
+    label_prompt(PositionBiasedJudge(), row, 3, swap=True, rng=rng, stats=stats)
+    s = stats_summary(stats, swap=True)
+    assert s["position_dependent"] == 3 and s["reversal"] == 3 and s["decisive"] == 0
+    assert s["first_slot_win_rate"] == pytest.approx(1.0)
+
+    # スワップなしでは位置依存を測れないので、その項目は出さない
+    stats = Counter()
+    label_prompt(LengthJudge(), row, 3, swap=False, rng=rng, stats=stats)
+    s = stats_summary(stats, swap=False)
+    assert "position_dependent" not in s and s["decisive"] == 3
+
+    # label_to_jsonl が stats を横のファイルに書く
+    out = tmp_path / "pref.jsonl"
+    label_to_jsonl(LengthJudge(), [row], out, pairs_per_prompt=1, progress_every=0)
+    written = _json.loads((tmp_path / "pref.stats.json").read_text(encoding="utf-8"))
+    assert written["pairs"] == 1 and written["swap"] is True

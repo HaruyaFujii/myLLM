@@ -12,6 +12,7 @@ Judge 呼び出しが半分で済む `swap=False` では、A/B の位置を乱�
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Iterable
 from itertools import combinations
 from pathlib import Path
@@ -45,8 +46,15 @@ def label_prompt(
     pairs_per_prompt: int,
     swap: bool,
     rng: np.random.Generator,
+    stats: Counter | None = None,
 ) -> list[dict]:
-    """1 プロンプト分の選好ペアを返す(引き分け・位置依存のペアは含めない)。"""
+    """1 プロンプト分の選好ペアを返す(引き分け・位置依存のペアは含めない)。
+
+    stats を渡すと、捨てたペアの内訳を数える。これが無いと「生存率 39%」しか分からず、
+    **本番でスワップを省略してよいか(位置依存が何%か)を判断できない**。
+    キャッシュから後付けで復元しようとしても、同一応答のペアがキャッシュに当たって
+    行が欠けるため再構成できない(2026-09-14 に実際に失敗した)。
+    """
     messages: list[Message] = row["messages"]
     responses: list[str] = row["responses"]
     prompt = prompt_text(messages)
@@ -60,12 +68,31 @@ def label_prompt(
                 verdict.final.confidence,
                 verdict.final.reason,
             )
+            if stats is not None:
+                stats["pairs"] += 1
+                if verdict.position_dependent:
+                    stats["position_dependent"] += 1
+                    # 勝者そのものが逆転したか(tie ↔ 決着 の食い違いと区別する)
+                    if "tie" not in (verdict.first.winner, verdict.second.winner):
+                        stats["reversal"] += 1
+                elif winner == "tie":
+                    stats["both_tie"] += 1
+                else:
+                    stats["decisive"] += 1
+                # 先頭(スロット A)に見せた側が勝った回数。不偏なら pairs と同じになる
+                score = {"a": 1.0, "tie": 0.5, "b": 0.0}
+                stats["slot_a_wins"] += score[verdict.first.winner] + (
+                    1.0 - score[verdict.second.winner]
+                )
         else:
             # 位置を乱数で決めて 1 回だけ聞く。b を先に見せたときは勝者を元の a/b に戻す
             flipped = bool(rng.integers(0, 2))
             pref = judge.compare(prompt, b, a) if flipped else judge.compare(prompt, a, b)
             winner = flip_winner(pref.winner) if flipped else pref.winner
             confidence, reason = pref.confidence, pref.reason
+            if stats is not None:
+                stats["pairs"] += 1
+                stats["both_tie" if winner == "tie" else "decisive"] += 1
         if winner == "tie":
             continue
         chosen, rejected = (a, b) if winner == "a" else (b, a)
@@ -102,6 +129,8 @@ def label_to_jsonl(
             done = {json.loads(line)["id"] for line in f if line.strip()}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
+    stats: Counter = Counter()
+    stats_path = out_path.with_suffix(".stats.json")
     n_prompts = n_pairs = 0
     with out_path.open("a", encoding="utf-8") as f:
         for i, row in enumerate(samples):
@@ -109,14 +138,56 @@ def label_to_jsonl(
                 break
             if row["id"] in done:
                 continue
-            for pair in label_prompt(judge, row, pairs_per_prompt, swap, rng):
+            for pair in label_prompt(judge, row, pairs_per_prompt, swap, rng, stats):
                 f.write(json.dumps(pair, ensure_ascii=False) + "\n")
                 n_pairs += 1
             f.flush()
             n_prompts += 1
             if progress_every and n_prompts % progress_every == 0:
-                print(f"  {n_prompts} prompts → {n_pairs} pairs", flush=True)
+                print(f"  {n_prompts} prompts → {n_pairs} pairs  {format_stats(stats)}", flush=True)
+                write_stats(stats_path, stats, swap)
+    write_stats(stats_path, stats, swap)
     return n_prompts, n_pairs
+
+
+def stats_summary(stats: Counter, swap: bool) -> dict:
+    """捨てたペアの内訳。position_dependent が高いほどスワップを省略できない。"""
+    n = stats.get("pairs", 0)
+    if n == 0:
+        return {"pairs": 0}
+    out = {
+        "pairs": n,
+        "swap": swap,
+        "decisive": stats["decisive"],
+        "both_tie": stats["both_tie"],
+        "decisive_rate": stats["decisive"] / n,
+        "both_tie_rate": stats["both_tie"] / n,
+    }
+    if swap:
+        out |= {
+            "position_dependent": stats["position_dependent"],
+            "position_dependent_rate": stats["position_dependent"] / n,
+            "reversal": stats["reversal"],
+            "reversal_rate": stats["reversal"] / n,
+            "first_slot_win_rate": stats["slot_a_wins"] / (2 * n),
+        }
+    return out
+
+
+def format_stats(stats: Counter) -> str:
+    n = stats.get("pairs", 0)
+    if not n:
+        return ""
+    parts = [f"決着 {stats['decisive'] / n:.0%}", f"両方引分 {stats['both_tie'] / n:.0%}"]
+    if stats.get("position_dependent"):
+        parts.append(f"位置依存 {stats['position_dependent'] / n:.0%}")
+    return "(" + " / ".join(parts) + ")"
+
+
+def write_stats(path: Path, stats: Counter, swap: bool) -> None:
+    path.write_text(
+        json.dumps(stats_summary(stats, swap), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 __all__ = ["choose_pairs", "label_prompt", "label_to_jsonl", "prompt_text", "render"]
