@@ -248,3 +248,27 @@ def test_label_stats_record_position_dependence(tmp_path: Path) -> None:
     label_to_jsonl(LengthJudge(), [row], out, pairs_per_prompt=1, progress_every=0)
     written = _json.loads((tmp_path / "pref.stats.json").read_text(encoding="utf-8"))
     assert written["pairs"] == 1 and written["swap"] is True
+
+
+def test_resume_skips_prompts_that_yielded_no_pairs(tmp_path: Path) -> None:
+    """全ペアが引き分けだったプロンプトも処理済みとして記録される(再判定を防ぐ)。"""
+
+    class AlwaysTie(LengthJudge):
+        name = "tie"
+
+        def compare(self, prompt: str, a: str, b: str):
+            from myllm.evaluation.judge.base import Preference
+
+            return Preference("tie", 0.0, "same")
+
+    rows = [
+        {"id": "p0", "messages": [{"role": "user", "content": "q"}], "responses": ["aaa", "bb"]},
+        {"id": "p1", "messages": [{"role": "user", "content": "q"}], "responses": ["cccc", "d"]},
+    ]
+    out = tmp_path / "pref.jsonl"
+    # 常に引き分け → ペアは 0 件。それでも 2 件処理したと記録される
+    assert label_to_jsonl(AlwaysTie(), rows, out, pairs_per_prompt=1, progress_every=0) == (2, 0)
+    done = (tmp_path / "pref.done.txt").read_text(encoding="utf-8").split()
+    assert done == ["p0", "p1"]
+    # 2 回目は 1 件も処理しない(旧実装では JSONL が空なので全部やり直していた)
+    assert label_to_jsonl(AlwaysTie(), rows, out, pairs_per_prompt=1, progress_every=0) == (0, 0)

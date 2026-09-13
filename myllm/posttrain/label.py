@@ -122,17 +122,30 @@ def label_to_jsonl(
     limit: int | None = None,
     progress_every: int = 10,
 ) -> tuple[int, int]:
-    """samples を順にラベル付けして out_path に追記する。既にある id は飛ばす。戻り値は (処理したプロンプト数, 書いたペア数)。"""
+    """samples を順にラベル付けして out_path に追記する。処理済みの id は飛ばす。戻り値は (処理したプロンプト数, 書いたペア数)。
+
+    **処理済みの記録は出力 JSONL ではなく別ファイル(`*.done.txt`)に持つ。** 全ペアが引き分けだった
+    プロンプトは JSONL に 1 行も書かれないので、出力だけを見ると「未処理」に見えて再判定してしまう
+    (パイロットで 100 件中 45 件を二度判定した。1 回 16 秒なので本番では無視できない)。
+    """
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    done_path = out_path.with_suffix(".done.txt")
     done: set[str] = set()
-    if out_path.exists():
+    if done_path.exists():
+        done = {
+            line.strip()
+            for line in done_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+    elif out_path.exists():
+        # 旧形式からの移行:JSONL にある id だけは確実に処理済み
         with out_path.open(encoding="utf-8") as f:
             done = {json.loads(line)["id"] for line in f if line.strip()}
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
     stats: Counter = Counter()
     stats_path = out_path.with_suffix(".stats.json")
     n_prompts = n_pairs = 0
-    with out_path.open("a", encoding="utf-8") as f:
+    with out_path.open("a", encoding="utf-8") as f, done_path.open("a", encoding="utf-8") as df:
         for i, row in enumerate(samples):
             if limit is not None and i >= limit:
                 break
@@ -142,6 +155,9 @@ def label_to_jsonl(
                 f.write(json.dumps(pair, ensure_ascii=False) + "\n")
                 n_pairs += 1
             f.flush()
+            # ペアが 1 つも残らなくてもここに書く(これが再判定を防ぐ)
+            df.write(row["id"] + "\n")
+            df.flush()
             n_prompts += 1
             if progress_every and n_prompts % progress_every == 0:
                 print(f"  {n_prompts} prompts → {n_pairs} pairs  {format_stats(stats)}", flush=True)
