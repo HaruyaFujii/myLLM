@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from myllm.evaluation.judge.base import Judge
+from myllm.evaluation.judge.base import Judge, JudgeOutputError
 from myllm.evaluation.judge.debias import compare_both_orders, flip_winner
 from myllm.posttrain.chat_template import Message, render
 
@@ -60,56 +60,74 @@ def label_prompt(
     prompt = prompt_text(messages)
     out = []
     for i, j in choose_pairs(len(responses), pairs_per_prompt, rng):
-        a, b = responses[i], responses[j]
-        if swap:
-            verdict = compare_both_orders(judge, prompt, a, b)
-            winner, confidence, reason = (
-                verdict.final.winner,
-                verdict.final.confidence,
-                verdict.final.reason,
+        try:
+            out.append(_label_one(judge, prompt, messages, row, responses, i, j, swap, rng, stats))
+        except JudgeOutputError as e:
+            # 1 ペアの解釈失敗で 1.5 日の処理を落とさない。数だけ記録して次へ
+            if stats is not None:
+                stats["pairs"] += 1
+                stats["unparseable"] += 1
+            print(f"  [{row['id']}] ペア({i},{j})の判定を解釈できないので飛ばす: {e}", flush=True)
+    return [p for p in out if p is not None]
+
+
+def _label_one(
+    judge: Judge,
+    prompt: str,
+    messages: list[Message],
+    row: dict,
+    responses: list[str],
+    i: int,
+    j: int,
+    swap: bool,
+    rng: np.random.Generator,
+    stats: Counter | None,
+) -> dict | None:
+    """応答 i と j を比べて 1 ペア分の選好を返す。引き分け・位置依存なら None。"""
+    a, b = responses[i], responses[j]
+    if swap:
+        verdict = compare_both_orders(judge, prompt, a, b)
+        winner = verdict.final.winner
+        confidence, reason = verdict.final.confidence, verdict.final.reason
+        if stats is not None:
+            stats["pairs"] += 1
+            if verdict.position_dependent:
+                stats["position_dependent"] += 1
+                # 勝者そのものが逆転したか(tie ↔ 決着 の食い違いと区別する)
+                if "tie" not in (verdict.first.winner, verdict.second.winner):
+                    stats["reversal"] += 1
+            elif winner == "tie":
+                stats["both_tie"] += 1
+            else:
+                stats["decisive"] += 1
+            # 先頭(スロット A)に見せた側が勝った回数。不偏なら pairs と同じになる
+            score = {"a": 1.0, "tie": 0.5, "b": 0.0}
+            stats["slot_a_wins"] += score[verdict.first.winner] + (
+                1.0 - score[verdict.second.winner]
             )
-            if stats is not None:
-                stats["pairs"] += 1
-                if verdict.position_dependent:
-                    stats["position_dependent"] += 1
-                    # 勝者そのものが逆転したか(tie ↔ 決着 の食い違いと区別する)
-                    if "tie" not in (verdict.first.winner, verdict.second.winner):
-                        stats["reversal"] += 1
-                elif winner == "tie":
-                    stats["both_tie"] += 1
-                else:
-                    stats["decisive"] += 1
-                # 先頭(スロット A)に見せた側が勝った回数。不偏なら pairs と同じになる
-                score = {"a": 1.0, "tie": 0.5, "b": 0.0}
-                stats["slot_a_wins"] += score[verdict.first.winner] + (
-                    1.0 - score[verdict.second.winner]
-                )
-        else:
-            # 位置を乱数で決めて 1 回だけ聞く。b を先に見せたときは勝者を元の a/b に戻す
-            flipped = bool(rng.integers(0, 2))
-            pref = judge.compare(prompt, b, a) if flipped else judge.compare(prompt, a, b)
-            winner = flip_winner(pref.winner) if flipped else pref.winner
-            confidence, reason = pref.confidence, pref.reason
-            if stats is not None:
-                stats["pairs"] += 1
-                stats["both_tie" if winner == "tie" else "decisive"] += 1
-        if winner == "tie":
-            continue
-        chosen, rejected = (a, b) if winner == "a" else (b, a)
-        out.append(
-            {
-                "id": row["id"],
-                "prompt": messages,
-                "chosen": chosen,
-                "rejected": rejected,
-                "pair": [i, j],
-                "judge": judge.name,
-                "swap": swap,
-                "confidence": confidence,
-                "reason": reason,
-            }
-        )
-    return out
+    else:
+        # 位置を乱数で決めて 1 回だけ聞く。b を先に見せたときは勝者を元の a/b に戻す
+        flipped = bool(rng.integers(0, 2))
+        pref = judge.compare(prompt, b, a) if flipped else judge.compare(prompt, a, b)
+        winner = flip_winner(pref.winner) if flipped else pref.winner
+        confidence, reason = pref.confidence, pref.reason
+        if stats is not None:
+            stats["pairs"] += 1
+            stats["both_tie" if winner == "tie" else "decisive"] += 1
+    if winner == "tie":
+        return None
+    chosen, rejected = (a, b) if winner == "a" else (b, a)
+    return {
+        "id": row["id"],
+        "prompt": messages,
+        "chosen": chosen,
+        "rejected": rejected,
+        "pair": [i, j],
+        "judge": judge.name,
+        "swap": swap,
+        "confidence": confidence,
+        "reason": reason,
+    }
 
 
 def label_to_jsonl(

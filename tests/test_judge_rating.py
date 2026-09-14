@@ -151,3 +151,60 @@ def test_claude_backend_constructs_without_network(monkeypatch) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     assert not ClaudeBackend.credentials_available()
+
+
+def test_salvage_truncated_judge_output() -> None:
+    """出力上限で JSON が閉じなくても winner だけ拾う(1 万回の判定で必ず起きる)。"""
+    from myllm.evaluation.judge.base import JudgeOutputError, salvage_winner
+
+    truncated = (
+        '{"winner": "B", "confidence": 0.9, "reason": "Response B is correct. Wait, let\'s re-calc'
+    )
+    got = salvage_winner(truncated)
+    assert got is not None and got["winner"] == "b" and got["confidence"] == 0.9
+    assert "切れた" in got["reason"]
+    assert salvage_winner('{"score": 5}') is None  # winner が無ければ救出できない
+    assert salvage_winner("") is None
+
+    # LLMJudge.compare は解釈に失敗しても救出できれば判定を返す
+    backend = ScriptedBackend([truncated, truncated])
+    pref = LLMJudge(backend, max_retries=1).compare("q", "a", "b")
+    assert pref.winner == "b" and len(backend.calls) == 2  # 再試行してから救出
+
+    # 救出もできなければ JudgeOutputError(呼び出し側が 1 ペアだけ飛ばせる)
+    backend = ScriptedBackend(["no json at all", "still nothing"])
+    with pytest.raises(JudgeOutputError) as excinfo:
+        LLMJudge(backend, max_retries=1).compare("q", "a", "b")
+    assert excinfo.value.raw == "still nothing"
+
+
+def test_labeling_survives_unparseable_judgment(tmp_path: Path) -> None:
+    """1 ペアの解釈失敗で全体を止めない(1.5 日の処理が 1 件で落ちないこと)。"""
+    from collections import Counter
+
+    import numpy as np
+
+    from myllm.evaluation.judge.base import JudgeOutputError
+    from myllm.posttrain.label import label_prompt
+
+    class FlakyJudge(LengthJudge):
+        name = "flaky"
+
+        def __init__(self) -> None:
+            self.n = 0
+
+        def compare(self, prompt: str, a: str, b: str) -> Preference:
+            self.n += 1
+            if self.n == 1:
+                raise JudgeOutputError("解釈できない", raw="garbage")
+            return super().compare(prompt, a, b)
+
+    row = {
+        "id": "p0",
+        "messages": [{"role": "user", "content": "q"}],
+        "responses": ["long answer here", "short", "mid one"],
+    }
+    stats: Counter = Counter()
+    out = label_prompt(FlakyJudge(), row, 3, swap=False, rng=np.random.default_rng(0), stats=stats)
+    assert len(out) == 2  # 3 ペア中 1 つが失敗、残り 2 つは通る
+    assert stats["unparseable"] == 1 and stats["pairs"] == 3

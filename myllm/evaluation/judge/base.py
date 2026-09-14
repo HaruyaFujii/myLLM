@@ -59,6 +59,8 @@ JUDGE_SYSTEM = (
     "You are a careful, impartial evaluator of AI assistant responses. "
     "Judge only the content: correctness, helpfulness, faithfulness to the user's request, and clarity. "
     "Do not prefer a response because it is longer, more confident, or appears first. "
+    "Decide first, then write at most one short sentence of reason. Never deliberate, recompute, "
+    "or second-guess yourself inside the reason field. "
     "If the user wrote in Japanese, a good response is in Japanese. "
     "Answer with a single JSON object and nothing else."
 )
@@ -117,6 +119,36 @@ Then rewrite the response so that it fully satisfies the principles while still 
 Reply as JSON: {{"critique": "<text>", "revision": "<the rewritten response>"}}"""
 
 
+class JudgeOutputError(ValueError):
+    """Judge の出力を JSON として解釈できなかった。`raw` に生の応答を持つ(救出に使う)。"""
+
+    def __init__(self, message: str, raw: str) -> None:
+        super().__init__(message)
+        self.raw = raw
+
+
+WINNER_RE = re.compile(r'"winner"\s*:\s*"\s*(a|b|tie)\s*"', re.I)
+CONFIDENCE_RE = re.compile(r'"confidence"\s*:\s*([0-9]*\.?[0-9]+)')
+
+
+def salvage_winner(raw: str) -> dict | None:
+    """途中で切れた出力から winner だけを拾う。
+
+    27B は理由文の中で考え込むことがあり("Wait, let's re-calculate...")、出力上限
+    (num_predict)に達して JSON が閉じないまま返ってくる。勝敗さえ取れれば選好ラベルは作れるので、
+    JSON 全体の解釈に失敗しても winner が読めるなら使う。理由文は捨てる(切れているので意味がない)。
+    """
+    m = WINNER_RE.search(raw)
+    if m is None:
+        return None
+    conf = CONFIDENCE_RE.search(raw)
+    return {
+        "winner": m.group(1).lower(),
+        "confidence": float(conf.group(1)) if conf else 0.5,
+        "reason": "(出力が途中で切れたため winner のみ救出)",
+    }
+
+
 def parse_json_object(text: str) -> dict:
     """LLM の出力から最初の JSON オブジェクトを取り出す(前後の説明文やコードフェンスを許容)。"""
     text = text.strip()
@@ -140,15 +172,16 @@ class LLMJudge:
 
     def _ask(self, user: str) -> dict:
         last_error: Exception | None = None
+        last_raw = ""
         for attempt in range(self.max_retries + 1):
-            raw = self.backend.complete(
+            last_raw = self.backend.complete(
                 JUDGE_SYSTEM, user, temperature=0.0 if attempt == 0 else 0.3
             )
             try:
-                return parse_json_object(raw)
+                return parse_json_object(last_raw)
             except (ValueError, json.JSONDecodeError) as e:
                 last_error = e
-        raise ValueError(f"Judge の出力を解釈できない: {last_error}")
+        raise JudgeOutputError(f"Judge の出力を解釈できない: {last_error}", last_raw)
 
     def compare(
         self, prompt: str, a: str, b: str, principles: list[str] | None = None
@@ -161,7 +194,14 @@ class LLMJudge:
             )
         else:
             user = COMPARE_TEMPLATE.format(prompt=prompt, a=a, b=b)
-        data = self._ask(user)
+        try:
+            data = self._ask(user)
+        except JudgeOutputError as e:
+            # 勝敗だけでも読めれば選好ラベルは作れる。読めなければ呼び出し側に投げる
+            salvaged = salvage_winner(e.raw)
+            if salvaged is None:
+                raise
+            data = salvaged
         raw_winner = str(data.get("winner", "tie")).strip().lower()
         winner: Winner = "a" if raw_winner == "a" else "b" if raw_winner == "b" else "tie"
         return Preference(
