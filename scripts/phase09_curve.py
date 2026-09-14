@@ -31,7 +31,11 @@ MIN_VAL_PAIRS = 50  # これ未満だと精度の分解能が粗すぎて判定�
 
 
 def split_by_prompt(rows: list[dict], seed: int = 0) -> tuple[list[dict], list[dict]]:
-    """プロンプト単位で train / val に分ける。"""
+    """プロンプト単位で train / val に分ける。
+
+    **val はデータ全体から一度だけ切り、どのサイズでも同じものを使う。** サイズごとに切り直すと
+    各点が別々の問題を解くことになり、曲線として比較できない(2026-09-14 に一度これで誤った)。
+    """
     ids = sorted({r["id"] for r in rows})
     random.Random(seed).shuffle(ids)
     n_val_ids = max(1, int(len(ids) * VAL_FRACTION))
@@ -81,11 +85,11 @@ seed: 0
 """
 
 
-def run_one(rows: list[dict], size: int, args, workdir: Path) -> dict | None:
-    subset = rows[:size]
-    train, val = split_by_prompt(subset, args.seed)
-    if len(val) < MIN_VAL_PAIRS:
-        print(f"  size {size}: val {len(val)} ペアは少なすぎるので飛ばす(最低 {MIN_VAL_PAIRS})")
+def run_one(pool: list[dict], val: list[dict], size: int, args, workdir: Path) -> dict | None:
+    """固定の val に対して、train を先頭 size 件に絞って DPO を回す。"""
+    train = pool[:size]
+    if len(train) < 50:
+        print(f"  size {size}: train {len(train)} ペアは少なすぎるので飛ばす")
         return None
     train_path, val_path = workdir / f"tr_{size}.jsonl", workdir / f"va_{size}.jsonl"
     write_jsonl(train_path, train)
@@ -140,7 +144,7 @@ def run_one(rows: list[dict], size: int, args, workdir: Path) -> dict | None:
             except (ValueError, NameError):
                 pass
     row = {
-        "pairs": size,
+        "pairs": size + len(val),
         "train": len(train),
         "val": len(val),
         "steps": steps,
@@ -178,14 +182,21 @@ def main() -> None:
         for line in args.pairs.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    pool, val = split_by_prompt(rows, args.seed)
     print(f"選好データ {len(rows)} ペア({len({r['id'] for r in rows})} プロンプト)")
+    print(
+        f"  val は全サイズ共通で {len(val)} ペア({len({r['id'] for r in val})} プロンプト)、"
+        f"train の母数 {len(pool)} ペア"
+    )
+    if len(val) < MIN_VAL_PAIRS:
+        raise SystemExit(f"val が {len(val)} ペアしかない(最低 {MIN_VAL_PAIRS})")
     results = []
     with tempfile.TemporaryDirectory(dir=PROJECT_ROOT / ".tmp") as tmp:
         for size in args.sizes:
-            if size > len(rows):
-                print(f"  size {size}: データが足りない({len(rows)} ペアしかない)")
+            if size > len(pool):
+                print(f"  size {size}: train の母数が足りない({len(pool)} ペア)")
                 continue
-            r = run_one(rows, size, args, Path(tmp))
+            r = run_one(pool, val, size, args, Path(tmp))
             if r:
                 results.append(r)
     args.out.parent.mkdir(parents=True, exist_ok=True)
