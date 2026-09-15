@@ -19,6 +19,10 @@ data/*
 # 実験の checkpoint と大きな成果物
 experiments/**/checkpoints/
 experiments/**/samples/*.bin
+# 参照方策の log 確率キャッシュ(init_from の重みとデータから再計算できる派生物)
+experiments/**/ref_logp_*.npz
+# 学習曲線の測定用の使い捨て run。結論は experiments/dpo_curve.jsonl に集約している
+experiments/*_dpo_curve_*/
 *.safetensors
 *.npz
 
