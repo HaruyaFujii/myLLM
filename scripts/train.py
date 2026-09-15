@@ -41,7 +41,7 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
     model = MyLLM(model_cfg)
     loss_fn = None
     if cfg.data_format in ("chat", "preference", "grpo"):
-        tok = BPETokenizer.load(PROJECT_ROOT / "data" / "tokenizer" / "myllm-32k.json")
+        tok = BPETokenizer.load(PROJECT_ROOT / cfg.tokenizer_path)
     if cfg.data_format == "chat":
         # SFT:会話 JSONL → テンプレート化 + loss マスク。Trainer 本体は事前学習と同じ
         train_data = SFTDataset.from_jsonl(
