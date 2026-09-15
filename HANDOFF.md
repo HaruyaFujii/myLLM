@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-15 20:40 JST(**Phase 9 完了**。v1.0-DPO が v1.0-Chat に Judge 勝率 73%、繰り返し度 0.144 → 0.040。次は Phase 10)。**
+**最終更新: 2026-09-15 21:30 JST(**Phase 9 完了。Phase 10 に着手**。バッチ生成を実装して GRPO の見積もりが 87 時間 → 9.5 時間になった)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -28,7 +28,11 @@
 
 ## 2. 現在動いているもの(再開時に必ず確認)
 
-**新セッションで最初にやること**:(1) 下の表の確認コマンドで v1.0 と Ollama が生きているか見る。(2) 監視は前のセッションと一緒に消えているので張り直す:Monitor ツールで `tail -n 0 -F /Users/fh/dev/llm/.tmp/train_v1_0.log | grep -E --line-buffered "final eval|Traceback|Error|中断|signal|Killed|nan"`(persistent)。(3) 待ちの間は §5 のどれかを進める。
+**新セッションで最初にやること**:
+1. `pgrep -fl "scripts/(train|eval|phase09|phase10)"` で走っているジョブを確認する(**2026-09-15 21:30 時点では何も走っていない**)。
+2. `curl -s localhost:11434/api/tags` で Ollama を確認(落ちていたら下の表のコマンドで起動)。
+3. `uv run pytest -q` が通ることを確認(158 件)。
+4. §3 の Phase 10 の手順に進む。長いジョブを起動したら Monitor ツールで監視を張る(セッションをまたぐと消えるので毎回張り直す)。
 
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
@@ -37,6 +41,7 @@
 | **v1.0 評価** | **完了**(2026-09-07 18:18) | `experiments/20260905_v1_0/eval/20260907_181809/`。プローブ 事実 69% / 日本語文法 64%、27B Judge で v0.2 に 54%、Qwen 0.8B に 7% |
 | Judge 一致率 | **完了**(2026-09-07 19:22)。決着ペアで 104 件すべて勝者一致、全体 89.3%、κ 0.752 | `experiments/20260905_v0_2/eval/20260905_180641/judge_agreement.md`。詳細は `notes/phase07_evaluation.md` §5.4 |
 | **SFT** | **完了**(2026-09-08 00:05。3 時間 18 分、val 英 1.6797 / 日 2.6144。27B Judge で base に 71%) | `experiments/20260907_sft_v1_0/checkpoints/final`、`eval/20260908_000453/`。詳細は `notes/phase08_sft.md` |
+| **DPO** | **完了**(2026-09-15 19:31。19 分、val 精度 77.5%。27B Judge で SFT に 73%、繰り返し度 0.144 → 0.040) | `experiments/20260915_dpo_v1_0/checkpoints/final`、`eval/20260915_202613/`。詳細は `notes/phase09_preference.md` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
 | Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |
@@ -54,16 +59,45 @@ Phase 6〜9 は完了。モデルの系譜:
 | モデル | 場所 | 要点 |
 |---|---|---|
 | v1.0(base) | `experiments/20260905_v1_0/checkpoints/final` | 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632 |
-| v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71%。停止トークンを獲得。**繰り返しが弱点だった** |
-| **v1.0-DPO** | `experiments/20260915_dpo_v1_0/checkpoints/final` | **Chat に 73%。繰り返し度 0.144 → 0.040。Phase 10 の初期値** |
+| v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71%。停止トークンを獲得 |
+| **v1.0-DPO** | `experiments/20260915_dpo_v1_0/checkpoints/final` | **Chat に 73%。繰り返し度 0.144 → 0.040。Phase 10 の初期値かつ参照方策** |
 
-`plans/plan_10.md` のとおり進める。検証可能タスク(算術・コード)、CoT 蒸留、GRPO の自作。
-**Phase 9 の資産で流用できるもの:** `myllm/posttrain/{sample,label,dpo}.py`(サンプリング・AI ラベル・損失)、
-`scripts/phase09_curve.py`(データ量と効果の関係を測る。打ち切り点を先に決めずに済む)、
-`myllm/evaluation/agreement.py`、Constitution。
+### 3.1 計画からの変更点(ユーザー承認済み、2026-09-15)
 
-**Phase 10 に入る前に確認すること(CLAUDE.md §13):** GRPO は生成を大量に回すので時間がかかる。
-Phase 9 の実測では 27B Judge が 1 回 16 秒、5,000 プロンプトの生成が 4 時間。着手前に規模を見積もって確認する。
+`plans/plan_10.md` をそのまま実装すると **12.8 日**かかる見積もりだった。2 点を変えて **1〜2 日**にする。
+
+| 変更 | 効果 | 理由 |
+|---|---|---|
+| **Qwen 27B の思考蒸留をやめ、思考過程もテンプレートで生成する** | 200 時間 → ほぼゼロ | 算術・カウント・並べ替えは**自分で作った問題**なので、答えが分かるなら手順も書ける(「23+45: 3+5=8、20+40=60、よって 68」)。小型モデルに形式と手順を教える目的ならテンプレートの方が正確で一貫する。Qwen が要るのは論理タスクだけで、それも後回しでよい |
+| **バッチ生成(実装済み、コミット 66f053a)** | GRPO 87 時間 → 9.5 時間 | 下記 3.2 |
+
+### 3.2 バッチ生成(実装済み)
+
+`myllm/inference/generate.py` の `generate_batch(model, prompt_ids, n_samples, ...)`。**同じプロンプトから n 本をまとめて生成する**(GRPO は同じ問題に G サンプルを取るのでプロンプトが同一、パディング不要)。実測(`scripts/bench_generate.py`):
+
+| batch | tok/s | 倍率 |
+|---|---|---|
+| 1 | 209 | 1.0 |
+| 8 | 1,075 | 5.1 |
+| 32 | 3,204 | 15.3 |
+| 64 | 3,588 | 17.2 |
+
+32 で頭打ち。長さの違うプロンプトを混ぜるには左パディングと attention マスクが要る(未実装)。
+
+### 3.3 残りの手順
+
+```
+# 1. 検証可能タスクの生成器(myllm/posttrain/tasks/)。算術・カウント・並べ替え・論理、日英。
+#    各タスクに verify(answer) -> bool と、思考過程のテンプレートを持たせる
+# 2. myllm/posttrain/format.py:<|think|>...<|/think|> + 最終回答。形式チェックと回答抽出
+# 3. reasoning SFT(configs/train/rsft_v1_0.yaml、init_from = v1.0-DPO、SFT データ 20% 混ぜて忘却防止)
+#    → 約 0.5 時間
+# 4. myllm/posttrain/rewards.py と grpo.py。GRPO の実行(configs/train/grpo_v1_0.yaml)
+#    → G=8、batch 16 問、500 step で **9.5 時間**(生成 8.5h + 学習 1.1h)
+# 5. 評価:reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率
+```
+
+**GRPO 実行前にユーザーへ確認する**(CLAUDE.md §13 (b)、9.5 時間かかるため)。27B は使わないのでメモリは軽い。
 
 ## 3b. 学んだ運用上の注意(Phase 9 で踏んだもの)
 
@@ -102,9 +136,15 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 | Tokenizer | `data/tokenizer/myllm-32k.json`、語彙 32,808(BPE 32,768 + 特殊 40)、`<\|endoftext\|>` = 32768 |
 | v0.1(tiny 12.8M、100M tok) | val 英 1.766 / 日 4.948、39.7K tok/s、42 分 |
 | v1.0 データ | 英 FineWeb-Edu 1,080M + 日 Wikipedia 332M トークン(`data/processed/v1_0/`) |
-| v0.2 見込み | 17K tok/s、約 6.5 時間、ピークメモリ 7〜8GB |
-| v1.0 見込み | 7〜8K tok/s、約 2.5〜3 日、ピーク 10〜11GB。**batch 16 は 21GB でスワップして 300 倍遅い** |
-| テスト | `uv run pytest -q`(約 130 件、すべて pass の状態で引き継ぎ) |
+| v0.2(small 40.4M、400M tok) | val 英 3.662 / 日 3.458、17K tok/s、6.7 時間 |
+| **v1.0(base 100.7M、1.50B tok)** | val 英 3.2373 / 日 2.9632、7,714 tok/s、**55.0 時間**、ピーク 10〜11GB |
+| **v1.0-Chat(SFT)** | val 英 1.6797 / 日 2.6144、3.3 時間。base に Judge 勝率 71% |
+| **v1.0-DPO** | 2,450 ペア × 3 エポック、19 分。Chat に 73%、繰り返し度 0.144 → 0.040 |
+| 学習スループット | 8,600 tok/s(SFT / DPO、batch 8 × seq 1024)。**batch 16 は 21GB でスワップして 300 倍遅い** |
+| 生成スループット | batch 1 で 209 tok/s、batch 32 で 3,204 tok/s(`scripts/bench_generate.py`) |
+| 27B Judge | 1 回 **16 秒**(think オフ)。思考モードは 45 秒程度と見込む |
+| 選好データ | 2,880 ペア(`data/processed/preference/train.jsonl`)。val は `val_prompt_ids.txt` で固定 |
+| テスト | `uv run pytest -q`(**158 件**、すべて pass の状態で引き継ぎ) |
 
 ## 6. 過去に踏んだ罠(同じ失敗をしない)
 
