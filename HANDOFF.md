@@ -104,8 +104,7 @@ Phase 6〜9 は完了。モデルの系譜:
       (`SFTDataset` がそのまま使える。assistant 部分だけ loss)。**Phase 8 の SFT データを 20% 混ぜて忘却を防ぐ。**
 - [~] **4. GRPO**(実装済み・テスト済み、コミット 9bfdc7f。**学習中**、§2)。1 step 約 6 秒(名目 8,192 tok/step、1,300 tok/s)で 500 step ≈ 1 時間。当初見積もり 9.5 時間は応答長を過大に見ていた(実際は平均 40 トークン)。
       報酬 = 正誤(`verify_exact`)+ 形式(`format_reward`)。アドバンテージ = (r − 平均) / 標準偏差。
-      **生成には `generate_batch` を使う**(§3.2)。G=8、batch 16 問、500 step で **9.5 時間**。
-      **着手前にユーザーへ確認する**(CLAUDE.md §13 (b))。27B は使わないのでメモリは軽い。
+      **生成には `generate_batch` を使う**(§3.2)。G=8、batch 16 問(4 × 累積 4)、500 step、lr 1e-6、KL 0.02、形式報酬の重み 0.5。
 - [~] **5. 評価**:`scripts/eval.py --run <run> --skip-perplexity --skip-tasks --reasoning data/processed/reasoning/heldout.jsonl`(実装済み。RSFT と DPO は測定済み。**GRPO 完了後に同じコマンドで測り、`notes/phase10_reasoning.md` §7.2 と plan_10 の完了条件を埋める**。学習曲線は `scripts/plot_metrics.py`)。
       **logic の正答率が汎化の指標**(学習に使っていない)。
 
