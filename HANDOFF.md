@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-16 04:40 JST(**Phase 11 進行中**。アブレーション architecture グループ(7 run、約 6.5 時間)をキューで実行中。Tokenizer データ準備も背景で実行中)。**
+**最終更新: 2026-09-16 06:10 JST(**Phase 11 進行中**。アブレーション全グループ(architecture → data → train → tokenizer → moe → scaling、計 28 run、約 27 時間)をチェーンで自動実行中。MoE 実装済み)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -34,8 +34,11 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-16 04:40 時点):**`scripts/phase11_ablation.py --group architecture` のキューと、その子 `scripts/train.py` が走っている**(終わっていれば experiments/*_ablation_architecture_* が 7 つ、各 checkpoints/final あり)。git はクリーン、テスト 174 件 pass。
-違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
+期待する状態(2026-09-16 06:10 時点):**`.tmp/ablation/chain.sh`(zsh)と `scripts/phase11_ablation.py --group <g>`、その子 `scripts/train.py` が走っている**。
+進捗は `uv run python scripts/phase11_ablation.py --list`(done が付いた run が完了)。ログは `.tmp/ablation/queue_*.log`、run ごとに `.tmp/ablation/ablation_<group>_<variant>_s<seed>.log`。
+チェーンが止まっていたら `(nohup .tmp/ablation/chain.sh > .tmp/ablation/queue_chain.log 2>&1 < /dev/null &)` で再開(done の run は飛ばす。architecture が未完なら先に
+`(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`)。
+git はクリーン、テスト 180 件 pass。
 そのうえで §3 の「次にやること」(Phase 11 の残り)を読む。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
 
@@ -66,12 +69,12 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 
 | 手順 | 状態 | コマンド / 場所 |
 |---|---|---|
-| architecture グループ(7 run、各 55 分) | **実行中**(2026-09-16 04:35 開始) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
-| Tokenizer データ準備(Tokenizer 5 種 + サブセット .bin) | **実行中**(背景、CPU) | `scripts/phase11_tokenizer_data.py`、ログ `.tmp/ablation/tokenizer_data.log`。`data/processed/ablation_tok/<name>/` |
-| data / train グループ(2 + 4 run) | 未 | `--group data`、`--group train` |
-| tokenizer グループ(5 run、bits/byte で比較) | 未(データ準備後) | `--group tokenizer`。評価は `scripts/eval.py --run <run> --tokenizer data/tokenizer/abl_<name>.json --skip-tasks` の bits/byte |
-| scaling(4 run:tiny / abl / small / base、100M tok) | 未 | `--group scaling`。フィットと図は `scripts/phase11_scaling.py`(未作成) |
-| MoE(`myllm/model/mlx_impl/moe.py`) | 未実装 | 活性パラメータ一致 / 総パラメータ一致の 2 比較 |
+| architecture グループ(7 run、各 55 分) | **実行中**(2026-09-16 04:35 開始、11:30 頃完了見込み) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
+| Tokenizer データ準備(Tokenizer 5 種 + サブセット .bin) | **完了**(en 130M / ja 52〜57M トークン) | `scripts/phase11_tokenizer_data.py`、ログ `.tmp/ablation/tokenizer_data.log`。`data/processed/ablation_tok/<name>/` |
+| data / train グループ(2 + 4 run) | チェーンで自動実行(architecture の後) | `.tmp/ablation/chain.sh`(data → train → tokenizer → moe → scaling) |
+| tokenizer グループ(5 run、bits/byte で比較) | 同上 | 評価は `scripts/eval.py --run <run> --tokenizer data/tokenizer/abl_<name>.json --skip-tasks` の bits/byte(val は各 Tokenizer の .bin を `configs/eval/` に用意して指定) |
+| moe グループ(2 run:MoE 8×512 top-2、dense d_ff 4096) | 同上(MoE は 1 run 約 1.5 時間) | `myllm/model/mlx_impl/moe.py`。学習は密計算 + マスク(gather_mm の VJP が遅いため) |
+| scaling(4 run:tiny / abl / small / base、100M tok。base は約 3.5 時間) | 同上(最後) | フィットと図は `scripts/phase11_scaling.py --out notes/figs/scaling.png` |
 | 集計 | 随時 | `uv run python -m myllm.evaluation.ablation_report --out notes/figs/ablation.md` |
 | レシピ確定、base.yaml 更新、plan_06 変更履歴、README | 最後 | 完了条件は `plans/plan_11.md` |
 
