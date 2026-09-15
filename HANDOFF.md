@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-15 23:35 JST(Phase 10 進行中。reasoning SFT 完了、**GRPO 2 本目(lr 5e-6)学習中**(約 1 時間。1 本目 lr 1e-6 は動かず停止)。次は GRPO の評価とノート §7.2)。**
+**最終更新: 2026-09-15 23:35 JST(Phase 10 進行中。reasoning SFT 完了、**GRPO 3 本目(lr 2e-5)学習中**(1e-6・5e-6 では方策が動かなかった)。次は GRPO の評価とノート §7.2)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -34,7 +34,7 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-15 23:35 時点):**GRPO 2 本目(`configs/train/grpo_v1_0_lr5e6.yaml`)が走っている**か完了済み、git はクリーン、テスト 180 件 pass、Ollama に 3 モデル。
+期待する状態(2026-09-15 23:35 時点):**GRPO 3 本目(`configs/train/grpo_v1_0_lr2e5.yaml`)が走っている**か完了済み、git はクリーン、テスト 180 件 pass、Ollama に 3 モデル。
 違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
 そのうえで §3 の Phase 10 の続き(GRPO の評価)に進む。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
@@ -49,7 +49,8 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 | **DPO** | **完了**(2026-09-15 19:31。19 分、val 精度 77.5%。27B Judge で SFT に 73%、繰り返し度 0.144 → 0.040) | `experiments/20260915_dpo_v1_0/checkpoints/final`、`eval/20260915_202613/`。詳細は `notes/phase09_preference.md` |
 | **reasoning SFT** | **完了**(2026-09-15 23:10。40 分、val reasoning 0.046 / en_smoltalk 1.742。held-out 算術 33.8% / カウント 96.0% / 並べ替え 72.2% / logic 0%、形式 100%(logic は 0%)) | `experiments/20260915_rsft_v1_0/checkpoints/final`、`eval/20260915_231747/`。詳細は `notes/phase10_reasoning.md` §7.1 |
 | GRPO 1 本目(lr 1e-6) | **step 202 で手動停止**(2026-09-16 00:05)。200 step で held-out の正答率 0.375 → 0.369、KL 0.0005。方策が動かなかった | `experiments/20260915_grpo_v1_0/`(checkpoints/step_0000202、`rollouts.jsonl`)。lr 1e-6 の観察として残す |
-| **GRPO 2 本目(lr 5e-6)** | **学習中**(2026-09-16 00:07 開始。500 step、約 1 時間) | `experiments/20260915_grpo_v1_0_lr5e6/`、ログ `.tmp/train_grpo_v1_0_lr5e6.log`。落ちていたら `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/grpo_v1_0_lr5e6.yaml --resume experiments/20260915_grpo_v1_0_lr5e6 > .tmp/train_grpo_v1_0_lr5e6.log 2>&1 < /dev/null &)` |
+| GRPO 2 本目(lr 5e-6) | **完了**(2026-09-16 01:10。500 step、57 分)。held-out(サンプル)正答率 0.375 → 0.400、KL 0.008。**ほぼ動かない**。greedy の評価は `.tmp/eval_grpo_lr5e6_reasoning.log` | `experiments/20260915_grpo_v1_0_lr5e6/checkpoints/final` |
+| **GRPO 3 本目(lr 2e-5)** | **学習中**(2026-09-16 01:12 開始。500 step、約 1 時間) | `experiments/20260916_grpo_v1_0_lr2e5/`、ログ `.tmp/train_grpo_v1_0_lr2e5.log`。落ちていたら `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/train.py --config configs/train/grpo_v1_0_lr2e5.yaml --resume experiments/20260916_grpo_v1_0_lr2e5 > .tmp/train_grpo_v1_0_lr2e5.log 2>&1 < /dev/null &)` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
 | Claude Judge(v0.2 のペア 150 件を Opus 5 で判定) | **完了**(2026-09-05 18:06、262 回・$2.23 相当) | `experiments/20260905_v0_2/eval/20260905_180641/`(judge.pairs 入り、`judge_analysis.md`、`judge_length.png`)。結果は `notes/phase07_evaluation.md` §5.4 |
