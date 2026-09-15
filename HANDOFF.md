@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-16 02:50 JST(Phase 10 の実装・実験まで完了。reasoning SFT 成功、GRPO は改善せず(負の結果)。**次はユーザー判断**:GRPO の追加実験か Phase 11 へ)。**
+**最終更新: 2026-09-16 03:45 JST(**Phase 10 完了(負の結果)**。reasoning SFT 成功、GRPO は 4 本とも改善せず打ち切り(ユーザー判断)。**次は Phase 11**)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -34,9 +34,9 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-16 02:50 時点):走っているジョブなし、git はクリーン、テスト 174 件 pass、Ollama に 3 モデル。
+期待する状態(2026-09-16 03:45 時点):走っているジョブなし、git はクリーン、テスト 174 件 pass、Ollama に 3 モデル。
 違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
-そのうえで §3 の「次にやること」を読む(ユーザーの判断待ちの項目がある)。長いジョブを起動したら Monitor ツールで監視を張る
+そのうえで §3 の「次にやること」(Phase 11)を読む。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
 
 | ジョブ | 確認コマンド | 状態ファイル |
@@ -48,7 +48,7 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 | **SFT** | **完了**(2026-09-08 00:05。3 時間 18 分、val 英 1.6797 / 日 2.6144。27B Judge で base に 71%) | `experiments/20260907_sft_v1_0/checkpoints/final`、`eval/20260908_000453/`。詳細は `notes/phase08_sft.md` |
 | **DPO** | **完了**(2026-09-15 19:31。19 分、val 精度 77.5%。27B Judge で SFT に 73%、繰り返し度 0.144 → 0.040) | `experiments/20260915_dpo_v1_0/checkpoints/final`、`eval/20260915_202613/`。詳細は `notes/phase09_preference.md` |
 | **reasoning SFT** | **完了**(2026-09-15 23:10。40 分、val reasoning 0.046 / en_smoltalk 1.742。held-out 算術 33.8% / カウント 96.0% / 並べ替え 72.2% / logic 0%、形式 100%(logic は 0%)) | `experiments/20260915_rsft_v1_0/checkpoints/final`、`eval/20260915_231747/`。詳細は `notes/phase10_reasoning.md` §7.1 |
-| **GRPO(3 本)** | **完了・改善なし**(2026-09-16)。lr 1e-6(202 step で停止、KL 0.0005)/ 5e-6(500 step、greedy held-out 51.1%)/ 2e-5(500 step、45.9%、算術が 34 → 20% に悪化)。RSFT は 50.5% | `experiments/20260915_grpo_v1_0/`、`20260915_grpo_v1_0_lr5e6/`、`20260916_grpo_v1_0_lr2e5/`(`grpo_curves.png` はここ)。各 run の `eval/` に greedy の結果、`rollouts.jsonl` に生成例。詳細は `notes/phase10_reasoning.md` §7.2 |
+| **GRPO(4 本)** | **完了・改善なし、打ち切り**(2026-09-16)。lr 1e-6(202 step で停止、KL 0.0005)/ 5e-6(500 step、greedy held-out 51.1%)/ 2e-5(500 step、45.9%、算術 34 → 20%)/ **T=1.2・G=16・lr 1e-5(step 100 で 45.3%、step 147 で停止)**。RSFT は 50.5% | `experiments/20260915_grpo_v1_0/`、`20260915_grpo_v1_0_lr5e6/`、`20260916_grpo_v1_0_lr2e5/`(`grpo_curves.png`)、`20260916_grpo_v1_0_t12_g16/`。詳細は `notes/phase10_reasoning.md` §7.2 |
 | GRPO 配管確認 | **完了**(短さ報酬で 40 step で応答長 37 → 12、報酬 0.99。実装は正しい。報酬ハッキングを観察) | `experiments/20260916_grpo_sanity_short/`、`configs/train/grpo_sanity_short.yaml` |
 | Ollama サーバ | `curl -s localhost:11434/api/tags` | ログ `.tmp/ollama_serve.log`。落ちていたら `(OLLAMA_MODELS=$PWD/data/.ollama nohup ollama serve > .tmp/ollama_serve.log 2>&1 &)` |
 | Qwen の pull | **3 モデルとも取得済み**(0.8b / 2b / 27b) | `ollama list` |
@@ -60,62 +60,30 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 ```
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
-## 3. 次にやること:Phase 10(Reasoning、GRPO)
+## 3. 次にやること:Phase 11(自分だけのレシピ)
 
-Phase 6〜9 は完了。モデルの系譜:
+Phase 6〜10 は完了。Phase 10 は GRPO が改善せず負の結果で閉じた(`notes/phase10_reasoning.md` §7.2「学んだこと」)。
+**以降の入力モデルは v1.0-RSFT**(`experiments/20260915_rsft_v1_0/checkpoints/final`)。モデルの系譜:
 
 | モデル | 場所 | 要点 |
 |---|---|---|
 | v1.0(base) | `experiments/20260905_v1_0/checkpoints/final` | 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632 |
 | v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71%。停止トークンを獲得 |
-| **v1.0-DPO** | `experiments/20260915_dpo_v1_0/checkpoints/final` | **Chat に 73%。繰り返し度 0.144 → 0.040。Phase 10 の初期値かつ参照方策** |
-| **v1.0-RSFT** | `experiments/20260915_rsft_v1_0/checkpoints/final` | **DPO + reasoning SFT。held-out 算術 33.8% / カウント 96.0% / 並べ替え 72.2%、形式 100%(logic は 0%)。現時点の最良 reasoning モデル** |
+| v1.0-DPO | `experiments/20260915_dpo_v1_0/checkpoints/final` | Chat に 73%。繰り返し度 0.144 → 0.040 |
+| **v1.0-RSFT** | `experiments/20260915_rsft_v1_0/checkpoints/final` | **DPO + reasoning SFT。held-out 算術 33.8% / カウント 96.0% / 並べ替え 72.2%、形式 100%(logic は 0%)。最良の reasoning モデル** |
 
-### 3.1 計画からの変更点(ユーザー承認済み、2026-09-15)
+Phase 11 は `plans/plan_11.md` を読んで 8 ステップで進める。Phase 10 の残骸で使えるもの:
+- `scripts/eval.py --reasoning data/processed/reasoning/heldout.jsonl` が reasoning の評価。アブレーションの指標に使える。
+- GRPO 実装(`myllm/posttrain/grpo.py`、`configs/train/grpo_*.yaml`)は動作確認済み。RL を再挑戦するなら
+  SFT 側で「pass@1 が低く pass@k が高い」状態を作ってから(notes §7.2「次にやるなら」)。
+- Phase 3 の仮説「数字を 1 桁ずつ分割する Tokenizer は算術に有利か」は Phase 11 のアブレーション候補
+  (plan_10 の実験項目、未実施)。
 
-`plans/plan_10.md` をそのまま実装すると **12.8 日**かかる見積もりだった。2 点を変えて **1〜2 日**にする。
+### Phase 10 の実装メモ(再利用時に読む)
 
-| 変更 | 効果 | 理由 |
-|---|---|---|
-| **Qwen 27B の思考蒸留をやめ、思考過程もテンプレートで生成する** | 200 時間 → ほぼゼロ | 算術・カウント・並べ替えは**自分で作った問題**なので、答えが分かるなら手順も書ける(「23+45: 3+5=8、20+40=60、よって 68」)。小型モデルに形式と手順を教える目的ならテンプレートの方が正確で一貫する。Qwen が要るのは論理タスクだけで、それも後回しでよい |
-| **バッチ生成(実装済み、コミット 66f053a)** | GRPO 87 時間 → 9.5 時間 | 下記 3.2 |
-
-### 3.2 バッチ生成(実装済み)
-
-`myllm/inference/generate.py` の `generate_batch(model, prompt_ids, n_samples, ...)`。**同じプロンプトから n 本をまとめて生成する**(GRPO は同じ問題に G サンプルを取るのでプロンプトが同一、パディング不要)。実測(`scripts/bench_generate.py`):
-
-| batch | tok/s | 倍率 |
-|---|---|---|
-| 1 | 209 | 1.0 |
-| 8 | 1,075 | 5.1 |
-| 32 | 3,204 | 15.3 |
-| 64 | 3,588 | 17.2 |
-
-32 で頭打ち。長さの違うプロンプトを混ぜるには左パディングと attention マスクが要る(未実装)。
-
-### 3.3 残りの手順
-
-- [x] **1. 検証可能タスクの生成器**(`myllm/posttrain/tasks/`、コミット bed5e91)。
-      `scripts/phase10_tasks.py --n 2000` で生成済み:**学習 12,000 問**(算術・カウント・並べ替え、
-      `data/processed/reasoning/train.jsonl`)、**held-out 1,600 問**(+ logic 400。`heldout.jsonl`)。
-      思考過程はテンプレート。logic は学習に使わず汎化の測定用。
-- [x] **2. 思考タグの形式**(`myllm/posttrain/format.py`)。`render` / `parse` / `format_reward`(1.0 / 0.5 / 0.0)。
-- [x] **3. reasoning SFT**(実績 40 分、コミット 3420528)。データは `scripts/phase10_rsft_data.py`(reasoning 11,600 + Phase 8 replay 2,899)。`configs/train/rsft_v1_0.yaml` を作る:
-      `init_from` = `experiments/20260915_dpo_v1_0/checkpoints/final`、`data_format: chat`。
-      学習データは「問題 → `<|think|>手順<|/think|>答え`」の会話 JSONL に変換する
-      (`SFTDataset` がそのまま使える。assistant 部分だけ loss)。**Phase 8 の SFT データを 20% 混ぜて忘却を防ぐ。**
-- [x] **4. GRPO**(実装・テスト済み。lr 1e-6 / 5e-6 / 2e-5 で 500 step ずつ実行、**改善なし**。§2 の表と notes §7.2)。
-      1 step 約 6 秒(名目 8,192 tok/step)。当初見積もり 9.5 時間は応答長を過大に見ていた(実際は平均 40 トークン)。
-- [x] **5. 評価**:`scripts/eval.py --run <run> --checkpoint final --skip-perplexity --skip-tasks --reasoning data/processed/reasoning/heldout.jsonl`。
-      RSFT / DPO / GRPO 2 本を測定済み。学習曲線は `scripts/phase10_plot_grpo.py`。
-- [ ] **6. ユーザー判断(ここで止まっている)。** plan_10 の完了条件「v1.0-R が RSFT より改善」が未達。選択肢:
-      (a) GRPO の追加実験(各約 1 時間):温度 1.3 / G=16 で mixed グループを増やす、RSFT を弱くして(1 エポック)から RL、
-          3 桁算術で難易度を上げる、logic に少量 SFT して cold start を解消。notes §7.2「次にやるなら」。
-      (b) 負の結果として Phase 10 を閉じ、v1.0-RSFT を Phase 11 / 12 の入力にする。
-      どちらも計画からの逸脱(CLAUDE.md §13 (d))なので勝手に進めない。
-
-GRPO の追加実験は `configs/train/grpo_v1_0_lr5e6.yaml` をコピーして `grpo_*` の項目を変えるだけ
-(`grpo_reward_mode`: correct+format | correct_only | format_only | short)。
+- タスク生成 `scripts/phase10_tasks.py`、SFT データ `scripts/phase10_rsft_data.py`、曲線 `scripts/phase10_plot_grpo.py`。
+- `grpo_reward_mode`: correct+format | correct_only | format_only | short(配管確認)。
+- 1 GRPO step ≈ 6 秒(G=8、16 問)。500 step で 1 時間。G=16・T=1.2 は 12〜25 秒/step。
 
 ## 3b. 学んだ運用上の注意(Phase 9 で踏んだもの)
 

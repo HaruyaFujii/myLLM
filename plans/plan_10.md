@@ -53,7 +53,7 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 
 ## 完了条件
 
-- [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。**未達(2026-09-16)**:lr 1e-6 / 5e-6 / 2e-5 の 500 step で改善なし(greedy 50.5% → 51.1% / 45.9%)。`notes/phase10_reasoning.md` §7.2。
+- [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。**未達のまま Phase を閉じる(2026-09-16、ユーザー判断)**:lr 1e-6 / 5e-6 / 2e-5 と T=1.2・G=16 の 4 本で改善なし(greedy 50.5% → 51.1% / 45.9% / 45.3%)。v1.0-R は作らず、**v1.0-RSFT を Phase 11 / 12 の入力にする**。`notes/phase10_reasoning.md` §7.2。
 - [x] 報酬曲線・応答長・形式遵守率のグラフが `experiments/` にある(`experiments/20260916_grpo_v1_0_lr2e5/grpo_curves.png`、`scripts/phase10_plot_grpo.py`)。
 - [x] `tests/test_rewards.py`、`tests/test_grpo.py` が通る。
 - [x] 「小型モデルで何が起きたか」の考察が notes にある(`notes/phase10_reasoning.md` §7.2)。
@@ -68,3 +68,4 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 - 2026-09-04:初版。
 - 2026-09-15:Qwen 27B の思考蒸留(`phase10_distill.py`)を取りやめ、思考過程を問題生成器のテンプレートで作る(自作問題なので手順も書ける。蒸留は 200 時間の見積もり)。生成をバッチ化(`generate_batch`)して GRPO を 1 日以内に収める。理由と実測は HANDOFF §3 と `notes/phase10_reasoning.md` §1。
 - 2026-09-16:reasoning SFT 完了(held-out 50.5%)。GRPO を lr 3 通りで 500 step ずつ回したが改善せず(2e-5 は悪化)。配管確認(短さ報酬)で実装が正しいことと報酬ハッキングを確認。完了条件の「RSFT より改善」は未達。追加実験(温度・G・難易度・logic の cold start)は各 1 時間で可能。続けるか Phase 11 へ進むかはユーザー判断。
+- 2026-09-16(03:40):4 本目(温度 1.2、G=16、lr 1e-5)も greedy が劣化(45.3%)したため step 145 で停止。**Phase 10 を負の結果として完了扱いにする**(ユーザー判断:無意味と言い切れるなら閉じてよい)。成果物は v1.0-RSFT、GRPO 実装(動作確認済み)、考察。
