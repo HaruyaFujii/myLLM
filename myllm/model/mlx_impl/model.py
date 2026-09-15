@@ -63,7 +63,12 @@ class MyLLM(nn.Module):
         proj_std = std / math.sqrt(2 * self.config.n_layers)
         for block in self.blocks:
             block.attn.wo.weight = mx.random.normal(block.attn.wo.weight.shape, scale=proj_std)
-            block.mlp.down.weight = mx.random.normal(block.mlp.down.weight.shape, scale=proj_std)
+            if hasattr(block.mlp, "down_w"):  # MoE:expert ごとの down 射影
+                block.mlp.down_w = mx.random.normal(block.mlp.down_w.shape, scale=proj_std)
+            else:
+                block.mlp.down.weight = mx.random.normal(
+                    block.mlp.down.weight.shape, scale=proj_std
+                )
 
     def embed(self, input_ids: mx.array, start_pos: int = 0) -> mx.array:
         x = self.tok_emb(input_ids)
@@ -77,8 +82,10 @@ class MyLLM(nn.Module):
         input_ids: mx.array | None = None,
         inputs_embeds: mx.array | None = None,
         caches: list[KVCache] | None = None,
-    ) -> mx.array:
-        """戻り値は logits (B, T, V)。targets は受け取らない(loss は学習ループ側で計算する)。
+        return_aux: bool = False,
+    ):
+        """戻り値は logits (B, T, V)。return_aux=True なら (logits, MoE の負荷分散損失の層合計)。
+        targets は受け取らない(loss は学習ループ側で計算する)。
 
         caches を渡すと(層ごとの KVCache のリスト)、入力は「新しく追加されたトークン」だけとみなし、
         過去のトークンはキャッシュから読む。生成ループで使う(`myllm/inference/generate.py`)。
@@ -93,10 +100,17 @@ class MyLLM(nn.Module):
                 f"系列長 {start_pos + x.shape[1]} が max_seq_len {self.config.max_seq_len} を超えている"
             )
         x = self.dropout(x)
+        aux_total = mx.array(0.0)
         for i, block in enumerate(self.blocks):
-            x = block(x, cache=caches[i] if caches else None)
+            cache = caches[i] if caches else None
+            if return_aux:
+                x, aux = block(x, cache=cache, return_aux=True)
+                aux_total = aux_total + aux
+            else:
+                x = block(x, cache=cache)
         h = self.final_norm(x)
-        return self.tok_emb.as_linear(h) if self.config.tie_embeddings else self.lm_head(h)
+        logits = self.tok_emb.as_linear(h) if self.config.tie_embeddings else self.lm_head(h)
+        return (logits, aux_total) if return_aux else logits
 
     def n_params(self) -> int:
         # tie しているとき lm_head パラメータは存在しないので二重に数えない

@@ -38,6 +38,12 @@ class SwiGLU(nn.Module):
 
 def build_mlp(config: ModelConfig) -> nn.Module:
     assert config.d_ff is not None
+    if config.moe_experts > 0:
+        from myllm.model.mlx_impl.moe import MoEMLP
+
+        if config.activation != "swiglu" or config.bias:
+            raise ValueError("MoE は SwiGLU・bias なしのみ対応")
+        return MoEMLP(config.d_model, config.d_ff, config.moe_experts, config.moe_top_k)
     if config.activation == "gelu":
         return GELUMLP(config.d_model, config.d_ff, config.bias)
     return SwiGLU(config.d_model, config.d_ff, config.bias)

@@ -118,13 +118,24 @@ def summarize_group(runs: list[RunResult], baseline: str = "baseline") -> str:
     return "\n".join(lines)
 
 
+BASELINE_OF = {"tokenizer": "v32k", "scaling": "abl"}
+SHARES_ARCH_BASELINE = (
+    "data",
+    "train",
+    "moe",
+)  # architecture/baseline と同じ設定なのでそれを基準に借りる
+
+
 def build_report(runs: list[RunResult]) -> str:
     groups: dict[str, list[RunResult]] = {}
     for r in runs:
         groups.setdefault(r.group, []).append(r)
+    arch_base = [r for r in groups.get("architecture", []) if r.variant == "baseline"]
     parts = ["# Phase 11 アブレーション(自動生成: myllm/evaluation/ablation_report.py)", ""]
     for g, rs in groups.items():
-        parts += [f"## {g}", "", summarize_group(rs), ""]
+        if g in SHARES_ARCH_BASELINE and arch_base:
+            rs = arch_base + rs
+        parts += [f"## {g}", "", summarize_group(rs, BASELINE_OF.get(g, "baseline")), ""]
     return "\n".join(parts)
 
 

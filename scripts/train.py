@@ -99,6 +99,11 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
         }
         loss_fn = make_grpo_loss_fn(cfg.grpo_clip_eps, cfg.grpo_kl_coef)
     else:
+        if model_cfg.moe_experts > 0:
+            # MoE:cross-entropy に負荷分散損失を足す(Phase 11)
+            from myllm.training.losses_mlx import make_moe_loss_fn
+
+            loss_fn = make_moe_loss_fn(cfg.moe_aux_coef)
         sources = [Source(s.name, PROJECT_ROOT / s.path, s.weight) for s in cfg.train_sources]
         dataset_cls = EpochTokenDataset if cfg.sampling == "epoch" else TokenDataset
         train_data = dataset_cls(sources, cfg.seq_len, cfg.seed)

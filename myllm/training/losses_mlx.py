@@ -51,3 +51,14 @@ def sequence_log_prob(
     picked = mx.take_along_axis(flat, safe[:, None], axis=-1)[:, 0]
     mask = (t != ignore_index).astype(mx.float32)
     return mx.sum(((picked - lse) * mask).reshape(n_batch, n_pos), axis=-1)
+
+
+def make_moe_loss_fn(aux_coef: float):
+    """MoE 用:cross-entropy + aux_coef × 負荷分散損失(層合計)。Trainer の loss_fn に渡す。"""
+
+    def loss_fn(model, x: mx.array, y: mx.array):
+        logits, aux = model(x, return_aux=True)
+        ce = cross_entropy(logits, y)
+        return ce + aux_coef * aux, {"ce": ce, "aux_loss": aux}
+
+    return loss_fn

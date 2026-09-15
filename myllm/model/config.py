@@ -40,6 +40,9 @@ class ModelConfig:
     fast_attention: bool = False
     # MLX のみ:mx.fast.rms_norm / mx.fast.rope(融合カーネル)。自作版と一致確認済み(tests/test_fast_kernels.py)
     fast_kernels: bool = False
+    # MoE(Phase 11、MLX のみ)。moe_experts > 0 で MLP を expert に分ける。d_ff は 1 expert の隠れ次元
+    moe_experts: int = 0
+    moe_top_k: int = 2
     name: str = field(default="myllm", compare=False)
 
     def __post_init__(self) -> None:
@@ -82,6 +85,9 @@ class ModelConfig:
             if self.activation == "gelu"
             else (3 * d * ff + b * (2 * ff + d))
         )
+        if self.moe_experts > 0:
+            # expert E 個の SwiGLU(bias なし)+ ルータ d → E
+            mlp = self.moe_experts * 3 * d * ff + d * self.moe_experts
         # Norm: LayerNorm は scale + bias、RMSNorm は scale のみ。ブロックに 2 つ + 最終 1 つ
         norm = 2 * d if self.norm_type == "layernorm" else d
         per_layer = attn + mlp + 2 * norm
@@ -93,6 +99,15 @@ class ModelConfig:
             if not self.tie_embeddings:
                 total += self.vocab_size * d  # lm head
         return total
+
+    def n_active_params(self, include_embeddings: bool = True) -> int:
+        """1 トークンの計算に使うパラメータ数。MoE では top_k 個の expert 分だけ数える。"""
+        total = self.n_params(include_embeddings)
+        if self.moe_experts == 0:
+            return total
+        assert self.d_ff is not None
+        idle = (self.moe_experts - self.moe_top_k) * 3 * self.d_model * self.d_ff
+        return total - self.n_layers * idle
 
     def n_params_str(self) -> str:
         n = self.n_params()

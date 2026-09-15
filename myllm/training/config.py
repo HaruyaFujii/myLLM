@@ -50,6 +50,7 @@ class TrainConfig:
     keep_last_checkpoints: int = 2
     sampling: str = "random"  # "random"(復元抽出、Phase 5)| "epoch"(重複なく 1 周ずつ、Phase 6)
     data_format: str = "tokens"  # "tokens"(.bin の事前学習)| "chat"(会話 JSONL の SFT、Phase 8)| "preference"(選好 JSONL の DPO、Phase 9)
+    moe_aux_coef: float = 0.01  # MoE の負荷分散損失の係数(Switch Transformer の既定)
     tokenizer_path: str = "data/tokenizer/myllm-32k.json"  # chat / grpo のデータと Phase 11 の Tokenizer アブレーションで使う
     init_from: str | None = (
         None  # 学習済み checkpoint のディレクトリ。重みだけ読み込む(SFT / DPO の初期値。DPO では参照方策にもなる)
@@ -117,6 +118,7 @@ class TrainConfig:
             "grpo_clip_eps",
             "grpo_kl_coef",
             "grpo_format_weight",
+            "moe_aux_coef",
         ):
             if key in d:
                 d[key] = float(d[key])

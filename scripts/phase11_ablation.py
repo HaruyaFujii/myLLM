@@ -103,11 +103,12 @@ def mix(ja: float) -> dict:
 def tokenizer_variant(name: str, vocab: int, note: str) -> Variant:
     """語彙が違う Tokenizer で作り直したデータを使う。データは phase11_tokenizer_data.py が作る。"""
     d = f"{TOK_DIR}/{name}"
+    tok = "data/tokenizer/myllm-32k.json" if name == "v32k" else f"data/tokenizer/abl_{name}.json"
     return Variant(
         name,
         model={"vocab_size": vocab + 40},  # 特殊トークン 40(myllm/tokenizer/special.py)
         train={
-            "tokenizer_path": f"data/tokenizer/abl_{name}.json",
+            "tokenizer_path": tok,
             "train_sources": [
                 {"name": "en_fineweb_edu", "path": f"{d}/en_fineweb_edu_train.bin", "weight": 0.8},
                 {"name": "ja_wikipedia", "path": f"{d}/ja_wikipedia_train.bin", "weight": 0.2},
@@ -149,10 +150,25 @@ GROUPS: dict[str, list[Variant]] = {
         Variant("warmup_short", train={"warmup_steps": 50}, note="warmup 50 step"),
     ],
     "tokenizer": [
+        tokenizer_variant(
+            "v32k", 32768, "語彙 32K(本線の Tokenizer。このグループの基準。同じ文書サブセット)"
+        ),
         tokenizer_variant("v16k", 16384, "語彙 16K"),
         tokenizer_variant("v64k", 65536 - 40, "語彙 64K(uint16 の上限内)"),
         tokenizer_variant("digit", 32768, "数字を 1 桁ずつ分割"),
         tokenizer_variant("cjk", 32768, "CJK を 1 文字ずつ分割"),
+    ],
+    "moe": [
+        Variant(
+            "moe8_top2",
+            model={"moe_experts": 8, "moe_top_k": 2, "d_ff": 512},
+            note="8 experts × d_ff 512、top-2。活性パラメータ = baseline(SwiGLU 1024)と同じ、総パラメータ 4 倍",
+        ),
+        Variant(
+            "dense_ff4096",
+            model={"d_ff": 4096},
+            note="dense で MoE と総パラメータを揃える(d_ff 4096)",
+        ),
     ],
     "scaling": [
         Variant("tiny", base_model="tiny", model={"max_seq_len": 512}, note="12.8M"),
