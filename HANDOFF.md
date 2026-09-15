@@ -34,7 +34,7 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-16 02:50 時点):走っているジョブなし、git はクリーン、テスト 181 件 pass、Ollama に 3 モデル。
+期待する状態(2026-09-16 02:50 時点):走っているジョブなし、git はクリーン、テスト 174 件 pass、Ollama に 3 モデル。
 違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
 そのうえで §3 の「次にやること」を読む(ユーザーの判断待ちの項目がある)。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
@@ -162,7 +162,7 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 | 生成スループット | batch 1 で 209 tok/s、batch 32 で 3,204 tok/s(`scripts/bench_generate.py`) |
 | 27B Judge | 1 回 **16 秒**(think オフ)。思考モードは 45 秒程度と見込む |
 | 選好データ | 2,880 ペア(`data/processed/preference/train.jsonl`)。val は `val_prompt_ids.txt` で固定 |
-| テスト | `uv run pytest -q`(**181 件**、すべて pass の状態で引き継ぎ) |
+| テスト | `uv run pytest -q`(**174 件**、すべて pass の状態で引き継ぎ) |
 
 ## 6. 過去に踏んだ罠(同じ失敗をしない)
 
