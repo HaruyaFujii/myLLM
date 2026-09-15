@@ -69,3 +69,57 @@ def generate_text(
     stop = {tokenizer.special_tokens[ENDOFTEXT]} if stop_at_endoftext else set()
     out = list(generate_tokens(model, prompt_ids, max_new_tokens, temperature, top_k, top_p, stop))
     return tokenizer.decode(out)
+
+
+def generate_batch(
+    model,
+    prompt_ids: list[int],
+    n_samples: int,
+    max_new_tokens: int,
+    temperature: float = 1.0,
+    top_k: int | None = None,
+    top_p: float | None = None,
+    stop_ids: set[int] | None = None,
+) -> list[list[int]]:
+    """同じプロンプトから n_samples 本を**まとめて**生成する(Phase 10、GRPO 用)。
+
+    なぜ要るか:1 本ずつ生成すると 209 tok/s しか出ない。小さいモデルの生成は重みの読み出しで
+    律速されるので、同じ重みで複数系列を同時に進めれば実測 batch 8 で 5.1 倍、batch 32 で 15.3 倍になる
+    (`scripts/bench_generate.py`)。GRPO は 1 ステップで G × プロンプト数の系列を生成するため、
+    ここが全体の 9 割以上を占める。
+
+    **プロンプトが全系列で同一なのでパディングが要らない**(GRPO は同じ問題に G サンプルを取る)。
+    長さの違うプロンプトを混ぜる場合は左パディングと attention マスクが必要で、ここでは扱わない。
+
+    停止:stop_ids のトークンを出した系列はそこで確定し、以降は生成を続けても結果に含めない
+    (MLX はバッチ内の一部だけ止められないので、全系列が止まるか max_new_tokens に達するまで回す。
+    早く止まった系列の分は捨てる計算になるが、バッチ化の利得の方がはるかに大きい)。
+    """
+    if not prompt_ids:
+        raise ValueError("プロンプトが空")
+    if n_samples < 1:
+        raise ValueError("n_samples は 1 以上")
+    stop_ids = stop_ids or set()
+    max_len = model.config.max_seq_len
+    caches = make_caches(len(model.blocks))
+    x = mx.array([list(prompt_ids)] * n_samples)
+    logits = model(x, caches=caches)[:, -1]
+
+    outputs: list[list[int]] = [[] for _ in range(n_samples)]
+    done = [False] * n_samples
+    for _ in range(max_new_tokens):
+        if len(prompt_ids) + len(outputs[0]) >= max_len:
+            break
+        nxt = sample_next_token(logits, temperature, top_k, top_p)
+        mx.eval(nxt)
+        toks = nxt.tolist()
+        for i, tok in enumerate(toks):
+            if not done[i]:
+                if tok in stop_ids:
+                    done[i] = True
+                else:
+                    outputs[i].append(tok)
+        if all(done):
+            break
+        logits = model(nxt[:, None], caches=caches)[:, -1]
+    return outputs

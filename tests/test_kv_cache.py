@@ -91,3 +91,41 @@ def test_generate_with_and_without_cache_agree_greedy() -> None:
     # 出てこないトークンを停止トークンにしても長さは変わらない
     never = next(t for t in range(cfg.vocab_size - 1, -1, -1) if t not in with_cache)
     assert len(list(generate_tokens(model, prompt, 10, temperature=0.0, stop_ids={never}))) == 10
+
+
+def test_generate_batch_matches_single_sequence() -> None:
+    """バッチ生成が 1 本ずつの生成と一致する(greedy なら決定的)。"""
+    import mlx.core as mx
+
+    from myllm.inference.generate import generate_batch, generate_tokens
+    from myllm.model.config import ModelConfig
+    from myllm.model.mlx_impl.model import MyLLM
+
+    mx.random.seed(0)
+    model = MyLLM(
+        ModelConfig.llama_style(vocab_size=50, d_model=32, n_layers=2, n_heads=4, max_seq_len=64)
+    )
+    prompt = [1, 2, 3, 4]
+    single = list(generate_tokens(model, prompt, 12, temperature=0.0))
+    batch = generate_batch(model, prompt, n_samples=3, max_new_tokens=12, temperature=0.0)
+    assert len(batch) == 3
+    for seq in batch:
+        assert seq == single  # greedy なので全サンプルが同一で、1 本生成とも一致
+
+    # 停止トークンを出した系列はそこで確定する(停止トークン自体は出力に含めない)
+    stop = single[3]
+    cut = single.index(stop)  # 同じトークンが前にも出ていることがあるので最初の出現で切れる
+    stopped = generate_batch(
+        model, prompt, n_samples=2, max_new_tokens=12, temperature=0.0, stop_ids={stop}
+    )
+    assert all(s == single[:cut] for s in stopped)
+
+    # temperature > 0 ならサンプルが分かれる(多様性が出ないと GRPO の意味がない)
+    mx.random.seed(1)
+    varied = generate_batch(model, prompt, n_samples=8, max_new_tokens=12, temperature=1.5)
+    assert len({tuple(s) for s in varied}) > 1
+
+    with pytest.raises(ValueError):
+        generate_batch(model, [], 2, 4)
+    with pytest.raises(ValueError):
+        generate_batch(model, prompt, 0, 4)
