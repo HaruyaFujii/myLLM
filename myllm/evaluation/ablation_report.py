@@ -44,6 +44,8 @@ def load_run(path: Path) -> RunResult | None:
     m = NAME_RE.search(path.name)
     if not m:
         return None
+    if not (path / "config.yaml").exists() or not (path / "metrics.jsonl").exists():
+        return None  # 起動直後の run
     cfg = yaml.safe_load((path / "config.yaml").read_text(encoding="utf-8"))
     mcfg = ModelConfig(**cfg["model"])
     rows = [
