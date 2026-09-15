@@ -35,7 +35,7 @@ import numpy as np
 
 from myllm.inference.generate import generate_batch
 from myllm.posttrain.chat_template import generation_prompt_ids
-from myllm.posttrain.rewards import combined_reward, group_advantages
+from myllm.posttrain.rewards import group_advantages, reward_by_mode
 from myllm.posttrain.sft_dataset import pack_examples
 from myllm.posttrain.tasks.base import ReasoningTask
 from myllm.tokenizer.bpe import BPETokenizer
@@ -138,6 +138,8 @@ class GRPODataset:
         format_weight: float = 0.5,
         seed: int = 0,
         sample_log: Path | None = None,
+        reward_mode: str = "correct+format",
+        length_target: int = 32,
     ) -> None:
         if not tasks:
             raise ValueError("問題がない")
@@ -151,6 +153,8 @@ class GRPODataset:
         self.temperature = temperature
         self.top_p = None if top_p is None or top_p >= 1.0 else top_p
         self.format_weight = format_weight
+        self.reward_mode = reward_mode
+        self.length_target = length_target
         self.rng = np.random.default_rng(seed)
         self.sample_log = sample_log
         self.pad_id = tokenizer.special_tokens[PAD]
@@ -190,7 +194,14 @@ class GRPODataset:
         rows = []
         for out in outputs:
             text = self.tok.decode(out)
-            reward, correct, fmt = combined_reward(text, task.answer, self.format_weight)
+            reward, correct, fmt = reward_by_mode(
+                self.reward_mode,
+                text,
+                task.answer,
+                len(out),
+                self.format_weight,
+                self.length_target,
+            )
             # 停止トークンで終わった(= 上限に達していない)応答には <|im_end|> を付けて「止まり方」も学ばせる
             stopped = len(out) < self.max_new_tokens
             response = out + ([self.im_end] if stopped else [])

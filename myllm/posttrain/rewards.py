@@ -30,6 +30,30 @@ def combined_reward(text: str, answer: str, format_weight: float) -> tuple[float
     return correct + format_weight * fmt, correct, fmt
 
 
+REWARD_MODES = ("correct+format", "correct_only", "format_only", "short")
+
+
+def reward_by_mode(
+    mode: str, text: str, answer: str, n_tokens: int, format_weight: float, length_target: int
+) -> tuple[float, float, float]:
+    """報酬の切り替え(plan_10 の実験:形式のみ・正誤のみ・両方)。戻り値は (報酬, 正誤, 形式)。
+
+    "short" は**配管の動作確認用**:応答が length_target トークン以下なら 1。自明に学べる報酬で
+    応答長が動かなければ、勾配の経路(生成 → アドバンテージ → loss)のどこかが壊れている。
+    """
+    correct = correctness_reward(text, answer)
+    fmt = format_reward(text)
+    if mode == "correct+format":
+        return correct + format_weight * fmt, correct, fmt
+    if mode == "correct_only":
+        return correct, correct, fmt
+    if mode == "format_only":
+        return fmt, correct, fmt
+    if mode == "short":
+        return (1.0 if n_tokens <= length_target else 0.0), correct, fmt
+    raise ValueError(f"未知の reward mode: {mode}(候補 {REWARD_MODES})")
+
+
 def group_advantages(rewards: np.ndarray) -> np.ndarray:
     """GRPO のアドバンテージ:グループ内で (r − 平均) / 標準偏差。
 

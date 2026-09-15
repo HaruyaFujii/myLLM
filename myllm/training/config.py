@@ -64,6 +64,10 @@ class TrainConfig:
     grpo_clip_eps: float = 0.2  # 方策比の clip 幅 ε
     grpo_kl_coef: float = 0.02  # 参照方策からの KL ペナルティ係数 β
     grpo_format_weight: float = 0.5  # 報酬 = 正誤 + この重み × 形式
+    grpo_reward_mode: str = (
+        "correct+format"  # correct+format | correct_only | format_only | short(配管確認)
+    )
+    grpo_length_target: int = 32  # reward_mode == "short" のときの応答長の上限
     compile: bool = False  # forward + backward を mx.compile で融合(約 +10%)
     mlx_cache_limit_gb: float = (
         0.0  # MLX のバッファキャッシュ上限。0 なら既定。学習中に他のアプリへメモリを残す
@@ -129,6 +133,7 @@ class TrainConfig:
             "seed",
             "grpo_group_size",
             "grpo_max_new_tokens",
+            "grpo_length_target",
         ):
             if key in d:
                 d[key] = int(d[key])

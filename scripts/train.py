@@ -84,6 +84,8 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
                 format_weight=cfg.grpo_format_weight,
                 seed=seed,
                 sample_log=sample_log,
+                reward_mode=cfg.grpo_reward_mode,
+                length_target=cfg.grpo_length_target,
             )
 
         train_data = grpo_dataset(

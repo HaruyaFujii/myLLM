@@ -28,7 +28,7 @@ post-training の最終段階。小型モデルで RL がどう振る舞うか(�
 - [x] `configs/train/grpo_v1_0.yaml`(lr 1e-6、G 8、batch 16 問、KL 係数 0.01〜0.04、最大生成長 512)。
 - [x] `scripts/eval.py --reasoning` に reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率を追加。
 - [x] `tests/test_rewards.py`:各 verify とフォーマット判定。`tests/test_grpo.py`:アドバンテージ計算、全報酬同一時に勾配ゼロ。
-- [~] `notes/phase10_reasoning.md`(理論・実装対応は記述済み。結果は学習後):GRPO の式と実装対応、報酬曲線、応答長の推移、正答率の変化、小型モデルで起きた現象(形式だけ学ぶ、長さの暴走、特定タスクへの過適合など)の考察。
+- [x] `notes/phase10_reasoning.md`:GRPO の式と実装対応、報酬曲線、応答長の推移、正答率の変化、小型モデルで起きた現象(形式だけ学ぶ、長さの暴走、特定タスクへの過適合など)の考察。
 
 ## 実行と確認
 
@@ -53,10 +53,10 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 
 ## 完了条件
 
-- [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。
-- [ ] 報酬曲線・応答長・形式遵守率のグラフが `experiments/` にある。
+- [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。**未達(2026-09-16)**:lr 1e-6 / 5e-6 / 2e-5 の 500 step で改善なし(greedy 50.5% → 51.1% / 45.9%)。`notes/phase10_reasoning.md` §7.2。
+- [x] 報酬曲線・応答長・形式遵守率のグラフが `experiments/` にある(`experiments/20260916_grpo_v1_0_lr2e5/grpo_curves.png`、`scripts/phase10_plot_grpo.py`)。
 - [x] `tests/test_rewards.py`、`tests/test_grpo.py` が通る。
-- [ ] 「小型モデルで何が起きたか」の考察が notes にある。
+- [x] 「小型モデルで何が起きたか」の考察が notes にある(`notes/phase10_reasoning.md` §7.2)。
 
 ## 次の Phase への引き継ぎ
 
@@ -67,3 +67,4 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 
 - 2026-09-04:初版。
 - 2026-09-15:Qwen 27B の思考蒸留(`phase10_distill.py`)を取りやめ、思考過程を問題生成器のテンプレートで作る(自作問題なので手順も書ける。蒸留は 200 時間の見積もり)。生成をバッチ化(`generate_batch`)して GRPO を 1 日以内に収める。理由と実測は HANDOFF §3 と `notes/phase10_reasoning.md` §1。
+- 2026-09-16:reasoning SFT 完了(held-out 50.5%)。GRPO を lr 3 通りで 500 step ずつ回したが改善せず(2e-5 は悪化)。配管確認(短さ報酬)で実装が正しいことと報酬ハッキングを確認。完了条件の「RSFT より改善」は未達。追加実験(温度・G・難易度・logic の cold start)は各 1 時間で可能。続けるか Phase 11 へ進むかはユーザー判断。
