@@ -1,0 +1,40 @@
+# Phase 10: GRPO の 2 本目(lr 5e-6)。1 本目(grpo_v1_0.yaml、lr 1e-6)は方策がほぼ動かなかった
+run_name: grpo_v1_0_lr5e6
+model_config: configs/model/base.yaml
+init_from: experiments/20260915_rsft_v1_0/checkpoints/final   # reasoning SFT。初期値かつ参照方策(KL の基準)
+data_format: grpo
+train_sources:
+  - {name: reasoning, path: data/processed/reasoning/train.jsonl}      # 算術・カウント・並べ替え 12,000 問
+val_sources:
+  - {name: heldout, path: data/processed/reasoning/heldout.jsonl}      # logic 込み。学習には使わない
+seq_len: 512                 # プロンプト + 生成の上限(生成は grpo_max_new_tokens まで)
+batch_size: 4                # 1 マイクロバッチの問題数(系列数は × G = 32)
+grad_accum_steps: 4          # 実効 16 問 × 8 サンプル = 128 系列/step
+total_tokens: 4_096_000      # 8,192 tokens/step(名目)× 500 step
+peak_lr: 5.0e-6              # 1e-6 では 100 step で KL 0.0003・正答率が動かなかった(notes §7.2)。5 倍にする
+min_lr_ratio: 0.1
+warmup_steps: 10
+schedule: cosine
+weight_decay: 0.0
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+grpo_group_size: 8           # G。同じ問題から取るサンプル数
+grpo_max_new_tokens: 256     # テンプレートの思考は 100 トークン前後。暴走の上限
+grpo_temperature: 1.0        # 生成の多様性。低いとグループ内が同じ答えになりアドバンテージが消える
+grpo_top_p: 1.0              # 1.0 = 切らない(方策そのものからサンプルする。ratio の前提)
+grpo_clip_eps: 0.2           # PPO の clip。μ = 1(生成した方策で 1 回だけ更新)なので実質 ratio = 1
+grpo_kl_coef: 0.02           # 参照方策(RSFT)からの KL ペナルティ係数(plan_10: 0.01〜0.04)
+grpo_format_weight: 0.5      # 報酬 = 正誤 + 0.5 × 形式
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: false               # バッチの幅が毎回変わる。SFT と同じく再コンパイルで動くが、まず素で回す
+mlx_cache_limit_gb: 4
+log_every: 5
+eval_every: 50
+eval_batches: 5              # held-out 20 問 × 8 サンプルの平均報酬
+checkpoint_every: 100
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 2
+seed: 0
