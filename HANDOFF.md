@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-16 03:45 JST(**Phase 10 完了(負の結果)**。reasoning SFT 成功、GRPO は 4 本とも改善せず打ち切り(ユーザー判断)。**次は Phase 11**)。**
+**最終更新: 2026-09-16 04:40 JST(**Phase 11 進行中**。アブレーション architecture グループ(7 run、約 6.5 時間)をキューで実行中。Tokenizer データ準備も背景で実行中)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -34,9 +34,9 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-16 03:45 時点):走っているジョブなし、git はクリーン、テスト 174 件 pass、Ollama に 3 モデル。
+期待する状態(2026-09-16 04:40 時点):**`scripts/phase11_ablation.py --group architecture` のキューと、その子 `scripts/train.py` が走っている**(終わっていれば experiments/*_ablation_architecture_* が 7 つ、各 checkpoints/final あり)。git はクリーン、テスト 174 件 pass。
 違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
-そのうえで §3 の「次にやること」(Phase 11)を読む。長いジョブを起動したら Monitor ツールで監視を張る
+そのうえで §3 の「次にやること」(Phase 11 の残り)を読む。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
 
 | ジョブ | 確認コマンド | 状態ファイル |
@@ -61,6 +61,22 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
 ## 3. 次にやること:Phase 11(自分だけのレシピ)
+
+### 3.0 Phase 11 の進め方(設計は `notes/phase11_recipe.md` §1)
+
+| 手順 | 状態 | コマンド / 場所 |
+|---|---|---|
+| architecture グループ(7 run、各 55 分) | **実行中**(2026-09-16 04:35 開始) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
+| Tokenizer データ準備(Tokenizer 5 種 + サブセット .bin) | **実行中**(背景、CPU) | `scripts/phase11_tokenizer_data.py`、ログ `.tmp/ablation/tokenizer_data.log`。`data/processed/ablation_tok/<name>/` |
+| data / train グループ(2 + 4 run) | 未 | `--group data`、`--group train` |
+| tokenizer グループ(5 run、bits/byte で比較) | 未(データ準備後) | `--group tokenizer`。評価は `scripts/eval.py --run <run> --tokenizer data/tokenizer/abl_<name>.json --skip-tasks` の bits/byte |
+| scaling(4 run:tiny / abl / small / base、100M tok) | 未 | `--group scaling`。フィットと図は `scripts/phase11_scaling.py`(未作成) |
+| MoE(`myllm/model/mlx_impl/moe.py`) | 未実装 | 活性パラメータ一致 / 総パラメータ一致の 2 比較 |
+| 集計 | 随時 | `uv run python -m myllm.evaluation.ablation_report --out notes/figs/ablation.md` |
+| レシピ確定、base.yaml 更新、plan_06 変更履歴、README | 最後 | 完了条件は `plans/plan_11.md` |
+
+GPU は 1 つなので **run は必ず直列**(2 本同時は両方遅くなる)。キューは 1 グループずつ順に起動する。
+
 
 Phase 6〜10 は完了。Phase 10 は GRPO が改善せず負の結果で閉じた(`notes/phase10_reasoning.md` §7.2「学んだこと」)。
 **以降の入力モデルは v1.0-RSFT**(`experiments/20260915_rsft_v1_0/checkpoints/final`)。モデルの系譜:
