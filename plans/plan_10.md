@@ -19,16 +19,16 @@ post-training の最終段階。小型モデルで RL がどう振る舞うか(�
 
 ## 実装タスク
 
-- [ ] `myllm/posttrain/tasks/`:検証可能タスク生成器。`arithmetic`(1〜3 桁の加減乗、桁上がり)、`counting`(文字数・単語数・特定文字の出現回数)、`sorting`(数列・単語の並べ替え)、`logic`(三段論法・真偽表のテンプレート)。日英両方。各タスクに `verify(answer) -> bool`。
-- [ ] `myllm/posttrain/format.py`:`<|think|>...<|/think|>` に思考、その後に最終回答という形式。形式チェッカと最終回答の抽出。
-- [ ] `scripts/phase10_distill.py`:Qwen3.8-27B(thinking 有効)に各タスク 2K 問を解かせ、正答したものだけ思考過程と回答を保存(rejection sampling)。日英で計 8K 件目標。
-- [ ] `configs/train/rsft_v1_0.yaml`:reasoning SFT(v1.0-DPO 初期値、Phase 8 の SFT データ 20% を混ぜて忘却防止)。
-- [ ] `myllm/posttrain/rewards.py`:`correctness`(verify)、`format`(タグの整合)、`length_penalty`(任意)、`judge_reward`(Phase 7 の Judge。開放的な問題向け、補助)。合成関数。
-- [ ] `myllm/posttrain/grpo.py`:GRPO を自作。グループサイズ G=8、アドバンテージ = (r − mean) / std、clipped ratio、KL(参照 = reasoning SFT モデル)、生成と学習の分離、`mx.eval` の位置に注意。
-- [ ] `configs/train/grpo_v1_0.yaml`(lr 1e-6、G 8、batch 16 問、KL 係数 0.01〜0.04、最大生成長 512)。
-- [ ] `scripts/eval.py` に reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率を追加。
-- [ ] `tests/test_rewards.py`:各 verify とフォーマット判定。`tests/test_grpo.py`:アドバンテージ計算、全報酬同一時に勾配ゼロ。
-- [ ] `notes/phase10_reasoning.md`:GRPO の式と実装対応、報酬曲線、応答長の推移、正答率の変化、小型モデルで起きた現象(形式だけ学ぶ、長さの暴走、特定タスクへの過適合など)の考察。
+- [x] `myllm/posttrain/tasks/`:検証可能タスク生成器。`arithmetic`(1〜3 桁の加減乗、桁上がり)、`counting`(文字数・単語数・特定文字の出現回数)、`sorting`(数列・単語の並べ替え)、`logic`(三段論法・真偽表のテンプレート)。日英両方。各タスクに `verify(answer) -> bool`。
+- [x] `myllm/posttrain/format.py`:`<|think|>...<|/think|>` に思考、その後に最終回答という形式。形式チェッカと最終回答の抽出。
+- [~] ~~`scripts/phase10_distill.py`~~(2026-09-15 に取りやめ。思考過程はテンプレートで生成する。下の変更履歴)。当初案:`scripts/phase10_distill.py`:Qwen3.8-27B(thinking 有効)に各タスク 2K 問を解かせ、正答したものだけ思考過程と回答を保存(rejection sampling)。日英で計 8K 件目標。
+- [x] `configs/train/rsft_v1_0.yaml`(データは `scripts/phase10_rsft_data.py`):reasoning SFT(v1.0-DPO 初期値、Phase 8 の SFT データ 20% を混ぜて忘却防止)。
+- [x] `myllm/posttrain/rewards.py`:`correctness`(verify)、`format`(タグの整合)、`length_penalty`(任意)、`judge_reward`(Phase 7 の Judge。開放的な問題向け、補助)。合成関数。
+- [x] `myllm/posttrain/grpo.py`:GRPO を自作。グループサイズ G=8、アドバンテージ = (r − mean) / std、clipped ratio、KL(参照 = reasoning SFT モデル)、生成と学習の分離、`mx.eval` の位置に注意。
+- [x] `configs/train/grpo_v1_0.yaml`(lr 1e-6、G 8、batch 16 問、KL 係数 0.01〜0.04、最大生成長 512)。
+- [x] `scripts/eval.py --reasoning` に reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率を追加。
+- [x] `tests/test_rewards.py`:各 verify とフォーマット判定。`tests/test_grpo.py`:アドバンテージ計算、全報酬同一時に勾配ゼロ。
+- [~] `notes/phase10_reasoning.md`(理論・実装対応は記述済み。結果は学習後):GRPO の式と実装対応、報酬曲線、応答長の推移、正答率の変化、小型モデルで起きた現象(形式だけ学ぶ、長さの暴走、特定タスクへの過適合など)の考察。
 
 ## 実行と確認
 
@@ -55,7 +55,7 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 
 - [ ] v1.0-R の reasoning タスク正答率が reasoning SFT より改善し、`report.py` に記録されている。
 - [ ] 報酬曲線・応答長・形式遵守率のグラフが `experiments/` にある。
-- [ ] `tests/test_rewards.py`、`tests/test_grpo.py` が通る。
+- [x] `tests/test_rewards.py`、`tests/test_grpo.py` が通る。
 - [ ] 「小型モデルで何が起きたか」の考察が notes にある。
 
 ## 次の Phase への引き継ぎ
@@ -66,3 +66,4 @@ uv run pytest tests/test_rewards.py tests/test_grpo.py -v
 ## 変更履歴
 
 - 2026-09-04:初版。
+- 2026-09-15:Qwen 27B の思考蒸留(`phase10_distill.py`)を取りやめ、思考過程を問題生成器のテンプレートで作る(自作問題なので手順も書ける。蒸留は 200 時間の見積もり)。生成をバッチ化(`generate_batch`)して GRPO を 1 日以内に収める。理由と実測は HANDOFF §3 と `notes/phase10_reasoning.md` §1。
