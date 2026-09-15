@@ -11,13 +11,16 @@ Transformer ブロックの MLP を E 個の小さな SwiGLU(expert)に分け、
 「同じ計算量で大きなモデル」を作る仕掛け。
 
 実装の要点(MLX):
-  - expert の重みを (E, out, in) に積み、`mx.gather_mm(x, W^T, rhs_indices=inds)` で
-    トークンごとに選ばれた expert の行列だけを掛ける(mlx-lm の SwitchGLU と同じ作法)。
-    E 個すべてを計算してマスクする実装より k/E 倍の計算で済む。
+  - **学習は「全 expert を密に計算してルータ重みでマスク」**(`_forward_dense`)。計算は E/k 倍(8 experts、
+    top-2 なら 4 倍)に増えるが、backward は普通の行列積で速い。
+  - **推論は `mx.gather_mm`**(`_forward_gather`):expert の重みを (E, out, in) に積み、トークンごとに
+    選ばれた expert の行列だけを掛ける(mlx-lm の SwitchGLU と同じ作法)。計算は k 個分で済むが、
+    MLX 0.32 では gather_mm の VJP がトークンごとの重み勾配 (N, k, out, in) を実体化して極端に遅い
+    (batch 4 × 512 で 60 秒)ので学習には使わない。2 経路の一致は tests/test_moe.py で確認する。
   - 負荷分散損失(Switch §2.2):L_aux = E · Σ_e f_e · P_e。
     f_e = expert e に振られたトークンの割合、P_e = ルータ確率の平均。均等なら最小値 1。
     これがないと少数の expert に集中し、残りが学習されない(rich get richer)。
-    loss は `return_aux=True` で返し、学習ループが係数を掛けて cross-entropy に足す(`training/losses_mlx.moe_loss_fn`)。
+    loss は `return_aux=True` で返し、学習ループが係数を掛けて cross-entropy に足す(`training/losses_mlx.make_moe_loss_fn`)。
 """
 
 from __future__ import annotations
@@ -58,11 +61,9 @@ class MoEMLP(nn.Module):
         p = mx.mean(probs, axis=0)  # (E,)
         return self.n_experts * mx.sum(f * p)
 
-    def __call__(self, x: mx.array, return_aux: bool = False):
-        batch, seq_len, d_model = x.shape
-        flat = x.reshape(-1, d_model)
-        inds, scores, probs = self.route(flat)
-        # gather_mm:x (N, 1, 1, D) × W^T[inds] (N, k, D, d_ff) → (N, k, 1, d_ff)
+    def _forward_gather(self, flat: mx.array, inds: mx.array, scores: mx.array) -> mx.array:
+        """選ばれた expert だけを gather_mm で計算する(推論用)。(N, D) → (N, D)。"""
+        # x (N, 1, 1, D) × W^T[inds] (N, k, D, d_ff) → (N, k, 1, d_ff)
         xe = mx.expand_dims(flat, (-2, -3))
         gate = mx.gather_mm(xe, self.gate_w.swapaxes(-1, -2), rhs_indices=inds)
         up = mx.gather_mm(xe, self.up_w.swapaxes(-1, -2), rhs_indices=inds)
@@ -70,9 +71,30 @@ class MoEMLP(nn.Module):
         out = mx.gather_mm(hidden, self.down_w.swapaxes(-1, -2), rhs_indices=inds).squeeze(
             -2
         )  # (N, k, D)
-        y = mx.sum(out * scores[..., None].astype(out.dtype), axis=1).reshape(
-            batch, seq_len, d_model
+        return mx.sum(out * scores[..., None].astype(out.dtype), axis=1)
+
+    def _forward_dense(self, flat: mx.array, inds: mx.array, scores: mx.array) -> mx.array:
+        """全 expert を計算し、ルータ重み(選ばれなかった expert は 0)で和を取る(学習用)。"""
+        n_experts, d_ff, d_model = self.gate_w.shape
+        # (N, E):選ばれた expert の位置に再正規化した確率、他は 0
+        onehot = (inds[..., None] == mx.arange(n_experts)).astype(scores.dtype)  # (N, k, E)
+        weights = mx.sum(onehot * scores[..., None], axis=1).astype(flat.dtype)  # (N, E)
+        gate = (flat @ self.gate_w.reshape(-1, d_model).T).reshape(-1, n_experts, d_ff)
+        up = (flat @ self.up_w.reshape(-1, d_model).T).reshape(-1, n_experts, d_ff)
+        hidden = nn.silu(gate) * up  # (N, E, d_ff)
+        out = mx.einsum("nef,edf->ned", hidden, self.down_w)  # (N, E, D)
+        return mx.sum(out * weights[..., None], axis=1)
+
+    def __call__(self, x: mx.array, return_aux: bool = False, gather: bool = False):
+        batch, seq_len, d_model = x.shape
+        flat = x.reshape(-1, d_model)
+        inds, scores, probs = self.route(flat)
+        y = (
+            self._forward_gather(flat, inds, scores)
+            if gather
+            else self._forward_dense(flat, inds, scores)
         )
+        y = y.reshape(batch, seq_len, d_model)
         if return_aux:
             return y, self.load_balance_loss(inds, probs)
         return y

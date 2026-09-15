@@ -82,6 +82,9 @@ def test_moe_matches_dense_computation_of_selected_experts() -> None:
             h = nn.silu(flat[t] @ moe.gate_w[e].T) * (flat[t] @ moe.up_w[e].T)
             ref[t] += float(scores[t, j].item()) * np.array(h @ moe.down_w[e].T)
     assert np.allclose(np.array(y.reshape(5, 8)), ref, atol=1e-5)
+    # 推論用の gather_mm 経路も同じ値
+    y_gather = moe(x, gather=True)
+    assert np.allclose(np.array(y_gather), np.array(y), atol=1e-5)
 
 
 def test_gradients_reach_all_experts_and_loss_decreases() -> None:
