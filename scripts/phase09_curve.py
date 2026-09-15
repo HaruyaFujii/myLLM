@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +29,23 @@ configure_caches()
 
 VAL_FRACTION = 0.15
 MIN_VAL_PAIRS = 50  # これ未満だと精度の分解能が粗すぎて判定できない(パイロットの教訓)
+
+
+def load_or_make_val_ids(rows: list[dict], path: Path, seed: int) -> set[str]:
+    """val に使うプロンプト id を固定する。
+
+    データは追記され続けるので、そのつど選び直すと **測定のたびに val が変わり、回をまたいで曲線を
+    比較できない**。一度選んだ id をファイルに保存して使い回す。
+    """
+    if path.exists():
+        return {ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()}
+    ids = sorted({r["id"] for r in rows})
+    random.Random(seed).shuffle(ids)
+    val_ids = set(ids[: max(1, int(len(ids) * VAL_FRACTION))])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(sorted(val_ids)) + "\n", encoding="utf-8")
+    print(f"  val のプロンプト id を {len(val_ids)} 件選んで {path} に固定した")
+    return val_ids
 
 
 def split_by_prompt(rows: list[dict], seed: int = 0) -> tuple[list[dict], list[dict]]:
@@ -130,6 +148,10 @@ def run_one(pool: list[dict], val: list[dict], size: int, args, workdir: Path) -
     if proc.returncode != 0:
         print(f"  size {size}: 学習が失敗\n{proc.stdout[-800:]}\n{proc.stderr[-400:]}")
         return None
+    if not args.keep_checkpoints:
+        # 測定用の run は checkpoint を残さない(1 点あたり 1.3GB あり、すぐ 10GB を超える)
+        for ckpt in (PROJECT_ROOT / "experiments").glob(f"*_dpo_curve_{size}/checkpoints"):
+            shutil.rmtree(ckpt, ignore_errors=True)
     final = [ln for ln in proc.stdout.splitlines() if ln.startswith("final eval:")]
     if not final:
         print(f"  size {size}: final eval が出ていない")
@@ -174,7 +196,18 @@ def main() -> None:
     parser.add_argument("--label-smoothing", type=float, default=0.1)
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--keep-checkpoints",
+        action="store_true",
+        help="測定用 run の checkpoint を残す(既定は削除。1 点 1.3GB で溜まるため)",
+    )
     parser.add_argument("--out", type=Path, default=PROJECT_ROOT / "experiments/dpo_curve.jsonl")
+    parser.add_argument(
+        "--val-ids",
+        type=Path,
+        default=PROJECT_ROOT / "data/processed/preference/val_prompt_ids.txt",
+        help="val に使うプロンプト id。無ければ作る。回をまたいで曲線を比較するために固定する",
+    )
     args = parser.parse_args()
 
     rows = [
@@ -182,7 +215,9 @@ def main() -> None:
         for line in args.pairs.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    pool, val = split_by_prompt(rows, args.seed)
+    val_ids = load_or_make_val_ids(rows, args.val_ids, args.seed)
+    pool = [r for r in rows if r["id"] not in val_ids]
+    val = [r for r in rows if r["id"] in val_ids]
     print(f"選好データ {len(rows)} ペア({len({r['id'] for r in rows})} プロンプト)")
     print(
         f"  val は全サイズ共通で {len(val)} ペア({len({r['id'] for r in val})} プロンプト)、"

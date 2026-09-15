@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-08 00:20 JST(**Phase 6・7・8 完了**。v1.0-Chat が base に Judge 勝率 71%。**次は Phase 9、着手前にユーザー確認**)。Phase 完了・長時間ジョブの開始/終了のたびに更新する。**
+**最終更新: 2026-09-15 20:40 JST(**Phase 9 完了**。v1.0-DPO が v1.0-Chat に Judge 勝率 73%、繰り返し度 0.144 → 0.040。次は Phase 10)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -47,33 +47,31 @@
 ```
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
-## 3. 次にやること:Phase 9(選好学習)。**着手前にユーザー確認が要る**
+## 3. 次にやること:Phase 10(Reasoning、GRPO)
 
-実装・テストは済んでいる(`notes/phase09_preference.md`)。**ラベル付けに 1.5〜3 日かかる**ので、CLAUDE.md §13 (b) により開始前に確認する。手順:
+Phase 6〜9 は完了。モデルの系譜:
 
-```
-# 1. サンプリング(v1.0-Chat から各プロンプトに 4 応答。5,000 プロンプト、数時間)
-uv run python scripts/phase09_sample.py --run experiments/20260907_sft_v1_0 \
-  --prompts data/processed/preference/prompts.jsonl \
-  --out data/processed/preference/samples.jsonl --n 4
+| モデル | 場所 | 要点 |
+|---|---|---|
+| v1.0(base) | `experiments/20260905_v1_0/checkpoints/final` | 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632 |
+| v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71%。停止トークンを獲得。**繰り返しが弱点だった** |
+| **v1.0-DPO** | `experiments/20260915_dpo_v1_0/checkpoints/final` | **Chat に 73%。繰り返し度 0.144 → 0.040。Phase 10 の初期値** |
 
-# 2. AI ラベル(27B、Constitution 適用。--no-swap で呼び出し半減 = 1.5 日)
-uv run python scripts/phase09_label.py --samples data/processed/preference/samples.jsonl \
-  --out data/processed/preference/train.jsonl --judge ollama --no-swap
+`plans/plan_10.md` のとおり進める。検証可能タスク(算術・コード)、CoT 蒸留、GRPO の自作。
+**Phase 9 の資産で流用できるもの:** `myllm/posttrain/{sample,label,dpo}.py`(サンプリング・AI ラベル・損失)、
+`scripts/phase09_curve.py`(データ量と効果の関係を測る。打ち切り点を先に決めずに済む)、
+`myllm/evaluation/agreement.py`、Constitution。
 
-# 3. val を切り分けてから DPO(configs/train/dpo_v1_0.yaml の init_from を
-#    experiments/20260907_sft_v1_0/checkpoints/final に書き換える)
-uv run python scripts/train.py --config configs/train/dpo_v1_0.yaml
+**Phase 10 に入る前に確認すること(CLAUDE.md §13):** GRPO は生成を大量に回すので時間がかかる。
+Phase 9 の実測では 27B Judge が 1 回 16 秒、5,000 プロンプトの生成が 4 時間。着手前に規模を見積もって確認する。
 
-# 4. 評価(Chat 用の設定・プロンプトを使う)
-uv run python scripts/eval.py --run experiments/<日付>_dpo_v1_0 --config configs/eval/chat.yaml \
-  --compare-run experiments/20260907_sft_v1_0 --judge ollama --chat --skip-perplexity
-uv run python scripts/phase07_judge_analysis.py --run experiments/<日付>_dpo_v1_0
-```
+## 3b. 学んだ運用上の注意(Phase 9 で踏んだもの)
 
-**Phase 9 で見る最重要の指標は「繰り返しの減少」**(`notes/phase08_sft.md` §5)。v1.0-Chat は greedy でも同じ文を繰り返す。Constitution の `no_repetition` / `concise` がこれを狙っている。応答長の分布と Judge 勝率の両方で測る。
-
-**注意:** `configs/train/dpo_v1_0.yaml` の `init_from` は暫定値のままなので、実行前に `experiments/20260907_sft_v1_0/checkpoints/final` に書き換える。
+- **測りたいものはスクリプトに記録させる。** キャッシュから後付けで復元して一度誤った数字(位置依存率 33%)を報告した。実測は 20.8%。
+- **学習曲線は val を固定してから描く。** サイズごとに切り直すと各点が別問題になる。`--val-ids` で固定する。
+- **長時間ジョブは 1 件の失敗で落ちない作りにする。** Judge の出力が途中で切れて 1 万回の判定が 49 件目で止まった。
+- **打ち切り点を先に決めない。** 学習曲線を見ながら進めて 19 時間を節約した。
+- **27B(17.5GB)常駐中はユーザーの Mac が「アプリケーションメモリ不足」を出す。** 長いラベル付けは不在時に回す。
 
 ## 4a. 並行プロジェクト:プロンプト最適化プロダクト(`plans/plan_13.md`)
 

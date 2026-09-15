@@ -52,10 +52,10 @@ uv run pytest tests/test_dpo.py -v
 
 ## 完了条件
 
-- [ ] `configs/constitution.yaml` が書かれ、ラベル付けに使われている。
-- [ ] 選好データ 10K 件以上が `data/processed/preference/` にある(生成元・Judge・理由付き)。
-- [ ] v1.0-DPO の勝率が v1.0-Chat より改善し、`report.py` に記録されている。
-- [ ] `tests/test_dpo.py` が通る。
+- [x] `configs/constitution.yaml` が書かれ、ラベル付けに使われている(10 原則すべて適用。判定理由の 54% に繰り返し、77% に正確さが現れた)。
+- [~] 選好データは **2,880 ペア**(目標 10K に未達)。**意図的に打ち切った**:val 430 ペアを固定して測った学習曲線が 1,200 ペアで頭打ちになり(val loss 0.587 で以降変化なし、精度 75.0 → 75.9% で停滞)、残り 19 時間のラベル付けに効果が見込めなかった。生成元・Judge・理由は記録済み。
+- [x] v1.0-DPO の勝率が v1.0-Chat より改善(**73.0%**、23 勝 0 敗 27 分)。`experiments/20260915_dpo_v1_0/eval/20260915_202613/report.md`。
+- [x] `tests/test_dpo.py` が通る。
 
 ## 次の Phase への引き継ぎ
 
@@ -66,3 +66,4 @@ uv run pytest tests/test_dpo.py -v
 
 - 2026-09-04:初版。
 - 2026-09-05:v1.0 学習中に準備を先行実装(ユーザー承認)。Constitution(10 原則)、`PrincipledJudge`(原則を差し込んだ Judge)、サンプリング、ラベル付け(swap あり/なし、再開可)、`sequence_log_prob`、`dpo_loss`(補助指標つき)、`PreferenceDataset`(参照 log 確率のキャッシュ)、`Trainer(loss_fn=)` の一般化、`data_format: preference`。v0.1 + 0.8B Judge で sample → label → DPO → resume の一気通貫を確認。理論は `notes/phase09_preference.md`。実行(サンプル 5K・ラベル 10K・DPO)は v1.0-Chat 完成後。ラベル付けは 27B が 1 回 13 秒なので `--no-swap` を既定候補にする(notes §6)。
+- 2026-09-15:**Phase 9 完了。** v1.0-DPO が v1.0-Chat に **73.0%**(期待 55〜70% を上回る)。**繰り返し度 0.1442 → 0.0401**(Phase 8 の最大の弱点が解消)。選好データは 2,880 ペアで打ち切り(学習曲線が 1,200 で頭打ち、19 時間を節約)。ラベル付けは `--no-swap` + ラベル平滑化 0.1。詳細は `notes/phase09_preference.md`。
