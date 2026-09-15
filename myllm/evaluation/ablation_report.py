@@ -73,6 +73,58 @@ def load_run(path: Path) -> RunResult | None:
     )
 
 
+def bits_per_byte(run: RunResult, max_tokens: int = 1_000_000) -> dict[str, float]:
+    """run の final checkpoint を自分の Tokenizer で val に当て、ソースごとの bits/byte を返す。
+
+    語彙サイズが違う run 同士は loss/token では比べられない(Tokenizer グループ)。bits/byte は
+    「同じバイト列をどれだけ短く符号化できるか」なので Tokenizer をまたいで比較できる。
+    """
+    import mlx.core as mx
+
+    from myllm.evaluation.perplexity import evaluate_bin
+    from myllm.model.mlx_impl.model import MyLLM
+    from myllm.tokenizer.bpe import BPETokenizer
+
+    cfg = yaml.safe_load((run.path / "config.yaml").read_text(encoding="utf-8"))
+    mcfg = ModelConfig(**cfg["model"])
+    mcfg.fast_attention = True
+    model = MyLLM(mcfg)
+    weights = mx.load(str(run.path / "checkpoints" / "final" / "model.safetensors"))
+    model.load_weights(list(weights.items()), strict=True)
+    mx.eval(model.parameters())
+    tok = BPETokenizer.load(
+        PROJECT_ROOT / cfg["train"].get("tokenizer_path", "data/tokenizer/myllm-32k.json")
+    )
+    out = {}
+    for src in cfg["train"]["val_sources"]:
+        r = evaluate_bin(
+            model,
+            PROJECT_ROOT / src["path"],
+            seq_len=int(cfg["train"]["seq_len"]),
+            name=src["name"],
+            max_tokens=max_tokens,
+            tokenizer=tok,
+        )
+        out[src["name"]] = float(r.bits_per_byte) if r.bits_per_byte is not None else float("nan")
+    return out
+
+
+def bits_per_byte_table(runs: list[RunResult]) -> str:
+    lines = ["| variant | vocab | bits/byte en | bits/byte ja | mean |", "|---|---|---|---|---|"]
+    for r in sorted(runs, key=lambda x: x.variant):
+        if not r.done:
+            continue
+        bpb = bits_per_byte(r)
+        vals = list(bpb.values())
+        cfg = yaml.safe_load((r.path / "config.yaml").read_text(encoding="utf-8"))
+        lines.append(
+            f"| {r.variant} | {cfg['model']['vocab_size']:,} | "
+            + " | ".join(f"{v:.4f}" for v in vals)
+            + f" | {sum(vals) / len(vals):.4f} |"
+        )
+    return "\n".join(lines)
+
+
 def collect(exp_root: Path, group: str | None = None) -> list[RunResult]:
     out = []
     for p in sorted(exp_root.glob("*_ablation_*")):
@@ -146,12 +198,24 @@ def main() -> None:
     parser.add_argument("--experiments", type=Path, default=PROJECT_ROOT / "experiments")
     parser.add_argument("--group", default=None)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--bits-per-byte",
+        action="store_true",
+        help="tokenizer グループの bits/byte を計算して付ける(1 run 約 1 分)",
+    )
     args = parser.parse_args()
     runs = collect(args.experiments, args.group)
     if not runs:
         print("run がない")
         return
     text = build_report(runs)
+    tok_runs = [r for r in runs if r.group == "tokenizer"]
+    if args.bits_per_byte and tok_runs:
+        text += (
+            "\n## tokenizer: bits/byte(Tokenizer をまたいで比較できる指標)\n\n"
+            + bits_per_byte_table(tok_runs)
+            + "\n"
+        )
     print(text)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
