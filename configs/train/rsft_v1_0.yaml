@@ -1,0 +1,35 @@
+# Phase 10: v1.0-DPO → v1.0-RSFT(reasoning SFT)。データは scripts/phase10_rsft_data.py で作る
+run_name: rsft_v1_0
+model_config: configs/model/base.yaml
+init_from: experiments/20260915_dpo_v1_0/checkpoints/final   # v1.0-DPO。Phase 10 の出発点
+data_format: chat
+train_sources:
+  - {name: reasoning, path: data/processed/reasoning/rsft_train.jsonl, weight: 1.0}   # 11,600 問(思考はテンプレート)
+  - {name: replay, path: data/processed/reasoning/rsft_replay.jsonl, weight: 1.0}     # Phase 8 の会話 20%(忘却防止)
+val_sources:
+  - {name: reasoning, path: data/processed/reasoning/rsft_val.jsonl}
+  - {name: en_smoltalk, path: data/raw/sft/en_smoltalk.jsonl}   # 一般会話の val loss が上がらないか(忘却の監視)
+seq_len: 1024
+batch_size: 8
+grad_accum_steps: 4          # 実効 32 会話/step
+total_tokens: 29_700_000     # 32,768 tokens/step × 906 step ≈ 14,500 会話 × 2 エポック
+peak_lr: 3.0e-5              # Phase 8 の SFT と同じ
+min_lr_ratio: 0.1
+warmup_steps: 50
+schedule: cosine
+weight_decay: 0.0
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: true
+mlx_cache_limit_gb: 4
+log_every: 20
+eval_every: 150
+eval_batches: 20
+checkpoint_every: 300
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 2
+seed: 0

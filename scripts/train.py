@@ -17,6 +17,8 @@ from myllm.utils.paths import PROJECT_ROOT, configure_caches  # noqa: E402
 
 configure_caches()
 
+from mlx.utils import tree_flatten  # noqa: E402
+
 from myllm.data.dataset import EpochTokenDataset, Source, TokenDataset  # noqa: E402
 from myllm.model.config import ModelConfig  # noqa: E402
 from myllm.model.mlx_impl.model import MyLLM  # noqa: E402
@@ -38,7 +40,7 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
     set_seed(cfg.seed)
     model = MyLLM(model_cfg)
     loss_fn = None
-    if cfg.data_format in ("chat", "preference"):
+    if cfg.data_format in ("chat", "preference", "grpo"):
         tok = BPETokenizer.load(PROJECT_ROOT / "data" / "tokenizer" / "myllm-32k.json")
     if cfg.data_format == "chat":
         # SFT:会話 JSONL → テンプレート化 + loss マスク。Trainer 本体は事前学習と同じ
@@ -63,6 +65,37 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
             for s in cfg.val_sources
         }
         loss_fn = make_dpo_loss_fn(cfg.dpo_beta, cfg.dpo_label_smoothing)
+    elif cfg.data_format == "grpo":
+        # GRPO:問題集からその場で生成 → 報酬 → アドバンテージ。方策と参照方策は init_from の後で attach する
+        from myllm.posttrain.grpo import GRPODataset, make_grpo_loss_fn
+        from myllm.posttrain.sft_dataset import iter_jsonl
+        from myllm.posttrain.tasks.base import ReasoningTask
+
+        def grpo_dataset(paths: list[Path], seed: int, sample_log: Path | None) -> GRPODataset:
+            tasks = [ReasoningTask.from_dict(r) for r in iter_jsonl(paths)]
+            return GRPODataset(
+                tasks,
+                tok,
+                cfg.seq_len,
+                group_size=cfg.grpo_group_size,
+                max_new_tokens=cfg.grpo_max_new_tokens,
+                temperature=cfg.grpo_temperature,
+                top_p=cfg.grpo_top_p,
+                format_weight=cfg.grpo_format_weight,
+                seed=seed,
+                sample_log=sample_log,
+            )
+
+        train_data = grpo_dataset(
+            [PROJECT_ROOT / s.path for s in cfg.train_sources],
+            cfg.seed,
+            exp.path / "rollouts.jsonl",
+        )
+        val_data = {
+            s.name: grpo_dataset([PROJECT_ROOT / s.path], cfg.seed + 1, None)
+            for s in cfg.val_sources
+        }
+        loss_fn = make_grpo_loss_fn(cfg.grpo_clip_eps, cfg.grpo_kl_coef)
     else:
         sources = [Source(s.name, PROJECT_ROOT / s.path, s.weight) for s in cfg.train_sources]
         dataset_cls = EpochTokenDataset if cfg.sampling == "epoch" else TokenDataset
@@ -81,6 +114,18 @@ def build(cfg: TrainConfig, exp: ExperimentDir) -> Trainer:
         model.load_weights(list(weights.items()), strict=True)
         mx.eval(model.parameters())
         print(f"init from {cfg.init_from}")
+    if cfg.data_format == "grpo":
+        # 参照方策 π_ref は学習開始時の重みの**別インスタンス**(凍結)。DPO と違い log π_ref は
+        # 生成した系列ごとに変わるので事前計算できず、モデルをもう 1 つ持って毎回 forward する
+        import mlx.core as mx
+
+        ref_model = MyLLM(model_cfg)
+        ref_model.load_weights(list(tree_flatten(model.parameters())), strict=True)
+        ref_model.set_dtype(DTYPES[cfg.dtype])
+        ref_model.freeze()
+        mx.eval(ref_model.parameters())
+        for ds in (train_data, *val_data.values()):
+            ds.attach(model, ref_model)
     if cfg.data_format == "preference":
         # 参照方策 π_ref = 学習開始時の方策。更新前の重み(= init_from)で log π_ref を計算して
         # 実験ディレクトリにキャッシュする(学習中は不変。--resume でも再計算しない)

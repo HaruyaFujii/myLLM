@@ -128,18 +128,22 @@ class BPETokenizer:
             ids.extend(self._encode_chunk_cached(chunk.encode("utf-8")))
         return ids
 
-    def encode(self, text: str, allowed_special: str = "all") -> list[int]:
+    def encode(self, text: str, allowed_special: str | set[str] = "all") -> list[int]:
         """符号化。allowed_special="all" なら特殊トークン文字列をその ID に置き換える。
 
         ユーザー入力に "<|endoftext|>" と書かれていても特殊トークンにしたくない場合は "none" を使う。
+        集合を渡すと **その特殊トークンだけ** を ID にし、他の特殊トークン文字列は普通の文字として
+        符号化する(Phase 10:assistant の発話内の <|think|> は特殊トークンにしたいが、
+        <|im_end|> や <|endoftext|> が本文に紛れ込んでも構造を壊させない)。
         """
         if allowed_special == "none" or self._special_regex is None:
             return self.encode_ordinary(text)
+        allowed = self.special_tokens.keys() if allowed_special == "all" else allowed_special
         ids: list[int] = []
         for part in self._special_regex.split(text):
             if not part:
                 continue
-            if part in self.special_tokens:
+            if part in allowed:
                 ids.append(self.special_tokens[part])
             else:
                 ids.extend(self.encode_ordinary(part))

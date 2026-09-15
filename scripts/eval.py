@@ -91,6 +91,15 @@ def main() -> None:
         default=None,
         help="多肢選択の尤度採点。sum = log 確率の和(既定)、mean = トークン数で割る(長さ正規化)",
     )
+    parser.add_argument(
+        "--reasoning",
+        type=Path,
+        default=None,
+        help="検証可能タスク(Phase 10)の JSONL。--chat と併用。held-out の正答率・形式遵守率・応答長を出す",
+    )
+    parser.add_argument(
+        "--reasoning-limit", type=int, default=None, help="reasoning の問題数の上限"
+    )
     parser.add_argument("--skip-tasks", action="store_true")
     parser.add_argument("--skip-perplexity", action="store_true")
     args = parser.parse_args()
@@ -272,6 +281,44 @@ def main() -> None:
                 "bradley_terry": bt,
                 "pairs": [p.to_dict() for p in pairs],
             }
+
+    # ---- 4. 検証可能タスク(Phase 10、任意) ----
+    if args.reasoning is not None:
+        from myllm.posttrain.reasoning_eval import evaluate_reasoning
+        from myllm.posttrain.sft_dataset import iter_jsonl
+        from myllm.posttrain.tasks.base import ReasoningTask
+
+        rtasks = [ReasoningTask.from_dict(r) for r in iter_jsonl([PROJECT_ROOT / args.reasoning])]
+        if args.reasoning_limit:
+            rtasks = rtasks[: args.reasoning_limit]
+        t0 = time.perf_counter()
+        print(f"\n[reasoning] {len(rtasks)} 問(greedy)")
+        rres = evaluate_reasoning(model, tok, rtasks, progress_every=200)
+        summary = rres["summary"]
+        for cat, s_ in sorted(summary.items()):
+            print(
+                f"  {cat:<12} acc {s_['accuracy']:6.1%}  format {s_['format_rate']:6.1%}  "
+                f"tokens {s_['mean_tokens']:6.1f}  (n={s_['n']})"
+            )
+        sections.append(
+            (
+                f"検証可能タスク(held-out、greedy、{time.perf_counter() - t0:.0f}s)",
+                md_table(
+                    ["category", "n", "accuracy", "format", "mean tokens"],
+                    [
+                        [
+                            c,
+                            v["n"],
+                            f"{v['accuracy']:.1%}",
+                            f"{v['format_rate']:.1%}",
+                            v["mean_tokens"],
+                        ]
+                        for c, v in sorted(summary.items())
+                    ],
+                ),
+            )
+        )
+        data["reasoning"] = rres
 
     out_dir = exp.path / "eval" / datetime.now().strftime("%Y%m%d_%H%M%S")
     md_path, _ = save_report(out_dir, build_report(exp.path.name, sections), data)

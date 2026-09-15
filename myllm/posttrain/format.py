@@ -59,3 +59,15 @@ def format_reward(text: str) -> float:
     if parsed.well_formed:
         return 1.0
     return 0.5 if parsed.answer else 0.0
+
+
+def task_to_messages(prompt: str, thought: str, answer: str) -> list[dict[str, str]]:
+    """検証可能タスク 1 問を SFT 用の会話(user → assistant)にする。
+
+    system プロンプトは付けない。Phase 8 の SFT データ(user/assistant のみが大半)と形をそろえ、
+    「問題文が来たら思考タグから始める」ことだけを学ばせる。
+    """
+    return [
+        {"role": "user", "content": prompt},
+        {"role": "assistant", "content": render(thought, answer)},
+    ]

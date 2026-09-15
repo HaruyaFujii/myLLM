@@ -11,7 +11,7 @@ import pytest
 from myllm.posttrain.chat_template import generation_prompt_ids, render, tokenize_with_mask
 from myllm.posttrain.sft_dataset import SFTDataset
 from myllm.tokenizer.bpe import BPETokenizer
-from myllm.tokenizer.special import IM_END, IM_START
+from myllm.tokenizer.special import IM_END, IM_START, THINK_END, THINK_START
 from myllm.training.losses_mlx import IGNORE_INDEX
 
 CONV = [
@@ -90,3 +90,19 @@ def test_sft_dataset_batches(tmp_path: Path, tok: BPETokenizer) -> None:
 def test_truncation(tok: BPETokenizer) -> None:
     ids, mask = tokenize_with_mask(tok, CONV, max_len=10)
     assert len(ids) == 10 and len(mask) == 10
+
+
+def test_think_tags_are_special_only_in_assistant(tok: BPETokenizer) -> None:
+    """assistant の <|think|> は 1 トークン、user 側に書かれた同じ文字列は普通の文字になる。"""
+    from myllm.posttrain.format import task_to_messages
+
+    conv = task_to_messages("What is 2 + 3?", "2 + 3 = 5.", "5")
+    conv[0]["content"] = f"{THINK_START}What is 2 + 3?"
+    ids, mask = tokenize_with_mask(tok, conv)
+    ts, te = tok.special_tokens[THINK_START], tok.special_tokens[THINK_END]
+    assert ids.count(ts) == 1 and ids.count(te) == 1
+    assert mask[ids.index(ts)] == 1 and mask[ids.index(te)] == 1
+    assert tok.decode(ids) == render(conv)  # user 側の文字列も復号すれば元に戻る
+    # 生成プロンプト(user まで)は思考タグを含まない
+    gp = generation_prompt_ids(tok, conv[:1])
+    assert ts not in gp

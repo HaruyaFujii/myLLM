@@ -56,6 +56,14 @@ class TrainConfig:
     dpo_beta: float = 0.1  # DPO の β(Phase 9)。参照方策からどれだけ離れてよいかの温度
     dpo_label_smoothing: float = 0.0  # 保守的 DPO:選好ラベルが逆である確率(0 なら素の DPO)
     fast_kernels: bool = False  # mx.fast.rms_norm / rope(MLX)
+    # GRPO(Phase 10、data_format == "grpo")。myllm/posttrain/grpo.py
+    grpo_group_size: int = 8  # G:同じ問題から取るサンプル数
+    grpo_max_new_tokens: int = 256  # 1 応答の生成上限
+    grpo_temperature: float = 1.0  # 生成の temperature(方策そのものから引くなら 1.0)
+    grpo_top_p: float = 1.0  # 1.0 で無効
+    grpo_clip_eps: float = 0.2  # 方策比の clip 幅 ε
+    grpo_kl_coef: float = 0.02  # 参照方策からの KL ペナルティ係数 β
+    grpo_format_weight: float = 0.5  # 報酬 = 正誤 + この重み × 形式
     compile: bool = False  # forward + backward を mx.compile で融合(約 +10%)
     mlx_cache_limit_gb: float = (
         0.0  # MLX のバッファキャッシュ上限。0 なら既定。学習中に他のアプリへメモリを残す
@@ -99,6 +107,11 @@ class TrainConfig:
             "mlx_cache_limit_gb",
             "dpo_beta",
             "dpo_label_smoothing",
+            "grpo_temperature",
+            "grpo_top_p",
+            "grpo_clip_eps",
+            "grpo_kl_coef",
+            "grpo_format_weight",
         ):
             if key in d:
                 d[key] = float(d[key])
@@ -114,6 +127,8 @@ class TrainConfig:
             "checkpoint_every",
             "keep_last_checkpoints",
             "seed",
+            "grpo_group_size",
+            "grpo_max_new_tokens",
         ):
             if key in d:
                 d[key] = int(d[key])

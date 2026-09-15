@@ -17,9 +17,12 @@ from __future__ import annotations
 from typing import TypedDict
 
 from myllm.tokenizer.bpe import BPETokenizer
-from myllm.tokenizer.special import ENDOFTEXT, IM_END, IM_START
+from myllm.tokenizer.special import ENDOFTEXT, IM_END, IM_START, THINK_END, THINK_START
 
 ROLES = ("system", "user", "assistant")
+# assistant の発話内で特殊トークンとして扱うもの(Phase 10 の思考タグ)。
+# user 側は "none":入力に <|im_end|> と書かれても会話構造を壊させない
+ASSISTANT_SPECIAL = {THINK_START, THINK_END}
 
 
 class Message(TypedDict):
@@ -44,6 +47,9 @@ def tokenize_with_mask(
 ) -> tuple[list[int], list[int]]:
     """(token ids, loss mask) を返す。mask は assistant の content と直後の <|im_end|> で 1、他は 0。
 
+    assistant の content 内の <|think|> / <|/think|> は特殊トークンにする(Phase 10 の reasoning SFT)。
+    user の content は特殊トークンを解釈しない。
+
     max_len を超えたら末尾を切る(assistant の途中で切れることもある。Phase 8 では 6,000 文字以下の
     会話だけ使うので、seq 1024 ではほとんど切れない)。
     """
@@ -62,7 +68,8 @@ def tokenize_with_mask(
         is_assistant = msg["role"] == "assistant"
         add([im_start], 0)
         add(tok.encode(msg["role"] + "\n", allowed_special="none"), 0)
-        add(tok.encode(msg["content"], allowed_special="none"), 1 if is_assistant else 0)
+        allowed = ASSISTANT_SPECIAL if is_assistant else "none"
+        add(tok.encode(msg["content"], allowed_special=allowed), 1 if is_assistant else 0)
         add([im_end], 1 if is_assistant else 0)
         add(newline, 0)
     if append_eot:

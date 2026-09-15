@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pytest
 
@@ -84,3 +86,20 @@ def test_think_tag_roundtrip_and_format_reward() -> None:
 
     # タグの前に文字がある → 形式違反(思考から始めるべき)
     assert not parse(f"hello{THINK_START}t{THINK_END}a").well_formed
+
+
+def test_subtraction_thought_shows_borrow_and_is_consistent() -> None:
+    """引き算の手順:繰り下がりの有無で分岐し、途中の式がすべて正しい。"""
+    from myllm.posttrain.tasks.arithmetic import _thought_sub
+
+    assert _thought_sub(43, 28, "en") == (
+        "Ones: 3 < 8, so borrow 10: 13 - 8 = 5. Rest: 30 - 20 = 10. Total: 10 + 5 = 15."
+    )
+    assert (
+        _thought_sub(34, 12, "ja") == "一の位: 4 - 2 = 2。 残り: 30 - 10 = 20。 合計: 20 + 2 = 22。"
+    )
+    # 途中式「x op y = z」がすべて成り立つ
+    for a in range(1, 100):
+        for b in range(1, a + 1):
+            for x, op, y, z in re.findall(r"(\d+) ([-+]) (\d+) = (\d+)", _thought_sub(a, b, "en")):
+                assert eval(f"{x}{op}{y}") == int(z), (a, b)

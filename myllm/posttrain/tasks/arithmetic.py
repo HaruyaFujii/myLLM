@@ -36,17 +36,34 @@ def _thought_add(a: int, b: int, lang: Lang) -> str:
 
 
 def _thought_sub(a: int, b: int, lang: Lang) -> str:
-    borrow = (a % 10) < (b % 10)
-    if lang == "en":
-        lines = [f"Ones: {a % 10} - {b % 10}."]
-        if borrow:
-            lines.append("That needs a borrow from the tens.")
-        lines.append(f"So {a} - {b} = {a - b}.")
+    """繰り下がりを見せる減算の手順。一の位で足りなければ十の位から 10 借りる。"""
+    ones_a, ones_b = a % 10, b % 10
+    tens_a, tens_b = (a // 10) * 10, (b // 10) * 10
+    borrow = ones_a < ones_b
+    if borrow:
+        ones = 10 + ones_a - ones_b
+        tens = tens_a - 10 - tens_b
     else:
-        lines = [f"一の位: {a % 10} - {b % 10}。"]
+        ones = ones_a - ones_b
+        tens = tens_a - tens_b
+    if lang == "en":
         if borrow:
-            lines.append("十の位から 1 借りる。")
-        lines.append(f"よって {a} - {b} = {a - b}。")
+            lines = [
+                f"Ones: {ones_a} < {ones_b}, so borrow 10: {10 + ones_a} - {ones_b} = {ones}.",
+                f"Rest: {tens_a - 10} - {tens_b} = {tens}.",
+            ]
+        else:
+            lines = [f"Ones: {ones_a} - {ones_b} = {ones}.", f"Rest: {tens_a} - {tens_b} = {tens}."]
+        lines.append(f"Total: {tens} + {ones} = {a - b}.")
+        return " ".join(lines)
+    if borrow:
+        lines = [
+            f"一の位: {ones_a} < {ones_b} なので 10 借りる: {10 + ones_a} - {ones_b} = {ones}。",
+            f"残り: {tens_a - 10} - {tens_b} = {tens}。",
+        ]
+    else:
+        lines = [f"一の位: {ones_a} - {ones_b} = {ones}。", f"残り: {tens_a} - {tens_b} = {tens}。"]
+    lines.append(f"合計: {tens} + {ones} = {a - b}。")
     return " ".join(lines)
 
 
