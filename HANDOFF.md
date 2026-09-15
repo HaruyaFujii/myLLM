@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-15 21:30 JST(**Phase 9 完了。Phase 10 に着手**。バッチ生成を実装して GRPO の見積もりが 87 時間 → 9.5 時間になった)。**
+**最終更新: 2026-09-15 22:30 JST(**Phase 9 完了。Phase 10 進行中**。バッチ生成とタスク生成器まで完了、次は reasoning SFT)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -28,11 +28,16 @@
 
 ## 2. 現在動いているもの(再開時に必ず確認)
 
-**新セッションで最初にやること**:
-1. `pgrep -fl "scripts/(train|eval|phase09|phase10)"` で走っているジョブを確認する(**2026-09-15 21:30 時点では何も走っていない**)。
-2. `curl -s localhost:11434/api/tags` で Ollama を確認(落ちていたら下の表のコマンドで起動)。
-3. `uv run pytest -q` が通ることを確認(158 件)。
-4. §3 の Phase 10 の手順に進む。長いジョブを起動したら Monitor ツールで監視を張る(セッションをまたぐと消えるので毎回張り直す)。
+**新セッションで最初にやること**(この 1 行を貼れば足ります):
+
+```
+pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
+```
+
+期待する状態(2026-09-15 22:30 時点):走っているジョブなし、git はクリーン、テスト 170 件 pass、Ollama に 3 モデル。
+違っていたらそこから原因を追う。**Ollama が落ちていたら**下の表のコマンドで起動する。
+そのうえで §3 の Phase 10 の続き(reasoning SFT)に進む。長いジョブを起動したら Monitor ツールで監視を張る
+(セッションをまたぐと消えるので毎回張り直す)。
 
 | ジョブ | 確認コマンド | 状態ファイル |
 |---|---|---|
@@ -86,16 +91,21 @@ Phase 6〜9 は完了。モデルの系譜:
 
 ### 3.3 残りの手順
 
-```
-# 1. 検証可能タスクの生成器(myllm/posttrain/tasks/)。算術・カウント・並べ替え・論理、日英。
-#    各タスクに verify(answer) -> bool と、思考過程のテンプレートを持たせる
-# 2. myllm/posttrain/format.py:<|think|>...<|/think|> + 最終回答。形式チェックと回答抽出
-# 3. reasoning SFT(configs/train/rsft_v1_0.yaml、init_from = v1.0-DPO、SFT データ 20% 混ぜて忘却防止)
-#    → 約 0.5 時間
-# 4. myllm/posttrain/rewards.py と grpo.py。GRPO の実行(configs/train/grpo_v1_0.yaml)
-#    → G=8、batch 16 問、500 step で **9.5 時間**(生成 8.5h + 学習 1.1h)
-# 5. 評価:reasoning タスクの正答率(held-out 各 200 問)、平均応答長、形式遵守率
-```
+- [x] **1. 検証可能タスクの生成器**(`myllm/posttrain/tasks/`、コミット bed5e91)。
+      `scripts/phase10_tasks.py --n 2000` で生成済み:**学習 12,000 問**(算術・カウント・並べ替え、
+      `data/processed/reasoning/train.jsonl`)、**held-out 1,600 問**(+ logic 400。`heldout.jsonl`)。
+      思考過程はテンプレート。logic は学習に使わず汎化の測定用。
+- [x] **2. 思考タグの形式**(`myllm/posttrain/format.py`)。`render` / `parse` / `format_reward`(1.0 / 0.5 / 0.0)。
+- [ ] **3. reasoning SFT**(約 0.5 時間)。`configs/train/rsft_v1_0.yaml` を作る:
+      `init_from` = `experiments/20260915_dpo_v1_0/checkpoints/final`、`data_format: chat`。
+      学習データは「問題 → `<|think|>手順<|/think|>答え`」の会話 JSONL に変換する
+      (`SFTDataset` がそのまま使える。assistant 部分だけ loss)。**Phase 8 の SFT データを 20% 混ぜて忘却を防ぐ。**
+- [ ] **4. GRPO**(`myllm/posttrain/rewards.py` と `grpo.py`、`configs/train/grpo_v1_0.yaml`)。
+      報酬 = 正誤(`verify_exact`)+ 形式(`format_reward`)。アドバンテージ = (r − 平均) / 標準偏差。
+      **生成には `generate_batch` を使う**(§3.2)。G=8、batch 16 問、500 step で **9.5 時間**。
+      **着手前にユーザーへ確認する**(CLAUDE.md §13 (b))。27B は使わないのでメモリは軽い。
+- [ ] **5. 評価**:held-out の正答率(カテゴリ別)、平均応答長、形式遵守率。`scripts/eval.py` に追加。
+      **logic の正答率が汎化の指標**(学習に使っていない)。
 
 **GRPO 実行前にユーザーへ確認する**(CLAUDE.md §13 (b)、9.5 時間かかるため)。27B は使わないのでメモリは軽い。
 
