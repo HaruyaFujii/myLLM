@@ -1,0 +1,42 @@
+# Phase 10: GRPO の決定打(2026-09-16)。lr 1e-6 / 5e-6 / 2e-5 の失敗原因(notes §7.2)を 3 つ同時に潰す:
+#   温度 1.2 と G=16 で「8 本が同じ応答」のグループを減らして信号を増やす、lr は動く 5e-6 と壊れる 2e-5 の間 1e-5
+run_name: grpo_v1_0_t12_g16
+model_config: configs/model/base.yaml
+init_from: experiments/20260915_rsft_v1_0/checkpoints/final
+data_format: grpo
+train_sources:
+  - {name: reasoning, path: data/processed/reasoning/train.jsonl}
+val_sources:
+  - {name: heldout, path: data/processed/reasoning/heldout.jsonl}
+seq_len: 512
+batch_size: 2                # 2 問 × G16 = 32 系列/マイクロバッチ(メモリは前と同じ)
+grad_accum_steps: 8          # 実効 16 問 × 16 = 256 系列/step(前の 2 倍)
+total_tokens: 4_096_000      # 8,192 tokens/step(名目)× 500 step
+peak_lr: 1.0e-5
+min_lr_ratio: 0.1
+warmup_steps: 10
+schedule: cosine
+weight_decay: 0.0
+betas: [0.9, 0.95]
+eps: 1.0e-8
+grad_clip: 1.0
+grpo_group_size: 16
+grpo_max_new_tokens: 256
+grpo_temperature: 1.2        # 尖った SFT 方策を少しならして多様なサンプルを取る(ρ の分母も同じ温度つき分布)
+grpo_top_p: 1.0
+grpo_clip_eps: 0.2
+grpo_kl_coef: 0.02
+grpo_format_weight: 0.5
+grpo_reward_mode: correct+format
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: false
+mlx_cache_limit_gb: 4
+log_every: 5
+eval_every: 50
+eval_batches: 10             # held-out 20 問 × 16
+checkpoint_every: 100
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 2
+seed: 0
