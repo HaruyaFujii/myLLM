@@ -85,6 +85,11 @@ def main() -> None:
             f"| {r.variant} | {r.n_params_nonemb / 1e6:.1f}M | {r.n_params / 1e6:.1f}M | {r.val_mean:.4f} | {p:.4f} |"
         )
     print(f"\nL(N) = {e:.3f} + {a:.2f} · N^(−{alpha:.3f})   (D = 100M tokens)")
+    # Kaplan 2020 と比べるための E = 0 の純粋なべき乗則(log L = log A − α log N)
+    slope0, icpt0 = np.polyfit(np.log(n), np.log(loss), 1)
+    print(
+        f"E = 0 で当てると L = {np.exp(icpt0):.2f} · N^(−{-slope0:.3f})(Kaplan の α_N ≈ 0.076 と比較する値)"
+    )
     # 2 倍のパラメータで loss がどれだけ下がるか(実用的な読み方)
     print(
         f"N を 2 倍にすると L − E は {2 ** (-alpha):.3f} 倍(= {(1 - 2 ** (-alpha)) * 100:.1f}% 減)"
