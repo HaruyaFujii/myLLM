@@ -174,7 +174,8 @@ def summarize_group(runs: list[RunResult], baseline: str = "baseline") -> str:
     return "\n".join(lines)
 
 
-BASELINE_OF = {"tokenizer": "v32k", "scaling": "abl"}
+BASELINE_OF = {"tokenizer": "v32k", "scaling": "abl", "confirm": "base"}
+SHARES_SCALING_BASE = ("confirm",)  # scaling/base(lr 6e-4、GQA)を基準に借りる
 SHARES_ARCH_BASELINE = (
     "data",
     "train",
@@ -187,10 +188,13 @@ def build_report(runs: list[RunResult]) -> str:
     for r in runs:
         groups.setdefault(r.group, []).append(r)
     arch_base = [r for r in groups.get("architecture", []) if r.variant == "baseline"]
+    scaling_base = [r for r in groups.get("scaling", []) if r.variant == "base"]
     parts = ["# Phase 11 アブレーション(自動生成: myllm/evaluation/ablation_report.py)", ""]
     for g, rs in groups.items():
         if g in SHARES_ARCH_BASELINE and arch_base:
             rs = arch_base + rs
+        if g in SHARES_SCALING_BASE and scaling_base:
+            rs = scaling_base + rs
         parts += [f"## {g}", "", summarize_group(rs, BASELINE_OF.get(g, "baseline")), ""]
     return "\n".join(parts)
 
@@ -209,6 +213,8 @@ def main() -> None:
     )
     args = parser.parse_args()
     runs = collect(args.experiments, args.group)
+    if args.group in SHARES_SCALING_BASE:
+        runs = [r for r in collect(args.experiments, "scaling") if r.variant == "base"] + runs
     if args.group in SHARES_ARCH_BASELINE:
         runs = [
             r for r in collect(args.experiments, "architecture") if r.variant == "baseline"

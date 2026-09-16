@@ -1,0 +1,42 @@
+# Phase 11 アブレーション(自動生成: scripts/phase11_ablation.py)。confirm/base_recipe: base、lr 1.2e-3 + MHA(kv 12)。確定レシピ候補
+model_config: configs/ablation/models/confirm_base_recipe.yaml
+train_sources:
+- name: en_fineweb_edu
+  path: data/processed/v1_0/en_fineweb_edu_train.bin
+  weight: 0.8
+- name: ja_wikipedia
+  path: data/processed/v1_0/ja_wikipedia_train.bin
+  weight: 0.2
+val_sources:
+- name: en_fineweb_edu
+  path: data/processed/v1_0/en_fineweb_edu_val.bin
+- name: ja_wikipedia
+  path: data/processed/v1_0/ja_wikipedia_val.bin
+seq_len: 512
+batch_size: 8
+grad_accum_steps: 8
+total_tokens: 100000000
+peak_lr: 0.0012
+min_lr_ratio: 0.1
+warmup_steps: 200
+schedule: cosine
+weight_decay: 0.1
+betas:
+- 0.9
+- 0.95
+eps: 1.0e-08
+grad_clip: 1.0
+dtype: bfloat16
+fast_attention: true
+fast_kernels: true
+compile: true
+mlx_cache_limit_gb: 4
+sampling: epoch
+log_every: 20
+eval_every: 250
+eval_batches: 20
+checkpoint_every: 1000
+checkpoint_every_minutes: 30
+keep_last_checkpoints: 1
+seed: 0
+run_name: ablation_confirm_base_recipe_s0

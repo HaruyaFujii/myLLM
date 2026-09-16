@@ -175,6 +175,22 @@ GROUPS: dict[str, list[Variant]] = {
             note="dense で MoE と総パラメータを揃える(d_ff 4096)",
         ),
     ],
+    "confirm": [  # 22M で出た結論が 100M でも成り立つかを 100M トークンで確認(plan_11 の実験項目)。基準は scaling/base
+        Variant(
+            "base_lr2x",
+            base_model="base",
+            model={"max_seq_len": 512},
+            train={"peak_lr": 1.2e-3, "batch_size": 8, "grad_accum_steps": 8},
+            note="base、lr 6e-4 → 1.2e-3(幅に反比例の目安:22M で 2e-3 が良かった)",
+        ),
+        Variant(
+            "base_recipe",
+            base_model="base",
+            model={"max_seq_len": 512, "n_kv_heads": 12},
+            train={"peak_lr": 1.2e-3, "batch_size": 8, "grad_accum_steps": 8},
+            note="base、lr 1.2e-3 + MHA(kv 12)。確定レシピ候補",
+        ),
+    ],
     "scaling": [
         Variant("tiny", base_model="tiny", model={"max_seq_len": 512}, note="12.8M"),
         Variant("abl", base_model="abl", note="22M(= architecture/baseline と同じ設定)"),
