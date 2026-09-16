@@ -145,9 +145,34 @@ MLP を E 個の小さな専門家(expert)に分け、ルータ softmax(W_r x) �
 
 
 
-## 5. MyArchitecture:MoE
+## 5. MyArchitecture:MoE(2026-09-16)
 
-(未実装)
+実装:`myllm/model/mlx_impl/moe.py`(8 experts、top-2、Switch の負荷分散損失、係数 0.01)。
+`ModelConfig.moe_experts / moe_top_k`、`TrainConfig.moe_aux_coef`。テストは `tests/test_moe.py`(6 件:パラメータ数、
+gather 経路と密経路の一致、負荷分散損失の値、勾配、KV Cache 生成)。
+
+比較は 2 通り(plan_11 の実験項目)。表は `notes/figs/ablation_moe.md`。
+
+| モデル | 総 params | 活性 params | val en | val ja | val 平均 | Δ | tok/s |
+|---|---|---|---|---|---|---|---|
+| baseline(SwiGLU d_ff 1024) | 22.3M | 22.3M | 4.167 | 4.114 | 4.141 | — | 31K |
+| **MoE 8 × 512、top-2** | 43.6M | 22.3M(活性一致) | 4.091 | 4.061 | 4.076 | **−0.065** | 17K |
+| dense d_ff 4096 | 43.6M(総一致) | 43.6M | 4.093 | 4.019 | 4.056 | **−0.085** | 18K |
+
+読み取り:
+- **活性パラメータを揃えると MoE は dense より 0.065 良い**。同じ計算量で「知識の置き場」が 4 倍あることの
+  効果で、MoE の狙いどおり。負荷分散損失は層あたり 1.0〜1.2(均等が 1.0)で、expert は偏らず使われた。
+- **総パラメータを揃えると dense の方が 0.02 良い**。MoE は「同じ総パラメータの dense を、少ない計算で近似する」
+  ものなので、これも既知のとおり(Fedus 2021 の図と同じ関係)。
+- **この環境では MoE の計算上の利点が出ない。** MLX 0.32 の `gather_mm` は VJP がトークンごとの重み勾配を
+  実体化して極端に遅く(batch 4 × 512 で 60 秒)、学習は全 expert を密に計算してマスクする実装にした。
+  その結果 MoE の速度は dense d_ff 4096 と同じ(17K vs 18K tok/s)で、**同じ時間なら dense 4096 の方が良い**。
+  推論だけなら gather 経路で活性分の計算で済む。
+- **採否:不採用。** MyLLM のレシピには入れない。理由は (1) 学習で計算の節約が実現できない、(2) 同じ総パラメータ
+  なら dense が上、(3) M1 Max 32GB では総パラメータ(メモリ)の方が計算より制約になりやすい。
+  MoE が効くのは「計算が制約、メモリに余裕」の状況で、この環境は逆。実装と一致テストは残し、
+  効率的な expert 並列(sorted-token dispatch)が MLX で書けるようになったら再評価する。
+
 
 ## 6. スケーリング則
 
