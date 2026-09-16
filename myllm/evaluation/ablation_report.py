@@ -215,6 +215,10 @@ def main() -> None:
         print("run がない")
         return
     text = build_report(runs)
+    if args.group:
+        # 指定グループのセクションだけ残す(基準の借用で architecture も混ざるため)
+        parts = text.split("\n## ")
+        text = parts[0] + "".join("\n## " + p for p in parts[1:] if p.startswith(args.group))
     tok_runs = [r for r in runs if r.group == "tokenizer"]
     if args.bits_per_byte and tok_runs:
         text += (
