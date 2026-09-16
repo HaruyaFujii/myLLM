@@ -207,6 +207,10 @@ def main() -> None:
     )
     args = parser.parse_args()
     runs = collect(args.experiments, args.group)
+    if args.group in SHARES_ARCH_BASELINE:
+        runs = [
+            r for r in collect(args.experiments, "architecture") if r.variant == "baseline"
+        ] + runs
     if not runs:
         print("run がない")
         return
