@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-16 06:10 JST(**Phase 11 進行中**。アブレーション全グループ(architecture → data → train → tokenizer → moe → scaling、計 28 run、約 27 時間)をチェーンで自動実行中。MoE 実装済み)。**
+**最終更新: 2026-09-16 20:30 JST(**Phase 11 進行中**。architecture / data / train / tokenizer の 20 run 完了・記録済み(notes §3〜§4)。moe → scaling → lr_4x をチェーンで実行中、9/17 早朝に完了見込み)。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -69,12 +69,11 @@ git はクリーン、テスト 180 件 pass。
 
 | 手順 | 状態 | コマンド / 場所 |
 |---|---|---|
-| architecture グループ(7 run、各 55 分) | **実行中**(2026-09-16 04:35 開始、11:30 頃完了見込み) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
+| architecture / data / train / tokenizer(20 run) | **完了・記録済み**(`notes/phase11_recipe.md` §3〜§4、`notes/figs/ablation_*.md`) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
 | Tokenizer データ準備(Tokenizer 5 種 + サブセット .bin) | **完了**(en 130M / ja 52〜57M トークン) | `scripts/phase11_tokenizer_data.py`、ログ `.tmp/ablation/tokenizer_data.log`。`data/processed/ablation_tok/<name>/` |
-| data / train グループ(2 + 4 run) | チェーンで自動実行(architecture の後) | `.tmp/ablation/chain.sh`(data → train → tokenizer → moe → scaling) |
-| tokenizer グループ(5 run、bits/byte で比較) | 同上 | 評価は `scripts/eval.py --run <run> --tokenizer data/tokenizer/abl_<name>.json --skip-tasks` の bits/byte(val は各 Tokenizer の .bin を `configs/eval/` に用意して指定) |
-| moe グループ(2 run:MoE 8×512 top-2、dense d_ff 4096) | 同上(MoE は 1 run 約 1.5 時間) | `myllm/model/mlx_impl/moe.py`。学習は密計算 + マスク(gather_mm の VJP が遅いため) |
-| scaling(4 run:tiny / abl / small / base、100M tok。base は約 3.5 時間) | 同上(最後) | フィットと図は `scripts/phase11_scaling.py --out notes/figs/scaling.png` |
+| moe グループ(2 run:MoE 8×512 top-2、dense d_ff 4096) | **実行中**(20:12 開始。MoE は 1 run 約 1.5 時間) | `myllm/model/mlx_impl/moe.py`。学習は密計算 + マスク(gather_mm の VJP が遅いため) |
+| scaling(4 run:tiny / abl / small / base、100M tok。base は約 3.5 時間) | チェーンで moe の後 | フィットと図は `scripts/phase11_scaling.py --out notes/figs/scaling.png` |
+| lr_4x(train グループに後から追加) | チェーン終了後に `uv run python scripts/phase11_ablation.py --group train`(done は飛ぶ) | lr 2e-3 が 1e-3 より −0.069 良かったので上限を探す |
 | 集計 | 随時 | `uv run python -m myllm.evaluation.ablation_report --out notes/figs/ablation.md` |
 | レシピ確定、base.yaml 更新、plan_06 変更履歴、README | 最後 | 完了条件は `plans/plan_11.md` |
 
