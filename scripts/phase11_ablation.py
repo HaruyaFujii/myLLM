@@ -146,6 +146,11 @@ GROUPS: dict[str, list[Variant]] = {
     "train": [
         Variant("lr_half", train={"peak_lr": 5.0e-4}, note="lr 5e-4"),
         Variant("lr_double", train={"peak_lr": 2.0e-3}, note="lr 2e-3"),
+        Variant(
+            "lr_4x",
+            train={"peak_lr": 4.0e-3},
+            note="lr 4e-3(2e-3 が 1e-3 より良かったので上限を探す。後から追加)",
+        ),
         Variant("wd0", train={"weight_decay": 0.0}, note="weight decay なし"),
         Variant("warmup_short", train={"warmup_steps": 50}, note="warmup 50 step"),
     ],
