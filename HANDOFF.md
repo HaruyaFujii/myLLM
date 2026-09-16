@@ -36,7 +36,7 @@ pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pyt
 
 期待する状態(2026-09-16 06:10 時点):**`.tmp/ablation/chain.sh`(zsh)と `scripts/phase11_ablation.py --group <g>`、その子 `scripts/train.py` が走っている**。
 進捗は `uv run python scripts/phase11_ablation.py --list`(done が付いた run が完了)。ログは `.tmp/ablation/queue_*.log`、run ごとに `.tmp/ablation/ablation_<group>_<variant>_s<seed>.log`。
-チェーンが止まっていたら `(nohup .tmp/ablation/chain.sh > .tmp/ablation/queue_chain.log 2>&1 < /dev/null &)` で再開(done の run は飛ばす。architecture が未完なら先に
+チェーンが止まっていたら(**必ず先に `pgrep -fl chain.sh` で無いことを確認**。二重起動すると同じ run が 2 本走る)`(nohup .tmp/ablation/chain.sh > .tmp/ablation/queue_chain.log 2>&1 < /dev/null &)` で再開(done の run は飛ばす。architecture が未完なら先に
 `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`)。
 git はクリーン、テスト 180 件 pass。
 そのうえで §3 の「次にやること」(Phase 11 の残り)を読む。長いジョブを起動したら Monitor ツールで監視を張る
