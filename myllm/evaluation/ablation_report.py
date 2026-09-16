@@ -21,7 +21,7 @@ import yaml
 from myllm.model.config import ModelConfig
 from myllm.utils.paths import PROJECT_ROOT
 
-NAME_RE = re.compile(r"ablation_(?P<group>[a-z]+)_(?P<variant>.+)_s(?P<seed>\d+)$")
+NAME_RE = re.compile(r"ablation_(?P<group>[a-z]+)_(?P<variant>.+)_s(?P<seed>\d+)(?:_\d+)?$")
 
 
 @dataclass
@@ -55,8 +55,10 @@ def load_run(path: Path) -> RunResult | None:
     if not val_rows:
         return None
     last = val_rows[-1]
-    en = next((v for k, v in last.items() if k.startswith("val_loss/en")), float("nan"))
-    ja = next((v for k, v in last.items() if k.startswith("val_loss/ja")), float("nan"))
+    # MoE は val_loss に負荷分散損失が足されているので、cross-entropy(val_ce/...)があればそれを使う
+    prefix = "val_ce/" if any(k.startswith("val_ce/") for k in last) else "val_loss/"
+    en = next((v for k, v in last.items() if k.startswith(prefix + "en")), float("nan"))
+    ja = next((v for k, v in last.items() if k.startswith(prefix + "ja")), float("nan"))
     speeds = [r["tokens_per_sec"] for r in rows if "tokens_per_sec" in r]
     tokens = max((r.get("tokens_seen", 0) for r in rows), default=0)
     return RunResult(
@@ -68,7 +70,7 @@ def load_run(path: Path) -> RunResult | None:
         n_params_nonemb=mcfg.n_params(include_embeddings=False),
         val_en=en,
         val_ja=ja,
-        val_mean=last["val_loss"],
+        val_mean=(en + ja) / 2,
         tokens_seen=tokens,
         tok_s=sum(speeds) / len(speeds) if speeds else 0.0,
         done=(path / "checkpoints" / "final" / "model.safetensors").exists(),
