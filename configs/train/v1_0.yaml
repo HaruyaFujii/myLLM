@@ -10,7 +10,7 @@ seq_len: 1024
 batch_size: 8
 grad_accum_steps: 8          # 実効 8 × 8 × 1024 = 65,536 tokens/step。batch 16 は base で 21GB → スワップ(Phase 6 ノート §8)
 total_tokens: 1_500_000_000  # 約 22,900 ステップ(データ 1 エポック相当)
-peak_lr: 6.0e-4
+peak_lr: 1.2e-3              # Phase 11 で更新(6e-4 → 1.2e-3)。100M トークンの確認実験で val −0.051(notes/phase11_recipe.md §7)
 min_lr_ratio: 0.1
 warmup_steps: 1000
 schedule: cosine

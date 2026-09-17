@@ -83,3 +83,4 @@ uv run python scripts/plot_metrics.py experiments/<日付>_v1_0
 - 2026-09-05:v0.2 完了(6 時間 42 分、16.6K tok/s、val 英 3.662 / 日 3.458)。評価後に v1.0 を開始。
 
 - 2026-09-07:**Phase 6 完了。** v1.0 = base 100.7M、1.50B トークン、55.0 時間、平均 7,714 tok/s、final val 英 3.2373 / 日 2.9632(v0.2 比 −0.425 / −0.495)。速度低下なし(−1.7%)、熱警告ゼロ。checkpoint は `experiments/20260905_v1_0/checkpoints/final`。resume の同一性は `tests/test_trainer.py::test_resume_reproduces_uninterrupted_run` で保証。結果は `notes/phase06_pretraining.md` §1。
+- 2026-09-17:**Phase 11 の結果で peak_lr を 6e-4 → 1.2e-3 に更新**(`configs/train/v1_0.yaml`)。100M トークンの確認実験で val −0.051。モデル設定(base.yaml)は変更なし(MHA は 100M では効かず、Norm / 活性化 / Tokenizer / 日英比率は据え置き)。再学習は保留(`plans/README.md`)。

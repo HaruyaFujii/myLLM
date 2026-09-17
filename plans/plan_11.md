@@ -18,17 +18,17 @@ MyTokenizer / MyDataset / MyArchitecture / MyTrainingRecipe / MyPostTraining / M
 
 ## 実装タスク
 
-- [ ] `scripts/phase11_ablation.py`:`configs/ablation/*.yaml` を順に v0.2 規模(約 30M、300M トークン)で学習し、val loss と Phase 7 の評価を並べる。seed 2 本ずつ。
+- [x] `scripts/phase11_ablation.py`(規模は abl 22M・100M トークン、基準 seed 2 本に縮小。理由は notes §1.1):`configs/ablation/*.yaml` を順に v0.2 規模(約 30M、300M トークン)で学習し、val loss と Phase 7 の評価を並べる。seed 2 本ずつ。
   - アーキテクチャ:RoPE vs 学習位置埋め込み、RMSNorm vs LayerNorm、SwiGLU vs GELU、GQA(kv 4)vs MHA、tie_embeddings あり / なし。
   - Tokenizer:語彙 16K / 32K / 64K、数字 1 桁分割あり / なし(Phase 10 の算術で評価)、CJK 1 文字分割あり / なし(Phase 3 §5 で held-out にわずかに有利だった)。
   - データ:日英比率 0.9/0.1、0.8/0.2、0.7/0.3。重複除去あり / なし。
   - 学習:lr、warmup、batch、weight decay。
-- [ ] `scripts/phase11_scaling.py`:10M / 30M / 60M / 125M を同じデータで学習し、パラメータ数 vs 最終 loss を対数プロット、べき乗則をフィット。トークン数を変えた等 compute 曲線も 1 本。
-- [ ] `myllm/model/mlx_impl/moe.py`(任意、1 つ選ぶ):小規模 MoE(8 experts、top-2)。負荷分散損失。パラメータ数と活性パラメータ数を分けて記録。
-- [ ] `myllm/model/mlx_impl/sliding_attention.py` または `mla.py`(任意、1 つ選ぶ):`ModelConfig` のフラグで切替。
-- [ ] `myllm/evaluation/ablation_report.py`:全アブレーションを 1 表に。差が seed 間のばらつきを超えているかを表示。
-- [ ] `configs/model/base.yaml` と `configs/train/v1_0.yaml` を確定レシピに更新。変更理由を `plan_06.md` の変更履歴に書く。
-- [ ] `notes/phase11_recipe.md`:各アブレーションの結果と採用判断、スケーリング則のフィット、MyArchitecture の実験結果、「MyLLM の設計上の特徴」を 1 ページで。
+- [x] `scripts/phase11_scaling.py`(4 サイズ、D = 100M 固定。等 compute 曲線は v0.2 / v1.0 の参考点で代用):10M / 30M / 60M / 125M を同じデータで学習し、パラメータ数 vs 最終 loss を対数プロット、べき乗則をフィット。トークン数を変えた等 compute 曲線も 1 本。
+- [x] `myllm/model/mlx_impl/moe.py`(任意、1 つ選ぶ):小規模 MoE(8 experts、top-2)。負荷分散損失。パラメータ数と活性パラメータ数を分けて記録。
+- [~] ~~`sliding_attention.py` / `mla.py`~~(MoE を選んだので未実装)(任意、1 つ選ぶ):`ModelConfig` のフラグで切替。
+- [x] `myllm/evaluation/ablation_report.py`:全アブレーションを 1 表に。差が seed 間のばらつきを超えているかを表示。
+- [x] `configs/model/base.yaml` と `configs/train/v1_0.yaml` を確定レシピに更新(lr のみ変更)。変更理由を `plan_06.md` の変更履歴に書く。
+- [x] `notes/phase11_recipe.md`:各アブレーションの結果と採用判断、スケーリング則のフィット、MyArchitecture の実験結果、「MyLLM の設計上の特徴」を 1 ページで。
 
 ## 実行と確認
 
@@ -50,10 +50,10 @@ uv run python -m myllm.evaluation.ablation_report experiments/ablation_*
 
 ## 完了条件
 
-- [ ] アブレーション表とスケーリング則のプロットが notes にある。
-- [ ] `configs/model/base.yaml` が確定レシピに更新され、理由が記録されている。
-- [ ] MyArchitecture の実験を 1 つ以上完了し、採否を判断している。
-- [ ] 確定レシピで v1.0 を再学習するか否かを決め、`plans/README.md` に記載している。
+- [x] アブレーション表とスケーリング則のプロットが notes にある(`notes/figs/ablation_*.md`、`notes/figs/scaling.png`)。
+- [x] `configs/model/base.yaml` が確定レシピに更新され、理由が記録されている(モデルは据え置き、lr を更新。notes §7.2、plan_06 変更履歴)。
+- [x] MyArchitecture の実験を 1 つ以上完了し、採否を判断している(MoE、不採用。notes §5)。
+- [x] 確定レシピで v1.0 を再学習するか否かを決め、`plans/README.md` に記載している(今は再学習しない。notes §7.3)。
 
 ## 次の Phase への引き継ぎ
 
@@ -64,3 +64,4 @@ uv run python -m myllm.evaluation.ablation_report experiments/ablation_*
 
 - 2026-09-04:初版。
 - 2026-09-04:Tokenizer のアブレーションに CJK 分割規則を追加(Phase 3 の結果より)。
+- 2026-09-16〜17:規模を abl 22M・100M トークン・基準 seed 2 本に縮小して実施(1 run 55 分、計 28 run + 確認 2 run)。重複除去の有無は省略(dedup で消えた文書が 0.5% のため)。MoE を MyArchitecture に選択。**Phase 11 完了**:lr 6e-4 → 1.2e-3 のみ変更、再学習は保留。

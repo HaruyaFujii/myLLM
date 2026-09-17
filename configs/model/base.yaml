@@ -1,3 +1,4 @@
+# v1.0 本番モデル(100.7M)。Phase 11 のアブレーションで検証済み:RoPE / RMSNorm / SwiGLU / GQA kv 4 / tied は据え置き(notes/phase11_recipe.md §7.2)
 vocab_size: 32808
 d_model: 768
 n_layers: 12

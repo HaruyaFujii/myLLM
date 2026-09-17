@@ -1,6 +1,6 @@
 # HANDOFF — 次のセッションへの引き継ぎ
 
-**最終更新: 2026-09-17 05:50 JST(**Phase 11 進行中**。アブレーション 26 run 完了・記録済み(notes §3〜§6)。残り:lr 4e-3(実行中)→ confirm 2 run(base で lr 1.2e-3 / +MHA、各 3.5 時間、14:00 頃完了)。その後 §7 レシピ確定)。**
+**最終更新: 2026-09-17 13:20 JST(**Phase 11 完了**。lr 6e-4 → 1.2e-3 のみ変更、MoE 不採用、再学習は保留。**次は Phase 12**(推論サーバ・量子化))。**
 
 このファイルは、セッションがクリア・compact されても次の Claude Code が数分で作業を再開できるようにするためのもの。
 ユーザーは「自律的に続けて」と指示しており、以下の承認を得ている。
@@ -34,11 +34,8 @@
 pgrep -fl "scripts/(train|eval|phase09|phase10)"; git status --short; uv run pytest -q 2>&1 | tail -2; curl -s --max-time 5 localhost:11434/api/tags | head -c 200
 ```
 
-期待する状態(2026-09-17 05:50 時点):`.tmp/ablation/after_chain.sh`(lr_4x)→ `.tmp/ablation/after_lr4x.sh`(confirm 2 run)の順に走っている。
-進捗は `uv run python scripts/phase11_ablation.py --list`。ログ `.tmp/ablation/queue_after.log`、`queue_confirm.log`、run ごとに `.tmp/ablation/ablation_<group>_<variant>_s<seed>.log`。
-止まっていたら(**先に `pgrep -fl "ablation/"` で無いことを確認**)`(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group confirm > .tmp/ablation/queue_confirm.log 2>&1 < /dev/null &)`(done の run は飛ばす。lr_4x が未完なら `--group train` を先に)。
-git はクリーン、テスト 180 件 pass。
-そのうえで §3 の「次にやること」(Phase 11 の残り)を読む。長いジョブを起動したら Monitor ツールで監視を張る
+期待する状態(2026-09-17 13:20 時点):走っているジョブなし。git はクリーン、テスト 180 件 pass。
+そのうえで §3 の「次にやること」(Phase 12)を読む。長いジョブを起動したら Monitor ツールで監視を張る
 (セッションをまたぐと消えるので毎回張り直す)。
 
 | ジョブ | 確認コマンド | 状態ファイル |
@@ -62,46 +59,24 @@ git はクリーン、テスト 180 件 pass。
 ```
 `--resume` は最新 checkpoint(optimizer・データ位置・乱数込み)から続き、中断なしと同じ軌道になる。**macOS に `setsid` はない。** 上のように `(nohup ... &)` のサブシェルで起動する。`sleep` は Bash ツールで禁止されているので、待つときは Monitor ツールか背景実行の `until` ループを使う。
 
-## 3. 次にやること:Phase 11(自分だけのレシピ)
+## 3. 次にやること:Phase 12(推論サーバ・量子化)
 
-### 3.0 Phase 11 の進め方(設計は `notes/phase11_recipe.md` §1)
-
-| 手順 | 状態 | コマンド / 場所 |
-|---|---|---|
-| architecture / data / train / tokenizer(20 run) | **完了・記録済み**(`notes/phase11_recipe.md` §3〜§4、`notes/figs/ablation_*.md`) | `(PYTHONUNBUFFERED=1 nohup caffeinate -i uv run python scripts/phase11_ablation.py --group architecture > .tmp/ablation/queue_architecture.log 2>&1 < /dev/null &)`。**止まっていたら同じコマンドで再開**(done の run は飛ばす) |
-| Tokenizer データ準備(Tokenizer 5 種 + サブセット .bin) | **完了**(en 130M / ja 52〜57M トークン) | `scripts/phase11_tokenizer_data.py`、ログ `.tmp/ablation/tokenizer_data.log`。`data/processed/ablation_tok/<name>/` |
-| moe グループ(2 run) | **完了・記録済み**(§5。活性一致で −0.065、総一致で dense が上。不採用) | `myllm/model/mlx_impl/moe.py`。学習は密計算 + マスク(gather_mm の VJP が遅いため) |
-| scaling(4 run) | **完了・記録済み**(§6。α 0.038、base は直線より上 = データ制約 + lr 不足の疑い) |
-| confirm(2 run:base を lr 1.2e-3、さらに MHA。各 3.5 時間) | **キュー済み**(lr_4x の後、`.tmp/ablation/after_lr4x.sh`) | 22M の結論が 100M でも成り立つか。基準は scaling/base(3.8727)。集計は `--group confirm` | フィットと図は `scripts/phase11_scaling.py --out notes/figs/scaling.png` |
-| lr_4x(train グループに後から追加) | **実行中**(05:32 開始、06:30 頃完了) | lr 2e-3 が 1e-3 より −0.069 良かったので上限を探す |
-| 集計 | 随時 | `uv run python -m myllm.evaluation.ablation_report --out notes/figs/ablation.md` |
-| レシピ確定、base.yaml 更新、plan_06 変更履歴、README | 最後(confirm の結果を見てから) | 完了条件は `plans/plan_11.md`。候補:MHA(kv = heads)、lr 6e-4 → 1.2e-3。Norm / 活性化 / Tokenizer / 日英比率は据え置き。v1.0 再学習(55 時間)の是非はユーザー判断 |
-
-GPU は 1 つなので **run は必ず直列**(2 本同時は両方遅くなる)。キューは 1 グループずつ順に起動する。
-
-
-Phase 6〜10 は完了。Phase 10 は GRPO が改善せず負の結果で閉じた(`notes/phase10_reasoning.md` §7.2「学んだこと」)。
-**以降の入力モデルは v1.0-RSFT**(`experiments/20260915_rsft_v1_0/checkpoints/final`)。モデルの系譜:
+Phase 6〜11 は完了。**以降の入力モデルは v1.0-RSFT**(`experiments/20260915_rsft_v1_0/checkpoints/final`)。
 
 | モデル | 場所 | 要点 |
 |---|---|---|
 | v1.0(base) | `experiments/20260905_v1_0/checkpoints/final` | 100.7M、1.50B トークン、val 英 3.2373 / 日 2.9632 |
-| v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71%。停止トークンを獲得 |
+| v1.0-Chat(SFT) | `experiments/20260907_sft_v1_0/checkpoints/final` | base に Judge 勝率 71% |
 | v1.0-DPO | `experiments/20260915_dpo_v1_0/checkpoints/final` | Chat に 73%。繰り返し度 0.144 → 0.040 |
-| **v1.0-RSFT** | `experiments/20260915_rsft_v1_0/checkpoints/final` | **DPO + reasoning SFT。held-out 算術 33.8% / カウント 96.0% / 並べ替え 72.2%、形式 100%(logic は 0%)。最良の reasoning モデル** |
+| **v1.0-RSFT** | `experiments/20260915_rsft_v1_0/checkpoints/final` | **算術 33.8% / カウント 96.0% / 並べ替え 72.2%、形式 100%。最良モデル** |
 
-Phase 11 は `plans/plan_11.md` を読んで 8 ステップで進める。Phase 10 の残骸で使えるもの:
-- `scripts/eval.py --reasoning data/processed/reasoning/heldout.jsonl` が reasoning の評価。アブレーションの指標に使える。
-- GRPO 実装(`myllm/posttrain/grpo.py`、`configs/train/grpo_*.yaml`)は動作確認済み。RL を再挑戦するなら
-  SFT 側で「pass@1 が低く pass@k が高い」状態を作ってから(notes §7.2「次にやるなら」)。
-- Phase 3 の仮説「数字を 1 桁ずつ分割する Tokenizer は算術に有利か」は Phase 11 のアブレーション候補
-  (plan_10 の実験項目、未実施)。
+Phase 11 の結果(`notes/phase11_recipe.md` §7):効くのは RoPE・lr・データ配分。`configs/train/v1_0.yaml` の peak_lr を 1.2e-3 に更新済み
+(100M トークンで −0.051)。**v1.0 の再学習は保留**(3 日かかる。Mac が空くときに v1.1 として回す。ユーザーが決める)。
+MoE は実装済みだが不採用。アブレーションの run は `experiments/*_ablation_*`(28 + 2 本、各 checkpoints/final は残してある。
+容量を空けたければ `experiments/*_ablation_*/checkpoints` を消してよい。metrics と config は git 管理)。
 
-### Phase 10 の実装メモ(再利用時に読む)
-
-- タスク生成 `scripts/phase10_tasks.py`、SFT データ `scripts/phase10_rsft_data.py`、曲線 `scripts/phase10_plot_grpo.py`。
-- `grpo_reward_mode`: correct+format | correct_only | format_only | short(配管確認)。
-- 1 GRPO step ≈ 6 秒(G=8、16 問)。500 step で 1 時間。G=16・T=1.2 は 12〜25 秒/step。
+Phase 12 は `plans/plan_12.md` を読んで 8 ステップで進める。入口:`scripts/generate.py`、`scripts/chat.py`、`myllm/inference/`。
+思考タグ(`<|think|>`)を持つ v1.0-RSFT を配るので、サーバでは思考部分を隠す・見せるの切替が要る(`myllm/posttrain/format.py`)。
 
 ## 3b. 学んだ運用上の注意(Phase 9 で踏んだもの)
 
@@ -148,7 +123,7 @@ MyLLM 側のセッションは、このプロジェクトのファイルを触�
 | 生成スループット | batch 1 で 209 tok/s、batch 32 で 3,204 tok/s(`scripts/bench_generate.py`) |
 | 27B Judge | 1 回 **16 秒**(think オフ)。思考モードは 45 秒程度と見込む |
 | 選好データ | 2,880 ペア(`data/processed/preference/train.jsonl`)。val は `val_prompt_ids.txt` で固定 |
-| テスト | `uv run pytest -q`(**174 件**、すべて pass の状態で引き継ぎ) |
+| テスト | `uv run pytest -q`(**180 件**、すべて pass の状態で引き継ぎ) |
 
 ## 6. 過去に踏んだ罠(同じ失敗をしない)
 
